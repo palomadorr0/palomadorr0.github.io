@@ -1148,6 +1148,583 @@ main {
   color: var(--text-muted);
 }
 
+/* ---------- 12d. Creators (step 8): funnel and forest plot ---------- */
+#chart-funnel .figure__chart,
+#chart-creators .figure__chart {
+  min-height: 0;
+}
+
+.funnels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-6);
+}
+
+@media (max-width: 900px) {
+  .funnels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.funnel .event-chip {
+  margin-bottom: var(--space-4);
+}
+
+.funnel__step {
+  margin-bottom: var(--space-4);
+}
+
+.funnel__head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-1);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.funnel__count,
+.funnel__drops,
+.funnel__controls {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.funnel__count {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.funnel__bar {
+  display: flex;
+  height: 18px;
+  background: var(--surface-2);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.funnel__seg {
+  flex: none;
+  height: 100%;
+}
+
+.funnel__drops {
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.funnel__swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: var(--space-2);
+  border-radius: 2px;
+  vertical-align: -1px;
+}
+
+.funnel__controls {
+  margin: var(--space-4) 0 0;
+  padding-top: var(--space-3);
+  border-top: 1px dashed var(--border);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.creators-key {
+  margin-bottom: var(--space-4);
+}
+
+.creators-key .key-ci {
+  stroke: var(--text-muted);
+  stroke-width: 2;
+}
+
+.creators-key .key-ci--dashed {
+  stroke-dasharray: 5 3;
+}
+
+.creators-key .key-main,
+.creators-key .key-matched,
+.creators-key .key-filled {
+  fill: var(--text-muted);
+  stroke: var(--text-muted);
+  stroke-width: 2;
+}
+
+.creators-key .key-hollow {
+  fill: var(--surface);
+  stroke: var(--text-muted);
+  stroke-width: 2;
+}
+
+.forest__block + .forest__block {
+  margin-top: var(--space-6);
+}
+
+.forest__window {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.forest__row {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr) 320px;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+}
+
+.forest__row--axis {
+  border-bottom: 0;
+}
+
+.forest__row--narrow {
+  grid-template-columns: minmax(0, 1fr);
+  padding: var(--space-2) 0;
+}
+
+.forest__row--axis.forest__row--narrow .forest__label {
+  display: none;
+}
+
+.forest svg {
+  display: block;
+  overflow: visible;
+}
+
+.forest__mark {
+  outline: none;
+}
+
+.forest__mark:focus-visible .forest__dot {
+  stroke: var(--accent);
+}
+
+.forest__text {
+  padding-left: var(--space-3);
+}
+
+.forest__row--narrow .forest__text {
+  padding-left: 0;
+}
+
+.forest__line {
+  margin: 0;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.forest__kind {
+  display: inline-block;
+  width: 7ch;
+  color: var(--text-muted);
+}
+
+.forest__p {
+  color: var(--text-muted);
+}
+
+.forest__note {
+  display: inline-block;
+  padding-left: 7ch;
+  white-space: normal;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.forest-families {
+  margin: 0 0 var(--space-4);
+}
+
+/* ---------- 12e. Game (step 8) ---------- */
+.game {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+@media (max-width: 900px) {
+  .game {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.game__card {
+  min-width: 0;
+  padding: var(--space-4);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.game__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.game__date {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.game__question {
+  display: block;
+  margin-bottom: var(--space-3);
+  font-size: var(--fs-sm);
+}
+
+.game__controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.game__controls input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--range-color, var(--accent));
+}
+
+.game__guess {
+  min-width: 5ch;
+  font-size: var(--fs-base);
+  font-weight: 500;
+}
+
+.game__chart svg {
+  display: block;
+  overflow: visible;
+}
+
+.game__result {
+  min-height: 1.5em;
+  margin: var(--space-2) 0 0;
+  font-size: var(--fs-sm);
+}
+
+/* ---------- 12f. Profiles, matrix, limits, end matter (step 9) ---------- */
+.profile-hint {
+  margin: 0 0 var(--space-4);
+}
+
+.profile-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+@media (max-width: 900px) {
+  .profile-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.profile-card {
+  perspective: 1200px;
+  cursor: pointer;
+  border-radius: var(--radius);
+}
+
+.profile-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.profile-card__inner {
+  display: grid;
+  min-height: 100%;
+  transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+  transform-style: preserve-3d;
+}
+
+.profile-card.is-flipped .profile-card__inner {
+  transform: rotateY(180deg);
+}
+
+.profile-card__face {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--card-color);
+  border-radius: var(--radius);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.profile-card__back {
+  transform: rotateY(180deg);
+}
+
+/* reduced motion: no rotation, the faces cross-fade */
+.profile-card--fade .profile-card__inner {
+  transform: none !important;
+  transition: none;
+}
+
+.profile-card--fade .profile-card__face {
+  backface-visibility: visible;
+  transition: opacity 0.2s linear;
+}
+
+.profile-card--fade .profile-card__back {
+  transform: none;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.profile-card--fade.is-flipped .profile-card__back {
+  opacity: 1;
+  visibility: visible;
+}
+
+.profile-card--fade.is-flipped .profile-card__front {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.profile-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.profile-card__date,
+.profile-card__hint {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.profile-card__hint {
+  margin-top: auto;
+  align-self: flex-end;
+}
+
+.profile-card__name {
+  margin: var(--space-2) 0 0;
+  font-family: var(--font-title);
+  font-size: var(--fs-xl);
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.profile-card__spark svg {
+  display: block;
+}
+
+.profile-card__label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.profile-card__code {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  overflow-x: auto;
+  background: var(--surface);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.profile-card__line {
+  margin: 0;
+  font-size: var(--fs-sm);
+}
+
+.profile-card__line .mono,
+.profile-card__note {
+  font-size: var(--fs-xs);
+}
+
+.profile-card__note {
+  color: var(--text-muted);
+}
+
+/* Matrix */
+.matrix-wrap {
+  overflow-x: auto;
+}
+
+.matrix {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+}
+
+.matrix th,
+.matrix td {
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.matrix thead th {
+  vertical-align: bottom;
+}
+
+.matrix__col {
+  display: block;
+  font-weight: 600;
+}
+
+.matrix__sub,
+.matrix__subvalue {
+  display: block;
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.matrix__value {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 500;
+}
+
+.matrix__cell:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.matrix__link {
+  display: inline-block;
+  margin-top: var(--space-1);
+  font-size: var(--fs-xs);
+}
+
+.matrix-key {
+  margin-bottom: var(--space-4);
+}
+
+.matrix-marker {
+  flex: none;
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1.5px dashed var(--text-muted);
+}
+
+.matrix-marker--raw {
+  border: 2px solid var(--text);
+}
+
+.matrix-marker--holm {
+  border: 2px solid var(--text);
+  background: var(--text);
+}
+
+/* Validation */
+#chart-validation .figure__chart,
+#chart-matrix .figure__chart,
+#chart-profiles .figure__chart {
+  min-height: 0;
+}
+
+.val-n {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  fill: var(--text-muted);
+}
+
+.val-point {
+  outline: none;
+}
+
+.val-point:focus-visible circle {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+/* Limits list */
+.limits-list {
+  margin: var(--space-6) 0 0;
+  padding-left: 1.4em;
+}
+
+.limits-list li {
+  margin-bottom: var(--space-5);
+}
+
+.limits-list__title {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
+  font-weight: 600;
+}
+
+.limits-list__link {
+  display: inline-block;
+  margin-top: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+}
+
+/* Accordion (end matter) */
+.accordion {
+  margin-top: var(--space-6);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.accordion summary {
+  padding: var(--space-3) var(--space-4);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.accordion__body {
+  padding: 0 var(--space-4) var(--space-4);
+}
+
+.accordion__body h3,
+.ai-use__title {
+  margin: var(--space-4) 0 var(--space-2);
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
+  font-weight: 600;
+}
+
+.ai-use__title {
+  margin-top: var(--space-6);
+}
+
+.lib-list {
+  margin: 0;
+  padding-left: 1.2em;
+  font-size: var(--fs-sm);
+}
+
 /* ---------- 13. Footer ---------- */
 .footer {
   padding: var(--space-7) var(--gutter);

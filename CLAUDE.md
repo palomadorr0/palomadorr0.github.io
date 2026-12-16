@@ -28,6 +28,9 @@ stop and say so instead of guessing.
    files is tools/export_data.py, which reformats results and re-exports the placebo
    distributions by calling the existing functions of ../../final/src
    (with its sanity check against footprints_wide.csv).
+   Same rule for the content profile: the export may also call F.content_profile
+   (existing ADA function only, inputs as in run_phase5.py, checked against
+   footprints_wide.csv at 1e-6; the export stops on failure).
 6. Unit conversions only as documented: log effects → percent with (exp(x) − 1) × 100.
    Weekly content share → "× usual share" = share / baseline_share (content_share_B_seed), the
    same definition as the exported content ratio (content_peak_ratio_seed); its maximum must

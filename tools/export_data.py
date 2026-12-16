@@ -90,6 +90,13 @@ def pct(x):
     return float(np.expm1(x) * 100)
 
 
+def whole(x):
+    """A count of weeks stored as a float in a CSV (e.g. 3.0) -> int; stops if it is not a whole number."""
+    if float(x) != int(float(x)):
+        sys.exit(f"ERROR: {x!r} is not a whole number of weeks")
+    return int(float(x))
+
+
 def to_bool(s):
     """CSV booleans may be read as bool or as the strings 'True'/'False'."""
     return s.astype(str).str.strip().str.lower() == "true"
@@ -175,7 +182,7 @@ def export_content_weekly(res, summary, profiles):
             "ratio_vs_baseline": sn[f"content_ratio_{slug}"],
             "weeks_to_peak": int(w.content_weeks_to_peak_seed),
             # null when the share never returned to baseline inside the collected weeks
-            "weeks_to_return": None if censored else sn[f"content_back_{slug}"],
+            "weeks_to_return": None if censored else whole(sn[f"content_back_{slug}"]),
             "return_censored": censored,
             "weeks_observed_after_peak": int(w.content_weeks_observed_after_peak_seed),
         })
@@ -358,28 +365,107 @@ def export_placebo(adac, res, summary):
 
 
 # ---------------------------------------------------------------- 8. creators
+FUNNEL_FIELDS = ["covering_channels_all_categories", "covering_other_channel_category", "covering_absent_from_panel",
+                 "covering_main_category", "covering_dropped_incomplete_weeks", "covering_used", "control_pool"]
+# The three Holm families of the ADA code (QUESTIONS.md #10, team decision)
+HOLM_FAMILY = {
+    1: {"id": 1, "tests": "3 events × {uploads, views}, window A only", "registration": "pre-registered",
+        "source": "run_phase5.py (footprints_wide.csv creator_videos_A_p_holm, creator_views_A_p_holm)"},
+    2: {"id": 2, "tests": "3 events × {D, A}, covering channels' views", "registration": "post-hoc",
+        "source": "run_phase9.py (attention_two_levels.csv p_holm)"},
+    3: {"id": 3, "tests": "3 events × {D, A}, per outcome, matched comparison",
+        "registration": "post-hoc (specified before computing)",
+        "source": "run_phase10.py (creator_matching.csv p_holm)"},
+}
+NOT_IN_FAMILY = "not in a Holm family (primary window = After)"
+
+
 def export_creators(res, summary):
+    """p-values are written as in the CSVs (6 decimals, Full): 4 decimals would turn a Holm p of 0.049975 into 0.05.
+    Per event: the covering-channel funnel (footprints_wide.csv) and, per outcome x window, the main creator
+    comparison (footprints.creator_footprint: covering channels vs size-quintile re-weighted active controls,
+    footprints_wide.csv creator_*) next to the propensity-score matched comparison (creator_matching.csv, main)."""
+    wide = pd.read_csv(res / "footprints_wide.csv").set_index("event")
     cm = pd.read_csv(res / "creator_matching.csv")
     cm = cm[to_bool(cm["main"])]
-    out, n = [], 0
+    att = pd.read_csv(res / "attention_two_levels.csv")
+    att = att[att.level == "covering channels' views"].set_index(["event_id", "window"])
+    out, n, errors = [], 0, []
     for eid, (slug, _, _) in EVENTS.items():
+        w = wide.loc[slug]
         e = cm[cm.event_id == eid]
         if e.empty:
             sys.exit(f"ERROR: no main row for {eid} in creator_matching.csv")
-        rows = [{"outcome": r.outcome, "window": r.window,
-                 "estimate_pct": r.estimate_pct, "lo_pct": r.lo_pct, "hi_pct": r.hi_pct,
-                 "p": r.p, "p_holm": r.p_holm, "n_matched": int(r.n_matched),
-                 "matching_reading": r.matching_reading}
-                for r in e.sort_values(["outcome", "window"], ascending=[False, False]).itertuples()]
-        out.append({"id": eid, "slug": slug, "config": e.config.iloc[0],
-                    "n_covering": int(e.n_covering.iloc[0]), "n_controls": int(e.n_controls.iloc[0]),
-                    "rows": rows})
+        funnel = {k: int(w[k]) for k in FUNNEL_FIELDS}
+        if int(e.n_covering.iloc[0]) != funnel["covering_used"] or int(e.n_controls.iloc[0]) != funnel["control_pool"]:
+            errors.append(f"{eid}: creator_matching n_covering / n_controls != footprints_wide covering_used / control_pool")
+        rows = []
+        for o in ("views", "videos"):
+            for wn in ("D", "A"):
+                k = f"creator_{o}_{wn}"
+                m = e[(e.outcome == o) & (e.window == wn)].iloc[0]
+                # consistency: the matched file carries the main estimate next to the matched one
+                if abs(m.weighted_estimate - w[k]) > 1e-6 or abs(m.weighted_p - w[k + "_p"]) > 1e-6:
+                    errors.append(f"{eid} {o} {wn}: creator_matching weighted_estimate / weighted_p != footprints_wide {k}")
+                # Holm family per QUESTIONS.md #10: views -> family 2 (D and A), uploads -> family 1 (A only),
+                # uploads in D -> none; the other available Holm value goes to "other_holm"
+                other = []
+                if o == "views":
+                    a = att.loc[(eid, wn)]
+                    if abs(a.estimate_log - w[k]) > 1e-6 or abs(a.p_perm - w[k + "_p"]) > 1e-6:
+                        errors.append(f"{eid} {wn}: attention_two_levels channel row != footprints_wide {k}")
+                    p_holm, family, note = Full(a.p_holm), HOLM_FAMILY[2], None
+                    if wn == "A":
+                        other.append({"p_holm": Full(w[k + "_p_holm"]), "holm_family": HOLM_FAMILY[1]})
+                elif wn == "A":
+                    p_holm, family, note = Full(w[k + "_p_holm"]), HOLM_FAMILY[1], None
+                else:
+                    p_holm, family, note = None, None, NOT_IN_FAMILY
+                main = {"estimate_pct": pct(w[k]), "lo_pct": pct(w[k + "_lo"]), "hi_pct": pct(w[k + "_hi"]),
+                        "p": Full(w[k + "_p"]), "p_holm": p_holm, "holm_family": family, "holm_note": note,
+                        "other_holm": other,
+                        "n_covering": funnel["covering_used"], "n_controls": funnel["control_pool"],
+                        "ci_type": "bootstrap over channels (2.5-97.5%)"}
+                matched = {"estimate_pct": m.estimate_pct, "lo_pct": m.lo_pct, "hi_pct": m.hi_pct,
+                           "p": Full(m.p), "p_holm": Full(m.p_holm), "holm_family": HOLM_FAMILY[3], "holm_note": None,
+                           "other_holm": [],
+                           "n_matched": int(m.n_matched), "dropped_by_caliper": int(m.dropped_by_caliper),
+                           "distinct_controls": int(m.distinct_controls), "matching_reading": m.matching_reading}
+                rows.append({"outcome": o, "window": wn, "main": main, "matched": matched})
+        out.append({"id": eid, "slug": slug, "config": e.config.iloc[0], "funnel": funnel, "rows": rows})
         n += len(rows)
+    if errors:
+        sys.exit("ERROR: creators sanity check FAILED:\n  " + "\n  ".join(errors))
     write_json("creators.json", out, n, summary)
 
 
 # ---------------------------------------------------------------- 9. profiles
-def export_profiles(res, summary):
+def profile_rules(ada):
+    """The rules of src/profiles.py classify(), quoted from the code (read with ast, nothing executed):
+    for each `return "<profile>"` its condition as written in the source, in order (first match wins)."""
+    import ast
+    src = (ada / "src" / "profiles.py").read_text(encoding="utf-8")
+    tree = ast.parse(src)
+    fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "classify")
+    defaults = {a.arg: ast.literal_eval(d) for a, d in zip(fn.args.args[-len(fn.args.defaults):], fn.args.defaults)}
+    setup, rules = [], []
+    for node in fn.body:
+        if isinstance(node, ast.If) and isinstance(node.body[-1], ast.Return):
+            rules.append({"profile": ast.literal_eval(node.body[-1].value),
+                          "code": ast.get_source_segment(src, node).strip()})
+        elif isinstance(node, ast.Return):
+            rules.append({"profile": ast.literal_eval(node.value), "code": ast.get_source_segment(src, node).strip()})
+        elif isinstance(node, ast.Assign):
+            setup.append(ast.get_source_segment(src, node).strip())
+    profiles = ast.literal_eval(next(n.value for n in tree.body if isinstance(n, ast.Assign)
+                                     and n.targets[0].id == "PROFILES"))
+    if [r["profile"] for r in rules] != profiles:
+        sys.exit("ERROR: profiles.py rules do not follow PROFILES order")
+    return {"doc": ast.get_docstring(tree).strip(), "defaults": defaults, "setup": setup, "rules": rules,
+            "source": "src/profiles.py classify()"}
+
+
+def export_profiles(res, summary, ada):
     p = pd.read_csv(res / "profiles.csv")
     p2 = pd.read_csv(res / "profiles_two_levels.csv")
     m = p.merge(p2, on=["event", "event_id"], how="inner", validate="one_to_one")
@@ -390,7 +476,37 @@ def export_profiles(res, summary):
         r["differs"] = str(r["differs"]) == "True"
         r["id"], r["slug"] = r.pop("event_id"), r.pop("event")
         out.append(r)
-    write_json("profiles.json", out, len(out), summary)
+    rules = profile_rules(ada)
+    for r in out:
+        if r["profile"] not in [x["profile"] for x in rules["rules"]]:
+            sys.exit(f"ERROR: profile {r['profile']!r} of {r['id']} is not one of profiles.py's rules")
+    write_json("profiles.json", {"events": out, "rules": rules}, len(out), summary)
+
+
+# ---------------------------------------------------------------- 10. validation (limits)
+def export_validation(res, ada, summary):
+    """Precision per stratum with Wilson 95% intervals (validation_precision.csv, story events only) and the
+    agreement measures (validation_agreement.csv). Stratum labels from src/story_figures.py STRATUM (read with ast)."""
+    import ast
+    src = (ada / "src" / "story_figures.py").read_text(encoding="utf-8")
+    labels = next(ast.literal_eval(n.value) for n in ast.parse(src).body
+                  if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", None) == "STRATUM")
+    prec = pd.read_csv(res / "validation_precision.csv")
+    prec = prec[prec.event_id.isin(EVENTS)]
+    order = list(labels)
+    out = {"strata": [{"stratum": k, "label": v} for k, v in labels.items()], "precision": [], "agreement": []}
+    for r in prec.itertuples():
+        if r.stratum not in labels:
+            sys.exit(f"ERROR: unknown stratum {r.stratum!r} in validation_precision.csv")
+        out["precision"].append({"id": r.event_id, "stratum": r.stratum, "labelled": int(r.labelled),
+                                 "unlabelled": int(r.unlabelled), "precision": r.precision,
+                                 "wilson_lo": r.wilson_lo, "wilson_hi": r.wilson_hi})
+    out["precision"].sort(key=lambda d: (list(EVENTS).index(d["id"]), order.index(d["stratum"])))
+    ag = pd.read_csv(res / "validation_agreement.csv")
+    for r in ag.itertuples():
+        out["agreement"].append({"scope": r.scope, "annotator_C_file": r.annotator_C_file, "n_rows": int(r.n_rows),
+                                 "measure": r.measure, "value": r.value})
+    write_json("validation.json", out, len(out["precision"]) + len(out["agreement"]), summary)
 
 
 # ---------------------------------------------------------------- data/README.md
@@ -415,8 +531,9 @@ Effects called `E_D` / `E_A` are log differences (D = during, A = after);
 | `topics.json` | `topics_terms.csv`, `topics_weekly.csv`, `topics_summary.csv` | Per event: `summary` {`n_videos` (seed videos in the collection window with text), `n_vocab`, `k` (number of NMF topics, chosen by top-term stability), `stability`, `n_unassigned` (videos with no dominant topic, topic −1 in `weekly`), `lda_vs_nmf_jaccard`}; `topics`: list of {`id`, `label`, `n_videos_dominant`, `terms`: top 8 {`term`, `weight`}}; `weekly`: list of {`rel_week` (weeks relative to the event week: round((upload week − Monday of date_start) / 7 days), src/topics.py), `topic` (−1 = unassigned), `n_videos`}. |
 | `attention.json` | `attention_two_levels.csv`, `power_mde.csv` | One object per event × `window` (D / A): `category` (category view share, placebo-calibrated) and `channel` (covering channels' views vs matched controls), each {`estimate_pct`, `ci_lo_pct`, `ci_hi_pct`, `p_perm`, `p_holm`, `significant`, `significant_holm`, `n`, `n_meaning`, `ci_type`}; `mde` {`mde_pct_up`, `mde_pct_down`, `observed_pct`, `n_placebo`}: the smallest category-level change detectable against the placebo dates. |
 | `placebo.json` | recomputed with the ADA repo's `src.footprints` / `src.run_phase5` functions, checked against `footprints_wide.csv` | Per event: `L` (after-window length, weeks), `n_placebo`, `observed` {`E_D`, `E_A`, `E_D_pct`, `E_A_pct`}, `placebos`: list of {`date` (placebo anchor week), `E_D`, `E_A`, `E_D_pct`, `E_A_pct`}. For the beeswarm. |
-| `creators.json` | `creator_matching.csv` (rows with main = True) | Per event: `config`, `n_covering`, `n_controls`, `rows`: list of {`outcome` (videos / views), `window` (D / A), `estimate_pct`, `lo_pct`, `hi_pct`, `p`, `p_holm`, `n_matched`, `matching_reading`}. |
-| `profiles.json` | `profiles.csv` joined with `profiles_two_levels.csv` | One object per event: `profile`, `profile_note`, `profile_stability`, `profile_configs`, `creator_result`, `creator_stability`, `creator_configs`, `creator_note`, `profile_category_level`, `profile_channel_level`, `channel_profile_holm`, `differs`, plus `id`, `slug`, `main_category`. |
+| `creators.json` | `footprints_wide.csv` (funnel, main creator comparison), `creator_matching.csv` (rows with main = True), `attention_two_levels.csv` (Holm p of the views) | Per event: `config` (matching configuration), `funnel` {`covering_channels_all_categories`, `covering_other_channel_category`, `covering_absent_from_panel`, `covering_main_category`, `covering_dropped_incomplete_weeks`, `covering_used`, `control_pool`} (channel counts, see `src/footprints.py` creator_panel / creator_footprint); `rows`: one per `outcome` (views / videos = uploads) × `window` (D / A), each with `main` (main comparison, `src.footprints.creator_footprint`: {`estimate_pct`, `lo_pct`, `hi_pct` (percent, (exp(x) − 1) × 100 of the log1p difference-in-differences and its bootstrap interval), `p` (permutation within size quintiles; p-values with the 6 decimals of the CSVs), `p_holm` (`null` for uploads in D), `holm_family` ({`id` 1–3, `tests`, `registration`, `source`}: views → family 2, uploads → family 1, uploads in D → `null`), `holm_note` (uploads in D: not in a Holm family, primary window = After), `other_holm` (the other available Holm value: list of {`p_holm`, `holm_family`}), `n_covering`, `n_controls`, `ci_type`}) and `matched` (propensity-score 1:1 matching, `creator_matching.csv`: {`estimate_pct`, `lo_pct`, `hi_pct`, `p`, `p_holm`, `holm_family` (family 3), `holm_note`, `other_holm`, `n_matched`, `dropped_by_caliper`, `distinct_controls`, `matching_reading`}). |
+| `profiles.json` | `profiles.csv` joined with `profiles_two_levels.csv`; rules quoted from `src/profiles.py` | Object: `events`: one object per event: `profile`, `profile_note`, `profile_stability`, `profile_configs`, `creator_result`, `creator_stability`, `creator_configs`, `creator_note`, `profile_category_level`, `profile_channel_level`, `channel_profile_holm`, `differs`, plus `id`, `slug`, `main_category`; `rules`: {`doc` (module docstring), `defaults` (alpha, min_placebo of classify()), `setup` (lines defining sD, sA, cp), `rules`: list of {`profile`, `code` (the if/return lines of classify(), verbatim, in order: first match wins)}, `source`}. |
+| `validation.json` | `validation_precision.csv` (E02, E08, E12), `validation_agreement.csv`, stratum labels from `src/story_figures.py` STRATUM | `strata`: list of {`stratum`, `label`}; `precision`: list of {`id`, `stratum`, `labelled`, `unlabelled`, `precision` (0–1), `wilson_lo`, `wilson_hi` (Wilson 95% interval)}; `agreement`: list of {`scope`, `annotator_C_file`, `n_rows`, `measure`, `value`}. |
 """
 
 
@@ -443,11 +560,12 @@ def main():
     export_topics(res, summary)
     export_attention(res, summary)
     export_creators(res, summary)
-    export_profiles(res, summary)
+    export_profiles(res, summary, ada)
+    export_validation(res, ada, summary)
     (OUT / "README.md").write_text(README, encoding="utf-8")
 
     order = ["events.json", "stats.json", "content_weekly.json", "categories.json", "topics.json",
-             "attention.json", "placebo.json", "creators.json", "profiles.json"]
+             "attention.json", "placebo.json", "creators.json", "profiles.json", "validation.json"]
     summary.sort(key=lambda s: order.index(s[0]))
     print(f"\n{'file':<22}{'size (KB)':>10}{'records':>10}")
     print("-" * 42)

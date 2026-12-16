@@ -15,6 +15,12 @@ import { initTopics } from "./charts/topics.js";
 import { initWindowToggle } from "./charts/window-toggle.js";
 import { initBeeswarm } from "./charts/beeswarm.js";
 import { initGauge } from "./charts/gauge.js";
+import { initFunnel } from "./charts/funnel.js";
+import { initCreators } from "./charts/creators.js";
+import { initGame } from "./charts/game.js";
+import { initProfiles } from "./charts/profiles.js";
+import { initMatrix } from "./charts/matrix.js";
+import { initValidation } from "./charts/validation.js";
 
 // ---------- 1. Check the libraries ----------
 // The <script> tags in index.html put each library on `window`.
@@ -57,12 +63,18 @@ const charts = [
   ["chart-hero", initHero],
   ["chart-data", initStats],
   ["chart-events", initTimeline],
+  ["chart-game", initGame],
   ["chart-content", initContent],
   ["chart-categories", initCategories],
   ["chart-topics-figure", initTopics],
   ["attention-controls", initWindowToggle],
   ["chart-beeswarm", initBeeswarm],
   ["chart-gauge", initGauge],
+  ["chart-funnel", initFunnel],
+  ["chart-creators", initCreators],
+  ["chart-profiles", initProfiles],
+  ["chart-matrix", initMatrix],
+  ["chart-validation", initValidation],
 ];
 for (const [id, init] of charts) {
   const figure = document.getElementById(id);

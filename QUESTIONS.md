@@ -12,6 +12,30 @@ Each item: what is missing or ambiguous, what was done meanwhile, what to decide
 
 ## Resolved
 
+10. **Holm p of the main creator comparison (step 8).** The forest plot must show
+    "p = … · Holm p = …" for every estimate. For the main comparison
+    (footprints.creator_footprint), the result files hold:
+    - views, D and A: Holm over 3 events × {D, A} (attention_two_levels.csv, run_phase9.py): shown;
+    - uploads, A: Holm over 3 events × {uploads, views} in window A (footprints_wide.csv
+      creator_videos_A_p_holm, run_phase5.py): shown;
+    - uploads, D: **no Holm p in any result file**. Shown as "Holm p = not computed" with a
+      visible TODO (computing it would be a new statistic, CLAUDE.md §1.4);
+    - views, A has **two** Holm values (E02 / E08 / E12): 0.342 / 0.507 / 0.012 (attention_two_levels.csv, shown)
+      and 0.462 / 0.906 / 0.012 (footprints_wide.csv creator_views_A_p_holm, in the tooltip).
+    The matched comparison has one family (3 events × {D, A}, per outcome; creator_matching.csv).
+    *Decide:* (a) leave uploads in D without Holm p, or add it to the ADA results;
+    (b) which Holm family to show for views in A.
+    **RESOLVED — decision.** Three Holm families exist in the ADA code:
+    (1) run_phase5.py, 3 events × {uploads, views}, window A only, pre-registered;
+    (2) run_phase9.py, 3 events × {D, A}, views only, post-hoc;
+    (3) run_phase10.py, matching, per outcome, 3 events × {D, A}.
+    Views tab: family (2) for D and A (consistent with attention.json). Uploads tab: family (1).
+    Uploads in D (main comparison): in no family because the pre-registered primary window is A:
+    shown as "p = …" with "not in a Holm family (primary window = After)" (red TODO removed).
+    Matched: family (3). The tooltip also shows the other available Holm value with its family;
+    the legend states per tab which family is used and whether it is pre-registered or post-hoc.
+    Exported in creators.json (`holm_family`, `holm_note`, `other_holm`).
+
 9. **share_B with 10 decimals (step 6 request).** The request was to export `baseline_share`
    (content_share_B_seed) with 10 decimals so that max(share) / baseline_share matches the
    exported ratios exactly (17.384 / 6.869 / 19.598, tolerance 1e-3). But footprints_wide.csv,

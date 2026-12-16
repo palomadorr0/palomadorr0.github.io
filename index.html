@@ -106,9 +106,24 @@
       </figure>
     </section>
 
+    <section id="game" class="section">
+      <header class="section-head reveal">
+        <span class="section-eyebrow">04 — Game</span>
+        <h2>Game</h2>
+      </header>
+      <p class="team-text">TEAM TEXT: [instructions for the game: guess, for each event, how many times its usual share of uploads it reached at its peak]</p>
+      <!-- Guess the spike (js/charts/game.js) -->
+      <figure class="figure" id="chart-game">
+        <h3 class="figure__title">Guess the spike</h3>
+        <div class="game"></div>
+        <figcaption class="caption"></figcaption>
+      </figure>
+      <p class="team-text">TEAM TEXT: [optional commentary on the guesses vs the real values]</p>
+    </section>
+
     <section id="content" class="section">
       <header class="section-head reveal">
-        <span class="section-eyebrow">04 — Content</span>
+        <span class="section-eyebrow">05 — Content</span>
         <h2>Content</h2>
       </header>
       <p class="team-text">TEAM TEXT: [how the weekly share of event videos among uploads changes around each event (data/content_weekly.json)]</p>
@@ -149,7 +164,7 @@
 
     <section id="topics" class="section">
       <header class="section-head reveal">
-        <span class="section-eyebrow">05 — Topics</span>
+        <span class="section-eyebrow">06 — Topics</span>
         <h2>Topics</h2>
       </header>
       <p class="team-text">TEAM TEXT: [which topics and terms appear in event videos over the weeks (data/topics.json)]</p>
@@ -176,7 +191,7 @@
 
     <section id="attention" class="section">
       <header class="section-head reveal">
-        <span class="section-eyebrow">06 — Attention</span>
+        <span class="section-eyebrow">07 — Attention</span>
         <h2>Attention</h2>
       </header>
       <p class="team-text">TEAM TEXT: [category-level and channel-level view changes during (D) and after (A) each event, with their uncertainty (data/attention.json, data/placebo.json)]</p>
@@ -219,20 +234,35 @@
 
     <section id="creators" class="section">
       <header class="section-head reveal">
-        <span class="section-eyebrow">07 — Creators</span>
+        <span class="section-eyebrow">08 — Creators</span>
         <h2>Creators</h2>
       </header>
-      <p class="team-text">TEAM TEXT: [how channels covering each event compare with matched control channels (data/creators.json)]</p>
-      <div class="chart" id="chart-creators"></div>
-    </section>
+      <p class="team-text">TEAM TEXT: [how channels covering each event compare with control channels (data/creators.json)]</p>
 
-    <section id="game" class="section">
-      <header class="section-head reveal">
-        <span class="section-eyebrow">08 — Game</span>
-        <h2>Game</h2>
-      </header>
-      <p class="team-text">TEAM TEXT: [instructions for the interactive game]</p>
-      <div class="chart" id="chart-game"></div>
+      <!-- A. Which covering channels enter the comparison (js/charts/funnel.js) -->
+      <figure class="figure" id="chart-funnel">
+        <h3 class="figure__title">From channels that posted an event video to channels in the comparison</h3>
+        <div class="figure__chart"></div>
+        <figcaption class="caption"></figcaption>
+      </figure>
+      <p class="team-text">TEAM TEXT: [for each event: how many channels posted a seed video during the event, how many were kept for the comparison and why the others were left out, using the counts shown]</p>
+
+      <!-- B. Covering channels vs controls (js/charts/creators.js) -->
+      <figure class="figure" id="chart-creators">
+        <h3 class="figure__title">Covering channels vs control channels: change in weekly views and uploads</h3>
+        <div class="figure__controls">
+          <div class="tabs" id="creators-tabs" aria-label="Outcome"></div>
+        </div>
+        <ul class="chart-key creators-key">
+          <li><svg width="34" height="14" aria-hidden="true"><line x1="2" x2="32" y1="7" y2="7" class="key-ci"/><circle cx="17" cy="7" r="5" class="key-main"/></svg>main comparison (dot, solid line = 95% interval)</li>
+          <li><svg width="34" height="14" aria-hidden="true"><line x1="2" x2="32" y1="7" y2="7" class="key-ci key-ci--dashed"/><rect x="12" y="2" width="10" height="10" transform="rotate(45 17 7)" class="key-matched"/></svg>propensity-score matched comparison (diamond, dashed line)</li>
+          <li><svg width="34" height="14" aria-hidden="true"><circle cx="9" cy="7" r="5" class="key-filled"/><circle cx="25" cy="7" r="5" class="key-hollow"/></svg>filled: Holm p &lt; 0.05 · hollow: Holm p ≥ 0.05 or not in a Holm family</li>
+        </ul>
+        <p class="caption forest-families"></p>
+        <div class="figure__chart" id="creators-plot" role="tabpanel"></div>
+        <figcaption class="caption"></figcaption>
+      </figure>
+      <p class="team-text">TEAM TEXT: [for each event and window: the change in views and uploads of covering channels vs controls, main and matched estimates with their intervals, p and Holm p as shown; recall that more uploads by these channels means higher views are not evidence of a larger audience for the event]</p>
     </section>
 
     <section id="profiles" class="section">
@@ -241,7 +271,28 @@
         <h2>Profiles</h2>
       </header>
       <p class="team-text">TEAM TEXT: [the profile assigned to each event, as in profiles.csv (data/profiles.json)]</p>
-      <div class="chart" id="chart-profiles"></div>
+
+      <!-- A. Profile cards (js/charts/profiles.js) -->
+      <figure class="figure" id="chart-profiles">
+        <h3 class="figure__title">Footprint profile of each event</h3>
+        <p class="caption profile-hint">Select a card (click, Enter or Space) to see the rule and its stability.</p>
+        <div class="profile-cards"></div>
+        <figcaption class="caption"></figcaption>
+      </figure>
+      <p class="team-text">TEAM TEXT: [what each profile means for its event, using the rule and the stability shown on the cards]</p>
+
+      <!-- B. Footprint matrix (js/charts/matrix.js) -->
+      <figure class="figure" id="chart-matrix">
+        <h3 class="figure__title">All footprints at a glance</h3>
+        <ul class="chart-key matrix-key">
+          <li><span class="matrix-marker matrix-marker--holm" aria-hidden="true"></span>significant after Holm (Holm p &lt; 0.05)</li>
+          <li><span class="matrix-marker matrix-marker--raw" aria-hidden="true"></span>p &lt; 0.05 but not after Holm</li>
+          <li><span class="matrix-marker" aria-hidden="true"></span>not significant (p ≥ 0.05)</li>
+        </ul>
+        <div class="figure__chart"></div>
+        <figcaption class="caption"></figcaption>
+      </figure>
+      <p class="team-text">TEAM TEXT: [comparison of the three events across the columns of the matrix, with association language only and the uncertainty shown]</p>
     </section>
 
     <section id="limits" class="section">
@@ -249,7 +300,48 @@
         <span class="section-eyebrow">10 — Limits</span>
         <h2>Limits</h2>
       </header>
-      <p class="team-text">TEAM TEXT: [the project's stated limits: 3 events only, keyword precision, detectable effect size, channel views vs audience]</p>
+      <p class="team-text">TEAM TEXT: [introduction to the project's stated limits]</p>
+
+      <!-- C. Keyword precision (js/charts/validation.js) -->
+      <figure class="figure" id="chart-validation">
+        <h3 class="figure__title">How often the selected videos were really about the event (manual validation)</h3>
+        <ul class="legend"></ul>
+        <div class="figure__chart"></div>
+        <figcaption class="caption"></figcaption>
+      </figure>
+
+      <!-- The limits of the README "Key limits" section: titles from the README, text by the team -->
+      <ol class="limits-list">
+        <li>
+          <h3 class="limits-list__title">Limited ability to detect changes at category level</h3>
+          <p class="team-text">TEAM TEXT: [limit 1, README "Key limits" 1 (power_mde.csv)]</p>
+          <a class="limits-list__link" href="#chart-gauge">see chart ↑</a>
+        </li>
+        <li>
+          <h3 class="limits-list__title">Channel-level results only concern creators who covered the event</h3>
+          <p class="team-text">TEAM TEXT: [limit 2, README "Key limits" 2]</p>
+          <a class="limits-list__link" href="#chart-creators">see chart ↑</a>
+        </li>
+        <li>
+          <h3 class="limits-list__title">Event videos are identified using the original keywords</h3>
+          <p class="team-text">TEAM TEXT: [limit 3, README "Key limits" 3 (validation_precision.csv)]</p>
+          <a class="limits-list__link" href="#chart-validation">see chart ↑</a>
+        </li>
+        <li>
+          <h3 class="limits-list__title">Manual validation involved some disagreement</h3>
+          <p class="team-text">TEAM TEXT: [limit 4, README "Key limits" 4 (validation_agreement.csv, validation_disagreements.csv)]</p>
+          <a class="limits-list__link" href="#chart-validation">see chart ↑</a>
+        </li>
+        <li>
+          <h3 class="limits-list__title">Creator comparisons have some limitations</h3>
+          <p class="team-text">TEAM TEXT: [limit 5, README "Key limits" 5 (creator_matching.csv)]</p>
+          <a class="limits-list__link" href="#chart-creators">see chart ↑</a>
+        </li>
+        <li>
+          <h3 class="limits-list__title">Only three events were studied</h3>
+          <p class="team-text">TEAM TEXT: [limit 6, README "Key limits" 6]</p>
+        </li>
+      </ol>
     </section>
 
     <section id="conclusion" class="section">
@@ -257,7 +349,31 @@
         <span class="section-eyebrow">11 — Conclusion</span>
         <h2>Conclusion</h2>
       </header>
-      <p class="team-text">TEAM TEXT: [the team's conclusion]</p>
+      <p class="team-text">TEAM TEXT: [the team's conclusion: what the three events show, in association language]</p>
+      <p class="team-text">TEAM TEXT: [what remains open / what further work could look at]</p>
+
+      <!-- D. End matter -->
+      <details class="accordion" id="methods">
+        <summary>Methods &amp; data</summary>
+        <div class="accordion__body">
+          <h3>Dataset</h3>
+          <p>YouNiverse (Ribeiro &amp; West, ICWSM 2021), Zenodo record
+            <a href="https://zenodo.org/records/4650046">4650046</a>.</p>
+          <h3>Analysis code</h3>
+          <p>Team repository: <a href="#" class="todo-link" title="TODO: team repository link">link <span class="todo">TODO: team repository URL (QUESTIONS.md #5)</span></a></p>
+          <h3>Libraries and fonts</h3>
+          <ul class="lib-list">
+            <li><a href="https://d3js.org">D3</a> 7.9.2 — ISC licence</li>
+            <li><a href="https://github.com/russellgoldenberg/scrollama">Scrollama</a> 3.2.0 — MIT licence</li>
+            <li><a href="https://gsap.com">GSAP</a> 3.15.1 — Standard "no charge" licence (<a href="https://gsap.com/standard-license">gsap.com/standard-license</a>)</li>
+            <li><a href="https://fontsource.org/fonts/fraunces">Fraunces</a>, <a href="https://fontsource.org/fonts/ibm-plex-sans">IBM Plex Sans</a>, <a href="https://fontsource.org/fonts/ibm-plex-mono">IBM Plex Mono</a> (Fontsource packages 5.3.2 / 5.3.1 / 5.3.2) — SIL Open Font License 1.1</li>
+          </ul>
+          <p class="caption">Licences as declared in each package's package.json on jsDelivr. All libraries are loaded from cdn.jsdelivr.net with pinned versions.</p>
+        </div>
+      </details>
+
+      <h3 class="ai-use__title">AI use</h3>
+      <p class="team-text">TEAM TEXT: [the team's declaration of AI use, following the course policy]</p>
     </section>
 
   </main>
