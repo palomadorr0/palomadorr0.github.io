@@ -6,9 +6,11 @@ Usage (from the root of this website repo):
     python tools/export_data.py --ada ../../final
 
 The ADA repo is only READ, never modified. Nothing is re-computed, except the
-placebo distribution (data/placebo.json), which calls the existing functions of
-the ADA repo exactly as its phase-5 pipeline does, and is checked against
-footprints_wide.csv before anything is written.
+placebo distribution (data/placebo.json) and the content profile of each event
+(baseline share, peak share and peak ratio at full float precision, in
+data/content_weekly.json), which call the existing functions of the ADA repo exactly
+as its phase-5 pipeline does, and are checked against footprints_wide.csv (to 1e-6)
+before anything is written.
 """
 
 import argparse
@@ -39,10 +41,12 @@ MAX_BYTES = 200 * 1024   # keep each file under ~200 KB
 
 
 # ---------------------------------------------------------------- helpers
-class Share(float):
-    """A share (fraction between 0 and 1). Shares are small (often < 0.01), so 4 decimals
-    would erase them: they are kept with 6 decimals, the precision of the ADA result CSVs.
-    No unit conversion is applied (CLAUDE.md 1.6). See QUESTIONS.md."""
+class Full(float):
+    """A value written at full float precision (no rounding): the weekly content shares
+    (fractions, often < 0.01, from content_weekly.parquet), the baseline and peak shares and
+    the peak ratio recomputed with footprints.content_profile. Full precision lets
+    check_numbers.py compare max(share) / baseline_share with the ratio at 1e-6
+    (QUESTIONS.md #9). No unit conversion is applied (CLAUDE.md 1.6)."""
 
 
 def clean(x):
@@ -58,8 +62,8 @@ def clean(x):
         return bool(x)
     if isinstance(x, (np.integer,)):
         return int(x)
-    if isinstance(x, Share):
-        return None if math.isnan(x) else round(float(x), 6)
+    if isinstance(x, Full):
+        return None if math.isnan(x) or math.isinf(x) else float(x)
     if isinstance(x, (float, np.floating)):
         x = float(x)
         if math.isnan(x) or math.isinf(x):
@@ -142,7 +146,8 @@ def export_stats(res, summary):
 
 
 # ---------------------------------------------------------------- 3. content_weekly
-def export_content_weekly(res, summary):
+def export_content_weekly(res, summary, profiles):
+    """profiles: {event id: output of footprints.content_profile} from recompute_content()."""
     cw = pd.read_parquet(res / "content_weekly.parquet")
     cw["week"] = pd.to_datetime(cw["week"])
     wide = pd.read_csv(res / "footprints_wide.csv").set_index("event")
@@ -153,16 +158,19 @@ def export_content_weekly(res, summary):
         sets = {}
         for set_name, g in e.groupby("set"):
             # share = fraction of the main category's weekly uploads (as in the parquet, no conversion)
-            sets[set_name] = [{"week": w, "share": Share(s)} for w, s in zip(g.week, g.share)]
+            sets[set_name] = [{"week": w, "share": Full(s)} for w, s in zip(g.week, g.share)]
             n += len(g)
         w = wide.loc[slug]
+        cp = profiles[eid]
         censored = bool(w.content_return_censored_seed)
         out.append({
             "id": eid,
             "slug": slug,
             "sets": sets,
-            "baseline_share": Share(w.content_share_B_seed),               # fraction (footprints_wide.csv)
-            "peak_share": Share(w.content_peak_share_seed),                # fraction (footprints_wide.csv)
+            # full precision, from footprints.content_profile (= footprints_wide.csv to 1e-6)
+            "baseline_share": Full(cp["content_share_B"]),                 # fraction, content_share_B_seed
+            "peak_share": Full(cp["content_peak_share"]),                  # fraction, content_peak_share_seed
+            "peak_ratio": Full(cp["content_peak_ratio"]),                  # peak_share / baseline_share, content_peak_ratio_seed
             "peak_share_pct": sn[f"content_peak_{slug}"],                  # percent, as in story_numbers.csv
             "ratio_vs_baseline": sn[f"content_ratio_{slug}"],
             "weeks_to_peak": int(w.content_weeks_to_peak_seed),
@@ -252,17 +260,57 @@ def export_attention(res, summary):
     write_json("attention.json", out, len(out), summary)
 
 
-# ---------------------------------------------------------------- 7. placebo
-def export_placebo(ada, res, summary):
-    """Recompute the placebo distribution with the ADA repo's own functions,
-    then check it against footprints_wide.csv before writing anything."""
+# ---------------------------------------------------------------- ADA code (read only)
+def load_ada(ada):
+    """Import the ADA repo's functions and load the phase-5 inputs once (as run_phase5.run does)."""
     sys.path.insert(0, str(ada))
     import src.footprints as F       # noqa: E402  (ADA code, read only)
     import src.run_phase5 as R5      # noqa: E402
-
-    wide = pd.read_csv(res / "footprints_wide.csv").set_index("event")
     cw, weekly, labels, sel = R5.load_inputs()
     cand = R5.V.candidates().set_index("event")
+    return {"F": F, "R5": R5, "cw": cw, "weekly": weekly, "labels": labels, "sel": sel, "cand": cand}
+
+
+# ---------------------------------------------------------------- 3b. content profile (QUESTIONS #9)
+def recompute_content(adac, res):
+    """Content profile of each event with footprints.content_profile, called with the same inputs
+    as run_phase5.run (content_series on event_video_labels / weekly_upload_counts, seed set,
+    L from footprints_wide.csv). Checked against footprints_wide.csv to 1e-6; stops on failure.
+    Returns {event id: content_profile output}."""
+    F, R5 = adac["F"], adac["R5"]
+    wide = pd.read_csv(res / "footprints_wide.csv").set_index("event")
+    cwp = pd.read_parquet(res / "content_weekly.parquet")
+    cwp["week"] = pd.to_datetime(cwp["week"])
+    out, errors = {}, []
+    for eid, (slug, _, _) in EVENTS.items():
+        ev = adac["cand"].loc[slug]
+        L = int(wide.loc[slug, "L"])
+        num, den = F.content_series(adac["labels"], adac["weekly"], slug, ev.main_category, expanded=False)
+        cp, share = F.content_profile(num, den, ev.t0, ev.t_end, L)
+        w = wide.loc[slug]
+        for k in ("content_share_B", "content_peak_share", "content_peak_ratio"):
+            if not abs(cp[k] - w[f"{k}_seed"]) <= 1e-6:
+                errors.append(f"{eid}: {k} {cp[k]!r} vs footprints_wide {w[f'{k}_seed']!r}")
+        # the weekly series written in content_weekly.json (from the parquet) must be the one
+        # content_profile used, so that its maximum / baseline equals the ratio
+        pq = cwp[(cwp.event == slug) & (cwp.set == "seed")].set_index("week").share.sort_index()
+        if not (pq.index.equals(share.index) and np.array_equal(pq.values, share.values)):
+            errors.append(f"{eid}: content_weekly.parquet seed series differs from content_profile's series")
+        if cp["content_peak_share"] not in set(pq.values):
+            errors.append(f"{eid}: peak share is not one of the weekly shares")
+        out[eid] = cp
+    if errors:
+        sys.exit("ERROR: content profile sanity check FAILED:\n  " + "\n  ".join(errors))
+    return out
+
+
+# ---------------------------------------------------------------- 7. placebo
+def export_placebo(adac, res, summary):
+    """Recompute the placebo distribution with the ADA repo's own functions,
+    then check it against footprints_wide.csv before writing anything."""
+    F, R5 = adac["F"], adac["R5"]
+    wide = pd.read_csv(res / "footprints_wide.csv").set_index("event")
+    cw, sel, cand = adac["cw"], adac["sel"], adac["cand"]
     sel_ev = cand.loc[sel.event].reset_index()
 
     out, n, errors = [], 0, []
@@ -362,7 +410,7 @@ Effects called `E_D` / `E_A` are log differences (D = during, A = after);
 |---|---|---|
 | `events.json` | `selected_events.csv`, `validation_precision.csv` | One object per event: `id`, `slug`, `name`, `domain`, `timing`, `duration`, `date_start`, `date_end`, `main_category`, `collect_start`, `collect_end` (collection window of selected_events.csv), `date_source_url` (source of the event date), `seed_keywords` (list), `n_seed_videos` (seed videos in the selection window [t0−2, t_end+2]; the headline count, equal to story_numbers.csv `seed_videos_<slug>`), `color_key` (politics / sport / gaming), `precision_seed` {`precision`, `wilson_lo`, `wilson_hi`} (keyword precision of the "seed" stratum). |
 | `stats.json` | `story_numbers.csv`, `data_quality_report.txt` | `numbers`: name → {`value`, `shown`} (every headline number, `shown` is the text to display); `metadata_lines_read`: metadata lines read in the phase-3 pass (`weekly_total_lines` in data_quality_report.txt). |
-| `content_weekly.json` | `content_weekly.parquet`, `story_numbers.csv`, `footprints_wide.csv` | Per event: `sets` → {set name → list of {`week`, `share`}} where `share` is the weekly share (fraction 0–1) of the main category's uploads that are event videos; `baseline_share` (fraction, mean of the baseline weeks B, `content_share_B_seed`), `peak_share` (fraction, `content_peak_share_seed`), `peak_share_pct` (percent, `content_peak_<slug>` of story_numbers.csv), `ratio_vs_baseline`, `weeks_to_peak`, `weeks_to_return` (weeks from peak back to baseline, `null` if censored), `return_censored`, `weeks_observed_after_peak`. |
+| `content_weekly.json` | `content_weekly.parquet`, `story_numbers.csv`, `footprints_wide.csv`; `baseline_share`, `peak_share`, `peak_ratio` recomputed with the ADA repo's `src.footprints.content_profile` (inputs as in `src.run_phase5`), checked against `footprints_wide.csv` to 1e-6 | Per event: `sets` → {set name → list of {`week`, `share`}} where `share` is the weekly share (fraction 0–1, full float precision) of the main category's uploads that are event videos; `baseline_share` (fraction, full precision, mean of the baseline weeks B = `content_share_B_seed`), `peak_share` (fraction, full precision, `content_peak_share_seed`), `peak_ratio` (peak_share / baseline_share, full precision, `content_peak_ratio_seed`), `peak_share_pct` (percent, `content_peak_<slug>` of story_numbers.csv), `ratio_vs_baseline` (story_numbers.csv value, 4 decimals), `weeks_to_peak`, `weeks_to_return` (weeks from peak back to baseline, `null` if censored), `return_censored`, `weeks_observed_after_peak`. |
 | `categories.json` | `event_video_labels.parquet` (source = "seed") | Per event: `total` seed videos over the **full seed window**: from 26 weeks before the event to the end of the collection window (`SEED_LOOKBACK_WEEKS` in src/metadata_pass.py); not the selection window of `n_seed_videos`. Charts of this file must name that window in their caption (QUESTIONS.md #3, #8) and `categories`: list of {`category`, `n_videos`}, top 6 YouTube categories + "Other". |
 | `topics.json` | `topics_terms.csv`, `topics_weekly.csv`, `topics_summary.csv` | Per event: `summary` {`n_videos` (seed videos in the collection window with text), `n_vocab`, `k` (number of NMF topics, chosen by top-term stability), `stability`, `n_unassigned` (videos with no dominant topic, topic −1 in `weekly`), `lda_vs_nmf_jaccard`}; `topics`: list of {`id`, `label`, `n_videos_dominant`, `terms`: top 8 {`term`, `weight`}}; `weekly`: list of {`rel_week` (weeks relative to the event week: round((upload week − Monday of date_start) / 7 days), src/topics.py), `topic` (−1 = unassigned), `n_videos`}. |
 | `attention.json` | `attention_two_levels.csv`, `power_mde.csv` | One object per event × `window` (D / A): `category` (category view share, placebo-calibrated) and `channel` (covering channels' views vs matched controls), each {`estimate_pct`, `ci_lo_pct`, `ci_hi_pct`, `p_perm`, `p_holm`, `significant`, `significant_holm`, `n`, `n_meaning`, `ci_type`}; `mde` {`mde_pct_up`, `mde_pct_down`, `observed_pct`, `n_placebo`}: the smallest category-level change detectable against the placebo dates. |
@@ -384,11 +432,13 @@ def main():
     OUT.mkdir(exist_ok=True)
 
     summary = []
-    # the placebo export runs first: if its sanity check fails, nothing is written
-    export_placebo(ada, res, summary)
+    # the recomputed parts run first: if a sanity check fails, nothing is written
+    adac = load_ada(ada)
+    profiles = recompute_content(adac, res)
+    export_placebo(adac, res, summary)
     export_events(res, summary)
     export_stats(res, summary)
-    export_content_weekly(res, summary)
+    export_content_weekly(res, summary, profiles)
     export_categories(res, summary)
     export_topics(res, summary)
     export_attention(res, summary)
@@ -405,7 +455,8 @@ def main():
         print(f"{name:<22}{kb:>10.1f}{n:>10}")
     print("-" * 42)
     print(f"{'total':<22}{sum(s[1] for s in summary):>10.1f}{sum(s[2] for s in summary):>10}")
-    print("\nplacebo sanity check: OK")
+    print("\ncontent profile sanity check (footprints_wide.csv, 1e-6): OK")
+    print("placebo sanity check: OK")
 
 
 if __name__ == "__main__":

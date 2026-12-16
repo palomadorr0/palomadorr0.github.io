@@ -12,6 +12,9 @@ import { initTimeline } from "./charts/timeline.js";
 import { initContent } from "./charts/content.js";
 import { initCategories } from "./charts/categories.js";
 import { initTopics } from "./charts/topics.js";
+import { initWindowToggle } from "./charts/window-toggle.js";
+import { initBeeswarm } from "./charts/beeswarm.js";
+import { initGauge } from "./charts/gauge.js";
 
 // ---------- 1. Check the libraries ----------
 // The <script> tags in index.html put each library on `window`.
@@ -57,6 +60,9 @@ const charts = [
   ["chart-content", initContent],
   ["chart-categories", initCategories],
   ["chart-topics-figure", initTopics],
+  ["attention-controls", initWindowToggle],
+  ["chart-beeswarm", initBeeswarm],
+  ["chart-gauge", initGauge],
 ];
 for (const [id, init] of charts) {
   const figure = document.getElementById(id);

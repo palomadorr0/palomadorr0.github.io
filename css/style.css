@@ -941,6 +941,213 @@ main {
   }
 }
 
+/* ---------- 12c. Attention (step 7): shared window toggle, beeswarm, gauges ---------- */
+/* The D / A switch drives both figures: it stays at the top while the section is read */
+.section > .attention-controls {
+  grid-column: 1 / -1;
+  width: 100%;
+  max-width: var(--chart-width);
+  margin: var(--space-6) auto 0;
+  position: sticky;
+  top: calc(var(--topbar-height) + var(--space-2));
+  z-index: 5;
+  padding: var(--space-3) 0;
+  background: var(--bg);
+}
+
+.attention-controls .caption {
+  margin-top: var(--space-2);
+}
+
+/* Small key above a chart */
+.chart-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.chart-key li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+#chart-gauge .chart-key {
+  margin-bottom: var(--space-4);
+}
+
+.chart-key__dot,
+.chart-key__event {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--placebo);
+}
+
+.chart-key__event {
+  width: 14px;
+  height: 14px;
+  background: var(--text-muted);
+  border: 2px solid #fff;
+  box-shadow: 10px 0 0 -5px var(--text-muted), -10px 0 0 -5px var(--text-muted);
+  margin: 0 6px;
+}
+
+.chart-key__band {
+  width: 28px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--placebo);
+  opacity: 0.6;
+}
+
+.chart-key__band--accent {
+  background: var(--accent);
+  opacity: 0.35;
+}
+
+.chart-key__needle {
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--text);
+}
+
+/* Button (e.g. "Reveal the events") */
+.btn {
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.btn:disabled {
+  border-color: var(--border);
+  color: var(--text-muted);
+  cursor: default;
+}
+
+/* Beeswarm: one row per event (chip | swarm), shared x axis below */
+#chart-beeswarm .figure__chart,
+#chart-gauge .figure__chart {
+  min-height: 0;
+}
+
+.beeswarm__row {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+}
+
+.beeswarm__row--axis {
+  border-bottom: 0;
+}
+
+.beeswarm__row--narrow {
+  grid-template-columns: minmax(0, 1fr);
+  padding-top: var(--space-3);
+}
+
+.beeswarm__row--axis.beeswarm__row--narrow {
+  padding-top: 0;
+}
+
+.beeswarm__row--narrow .beeswarm__label:empty {
+  display: none;
+}
+
+.beeswarm svg {
+  display: block;
+  overflow: visible;
+}
+
+.event-mark {
+  cursor: default;
+  outline: none;
+}
+
+.event-mark:focus-visible .event-dot {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.event-value__pct {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.event-value__p {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  fill: var(--text-muted);
+}
+
+/* Gauges: 3 dials side by side, stacked on small screens */
+.gauges {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+@media (max-width: 700px) {
+  .gauges {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.gauge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+.gauge__head {
+  margin-bottom: var(--space-2);
+}
+
+.gauge svg {
+  display: block;
+  overflow: visible;
+}
+
+.gauge-ticks text {
+  font-size: 10px;
+}
+
+.gauge__lines {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin: var(--space-2) 0 0;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-xs);
+}
+
+.gauge__p {
+  color: var(--text-muted);
+}
+
 /* ---------- 13. Footer ---------- */
 .footer {
   padding: var(--space-7) var(--gutter);

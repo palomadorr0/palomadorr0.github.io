@@ -10,6 +10,8 @@ Each item: what is missing or ambiguous, what was done meanwhile, what to decide
    "[Prénom Nom, ...]"): the actual URL and names are still needed. The visible TODOs stay
    in the page until then.
 
+## Resolved
+
 9. **share_B with 10 decimals (step 6 request).** The request was to export `baseline_share`
    (content_share_B_seed) with 10 decimals so that max(share) / baseline_share matches the
    exported ratios exactly (17.384 / 6.869 / 19.598, tolerance 1e-3). But footprints_wide.csv,
@@ -24,8 +26,15 @@ Each item: what is missing or ambiguous, what was done meanwhile, what to decide
    Nothing was changed: baseline_share stays at 6 decimals and check_numbers.py keeps the
    relative tolerance 1e-3.
    *Decide:* keep as is, or allow (a) or (b).
-
-## Resolved
+   **RESOLVED — decision: option (a), through the existing function.** tools/export_data.py
+   now calls `footprints.content_profile(num, den, t0, t_end, L)` with the same inputs as
+   run_phase5.py (`content_series` on event_video_labels / weekly_upload_counts, seed set,
+   L from footprints_wide.csv) and exports `baseline_share`, `peak_share` and the new
+   `peak_ratio` at full float precision (the weekly shares too, from content_weekly.parquet).
+   The export stops unless content_share_B, content_peak_share and content_peak_ratio match
+   footprints_wide.csv to 1e-6 (they do) and the parquet series is the one content_profile used.
+   check_numbers.py and content.js now compare max(share) / baseline_share with `peak_ratio`
+   at an absolute 1e-6: difference 0 for the three events (17.384010 / 6.868930 / 19.598443).
 
 8. **Window of categories.json vs decision #3 (step 5).** Decision #3 asked the categories
    caption to say "full collection window". With the definitions of #7, this is not exact:

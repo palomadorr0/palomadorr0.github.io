@@ -180,9 +180,41 @@
         <h2>Attention</h2>
       </header>
       <p class="team-text">TEAM TEXT: [category-level and channel-level view changes during (D) and after (A) each event, with their uncertainty (data/attention.json, data/placebo.json)]</p>
-      <!-- This section has two charts -->
-      <div class="chart" id="chart-gauge"></div>
-      <div class="chart" id="chart-beeswarm"></div>
+
+      <!-- Shared control: window D / A for both figures (js/charts/window-toggle.js) -->
+      <div class="attention-controls" id="attention-controls">
+        <div class="tabs" id="attention-tabs" aria-label="Window"></div>
+        <p class="caption"></p>
+      </div>
+
+      <!-- Figure 1: event vs placebo dates (js/charts/beeswarm.js) -->
+      <figure class="figure" id="chart-beeswarm">
+        <h3 class="figure__title">Change in the main category's share of views: each event vs its placebo dates</h3>
+        <div class="figure__controls">
+          <ul class="chart-key">
+            <li><span class="chart-key__dot" aria-hidden="true"></span>placebo date</li>
+            <li><span class="chart-key__band" aria-hidden="true"></span>chance zone: 95% of placebo effects are smaller than this</li>
+            <li><span class="chart-key__event" aria-hidden="true"></span>event (line = 95% interval)</li>
+          </ul>
+          <button type="button" class="btn beeswarm-reveal">Reveal the events</button>
+        </div>
+        <div class="figure__chart"></div>
+        <figcaption class="caption"></figcaption>
+      </figure>
+      <p class="team-text">TEAM TEXT: [for each event and the selected window: where the event's dot falls relative to its placebo dates and to the chance zone, with its estimate, 95% interval, p and Holm p as shown (the World Cup "during" value has p &lt; 0.05 but Holm p ≥ 0.05: say both)]</p>
+
+      <!-- Figure 2: detectability dials (js/charts/gauge.js) -->
+      <figure class="figure" id="chart-gauge">
+        <h3 class="figure__title">How large a change could be detected, and how large the change was</h3>
+        <ul class="chart-key">
+          <li><span class="chart-key__band" aria-hidden="true"></span>undetectable (smaller than the MDE)</li>
+          <li><span class="chart-key__band chart-key__band--accent" aria-hidden="true"></span>detectable</li>
+          <li><span class="chart-key__needle" aria-hidden="true"></span>observed change</li>
+        </ul>
+        <div class="figure__chart"></div>
+        <figcaption class="caption"></figcaption>
+      </figure>
+      <p class="team-text">TEAM TEXT: [for each event: the smallest change that could be detected (MDE, both directions) next to the observed change, as shown under each dial, and what this means for reading a null result (category-level changes below the MDE cannot be seen)]</p>
     </section>
 
     <section id="creators" class="section">

@@ -99,8 +99,8 @@ function buildSeries(ev, c, numbers) {
   // consistency checks against the exported fields (CLAUDE.md §1.6)
   const maxRatio = d3.max(pts, (p) => p.ratio);
   console.assert(peak && peak.rel === c.weeks_to_peak, `${ev.id}: peak week does not match weeks_to_peak`);
-  console.assert(Math.abs(maxRatio - c.ratio_vs_baseline) / c.ratio_vs_baseline < 1e-3,
-    `${ev.id}: max of share / baseline_share (${maxRatio}) != exported ratio (${c.ratio_vs_baseline})`);
+  console.assert(Math.abs(maxRatio - c.peak_ratio) < 1e-6,
+    `${ev.id}: max of share / baseline_share (${maxRatio}) != exported peak_ratio (${c.peak_ratio})`);
   console.assert(fmtX(maxRatio) === shown("content_ratio"), `${ev.id}: ratio does not round to the shown value`);
   console.assert(c.return_censored || back, `${ev.id}: return week not found in the series`);
   console.assert(last.rel - peak.rel === c.weeks_observed_after_peak, `${ev.id}: weeks observed after peak mismatch`);
