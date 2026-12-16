@@ -1,0 +1,401 @@
+"""
+export_data.py — turn the final results of the ADA analysis repo into small JSON
+files for the website charts.
+
+Usage (from the root of this website repo):
+    python tools/export_data.py --ada ../ada-final
+
+The ADA repo is only READ, never modified. Nothing is re-computed, except the
+placebo distribution (data/placebo.json), which calls the existing functions of
+the ADA repo exactly as its phase-5 pipeline does, and is checked against
+footprints_wide.csv before anything is written.
+"""
+
+import argparse
+import json
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+# Importing the ADA code must not create __pycache__ folders inside the ADA repo.
+sys.dont_write_bytecode = True
+
+# ---------------------------------------------------------------- constants
+# The three events of the story: id -> (slug, display name, color key)
+EVENTS = {
+    "E02": ("kavanaugh_ford_hearing", "Kavanaugh–Ford hearing", "politics"),
+    "E08": ("fifa_world_cup_2018", "FIFA World Cup 2018", "sport"),
+    "E12": ("red_dead_redemption_2", "Red Dead Redemption 2", "gaming"),
+}
+SLUG_TO_ID = {slug: eid for eid, (slug, _, _) in EVENTS.items()}
+EXPECTED_N_PLACEBO = {"E02": 92, "E08": 80, "E12": 80}
+
+SITE_ROOT = Path(__file__).resolve().parent.parent
+OUT = SITE_ROOT / "data"
+MAX_BYTES = 200 * 1024   # keep each file under ~200 KB
+
+
+# ---------------------------------------------------------------- helpers
+class Share(float):
+    """A share (fraction between 0 and 1). Shares are small (often < 0.01), so 4 decimals
+    would erase them: they are kept with 6 decimals, the precision of the ADA result CSVs.
+    No unit conversion is applied (CLAUDE.md 1.6). See QUESTIONS.md."""
+
+
+def clean(x):
+    """Make a value JSON-friendly: round floats to 4 decimals, NaN -> null,
+    dates -> ISO strings, numpy types -> Python types."""
+    if isinstance(x, dict):
+        return {str(k): clean(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [clean(v) for v in x]
+    if isinstance(x, (pd.Timestamp,)):
+        return x.date().isoformat()
+    if isinstance(x, (np.bool_, bool)):
+        return bool(x)
+    if isinstance(x, (np.integer,)):
+        return int(x)
+    if isinstance(x, Share):
+        return None if math.isnan(x) else round(float(x), 6)
+    if isinstance(x, (float, np.floating)):
+        x = float(x)
+        if math.isnan(x) or math.isinf(x):
+            return None
+        return round(x, 4)
+    if x is pd.NaT or (x is not None and not isinstance(x, str) and pd.isna(x)):
+        return None
+    return x
+
+
+def write_json(name, obj, n_records, summary):
+    """Write data/<name>, check its size, remember a line for the summary."""
+    path = OUT / name
+    text = json.dumps(clean(obj), ensure_ascii=False, separators=(",", ":"))
+    path.write_text(text, encoding="utf-8")
+    size = path.stat().st_size
+    if size > MAX_BYTES:
+        sys.exit(f"ERROR: {name} is {size / 1024:.1f} KB, above the {MAX_BYTES // 1024} KB limit")
+    summary.append((name, size / 1024, n_records))
+
+
+def pct(x):
+    """Log difference -> percent change: (exp(x) - 1) * 100."""
+    return float(np.expm1(x) * 100)
+
+
+def to_bool(s):
+    """CSV booleans may be read as bool or as the strings 'True'/'False'."""
+    return s.astype(str).str.strip().str.lower() == "true"
+
+
+# ---------------------------------------------------------------- 1. events
+def export_events(res, summary):
+    sel = pd.read_csv(res / "selected_events.csv")
+    prec = pd.read_csv(res / "validation_precision.csv")
+    prec = prec[prec.stratum == "seed"].set_index("event_id")
+    out = []
+    for eid, (slug, name, color) in EVENTS.items():
+        r = sel[sel.event_id == eid].iloc[0]
+        p = prec.loc[eid]
+        out.append({
+            "id": eid,
+            "slug": slug,
+            "name": name,
+            "domain": r.domain,
+            "timing": r.timing,
+            "duration": r.duration,
+            "date_start": pd.Timestamp(r.date_start),
+            "date_end": pd.Timestamp(r.date_end),
+            "main_category": r.main_category,
+            "seed_keywords": [k.strip() for k in str(r.seed_keywords).split(";") if k.strip()],
+            "n_seed_videos": int(r.n_seed_videos_window),
+            "color_key": color,
+            "precision_seed": {"precision": p.precision, "wilson_lo": p.wilson_lo, "wilson_hi": p.wilson_hi},
+        })
+    write_json("events.json", out, len(out), summary)
+
+
+# ---------------------------------------------------------------- 2. stats
+def metadata_lines_read(report_path):
+    """Read 'weekly_total_lines:' (number of metadata lines read in the phase-3 pass)."""
+    lines = report_path.read_text(encoding="utf-8").splitlines()
+    for i, line in enumerate(lines):
+        if line.strip() == "weekly_total_lines:":
+            return int(lines[i + 1].strip())
+    sys.exit("ERROR: 'weekly_total_lines' not found in data_quality_report.txt")
+
+
+def export_stats(res, summary):
+    sn = pd.read_csv(res / "story_numbers.csv", dtype={"shown": str})
+    numbers = {r.name: {"value": r.value, "shown": r.shown} for r in sn.itertuples()}
+    out = {
+        "numbers": numbers,
+        "metadata_lines_read": metadata_lines_read(res / "data_quality_report.txt"),
+    }
+    write_json("stats.json", out, len(numbers) + 1, summary)
+
+
+# ---------------------------------------------------------------- 3. content_weekly
+def export_content_weekly(res, summary):
+    cw = pd.read_parquet(res / "content_weekly.parquet")
+    cw["week"] = pd.to_datetime(cw["week"])
+    wide = pd.read_csv(res / "footprints_wide.csv").set_index("event")
+    sn = pd.read_csv(res / "story_numbers.csv").set_index("name").value
+    out, n = [], 0
+    for eid, (slug, _, _) in EVENTS.items():
+        e = cw[cw.event == slug].sort_values("week")
+        sets = {}
+        for set_name, g in e.groupby("set"):
+            # share = fraction of the main category's weekly uploads (as in the parquet, no conversion)
+            sets[set_name] = [{"week": w, "share": Share(s)} for w, s in zip(g.week, g.share)]
+            n += len(g)
+        w = wide.loc[slug]
+        censored = bool(w.content_return_censored_seed)
+        out.append({
+            "id": eid,
+            "slug": slug,
+            "sets": sets,
+            "baseline_share": Share(w.content_share_B_seed),               # fraction (footprints_wide.csv)
+            "peak_share": Share(w.content_peak_share_seed),                # fraction (footprints_wide.csv)
+            "peak_share_pct": sn[f"content_peak_{slug}"],                  # percent, as in story_numbers.csv
+            "ratio_vs_baseline": sn[f"content_ratio_{slug}"],
+            "weeks_to_peak": int(w.content_weeks_to_peak_seed),
+            # null when the share never returned to baseline inside the collected weeks
+            "weeks_to_return": None if censored else sn[f"content_back_{slug}"],
+            "return_censored": censored,
+            "weeks_observed_after_peak": int(w.content_weeks_observed_after_peak_seed),
+        })
+    write_json("content_weekly.json", out, n, summary)
+
+
+# ---------------------------------------------------------------- 4. categories
+def export_categories(res, summary, top=6):
+    lab = pd.read_parquet(res / "event_video_labels.parquet", columns=["display_id", "event_id", "source", "categories"])
+    lab = lab[(lab.source == "seed") & lab.event_id.isin(EVENTS)]
+    # never invent a category label: stop if some videos have none
+    if lab.categories.isna().any() or (lab.categories == "").any():
+        sys.exit("ERROR: seed videos without a category in event_video_labels.parquet (see QUESTIONS.md)")
+    out, n = [], 0
+    for eid, (slug, _, _) in EVENTS.items():
+        counts = lab[lab.event_id == eid].drop_duplicates("display_id").categories.value_counts()
+        rows = [{"category": c, "n_videos": int(v)} for c, v in counts.head(top).items()]
+        rest = int(counts.iloc[top:].sum())
+        if rest:
+            rows.append({"category": "Other", "n_videos": rest})
+        out.append({"id": eid, "slug": slug, "total": int(counts.sum()), "categories": rows})
+        n += len(rows)
+    write_json("categories.json", out, n, summary)
+
+
+# ---------------------------------------------------------------- 5. topics
+def export_topics(res, summary, n_terms=8):
+    terms = pd.read_csv(res / "topics_terms.csv")
+    weekly = pd.read_csv(res / "topics_weekly.csv")
+    out, n = [], 0
+    for eid, (slug, _, _) in EVENTS.items():
+        t = terms[terms.event_id == eid]
+        topics = []
+        for tid, g in t.groupby("topic"):
+            g = g.sort_values("rank").head(n_terms)
+            topics.append({
+                "id": int(tid),
+                "label": g.topic_label.iloc[0],
+                "n_videos_dominant": int(g.n_videos_dominant.iloc[0]),
+                "terms": [{"term": r.term, "weight": r.weight} for r in g.itertuples()],
+            })
+        w = weekly[weekly.event_id == eid].sort_values(["rel_week", "topic"])
+        series = [{"rel_week": int(r.rel_week), "topic": int(r.topic), "n_videos": int(r.n_videos)}
+                  for r in w.itertuples()]
+        out.append({"id": eid, "slug": slug, "topics": topics, "weekly": series})
+        n += len(topics) + len(series)
+    write_json("topics.json", out, n, summary)
+
+
+# ---------------------------------------------------------------- 6. attention
+def export_attention(res, summary):
+    att = pd.read_csv(res / "attention_two_levels.csv")
+    mde = pd.read_csv(res / "power_mde.csv").set_index(["event_id", "window"])
+    level_key = {"category view share": "category", "covering channels' views": "channel"}
+    unknown = set(att.level) - set(level_key)
+    if unknown:
+        sys.exit(f"ERROR: unexpected levels in attention_two_levels.csv: {unknown}")
+    out = []
+    for eid, (slug, _, _) in EVENTS.items():
+        for window in ("D", "A"):
+            rec = {"id": eid, "slug": slug, "window": window}
+            for r in att[(att.event_id == eid) & (att.window == window)].itertuples():
+                rec[level_key[r.level]] = {
+                    "estimate_pct": r.estimate_pct, "ci_lo_pct": r.ci_lo_pct, "ci_hi_pct": r.ci_hi_pct,
+                    "p_perm": r.p_perm, "p_holm": r.p_holm,
+                    "significant": str(r.significant) == "True",
+                    "significant_holm": str(r.significant_holm) == "True",
+                    "n": int(r.n), "n_meaning": r.n_meaning, "ci_type": r.ci_type,
+                }
+            m = mde.loc[(eid, window)]
+            rec["mde"] = {"mde_pct_up": m.mde_pct_up, "mde_pct_down": m.mde_pct_down,
+                          "observed_pct": m.observed_pct, "n_placebo": int(m.n_placebo)}
+            out.append(rec)
+    write_json("attention.json", out, len(out), summary)
+
+
+# ---------------------------------------------------------------- 7. placebo
+def export_placebo(ada, res, summary):
+    """Recompute the placebo distribution with the ADA repo's own functions,
+    then check it against footprints_wide.csv before writing anything."""
+    sys.path.insert(0, str(ada))
+    import src.footprints as F       # noqa: E402  (ADA code, read only)
+    import src.run_phase5 as R5      # noqa: E402
+
+    wide = pd.read_csv(res / "footprints_wide.csv").set_index("event")
+    cw, weekly, labels, sel = R5.load_inputs()
+    cand = R5.V.candidates().set_index("event")
+    sel_ev = cand.loc[sel.event].reset_index()
+
+    out, n, errors = [], 0, []
+    for event in sel.event:
+        eid = SLUG_TO_ID.get(event)
+        if eid is None:                      # not one of the three story events
+            continue
+        ev = cand.loc[event]
+        cat = ev.main_category
+        dur = int((ev.t_end - ev.t0) / R5.W)
+        L = int(wide.loc[event, "L"])
+        y = np.log(F.series(cw, cat))
+        excl = R5.excl_windows(sel_ev, cat)
+        anchors = F.placebo_anchors([ev.t0], dur, L, excl)
+        placebos = [(p, F.effect(y, p, dur, L)) for p in anchors]
+        placebos = [(p, e) for p, e in placebos if e is not None]
+        observed = F.effect(y, ev.t0, dur, L)
+
+        # ---- sanity check against the published results
+        w = wide.loc[event]
+        if len(placebos) != int(w.n_placebo) or len(placebos) != EXPECTED_N_PLACEBO[eid]:
+            errors.append(f"{eid}: n_placebo {len(placebos)} vs footprints_wide {int(w.n_placebo)} "
+                          f"(expected {EXPECTED_N_PLACEBO[eid]})")
+        for k in ("E_D", "E_A"):
+            if abs(observed[k] - w[k]) > 1e-6:
+                errors.append(f"{eid}: observed {k} {observed[k]:.8f} vs footprints_wide {w[k]:.8f}")
+
+        out.append({
+            "id": eid,
+            "slug": event,
+            "L": L,
+            "n_placebo": len(placebos),
+            "observed": {"E_D": observed["E_D"], "E_A": observed["E_A"],
+                         "E_D_pct": pct(observed["E_D"]), "E_A_pct": pct(observed["E_A"])},
+            "placebos": [{"date": p, "E_D": e["E_D"], "E_A": e["E_A"],
+                          "E_D_pct": pct(e["E_D"]), "E_A_pct": pct(e["E_A"])} for p, e in placebos],
+        })
+        n += len(placebos)
+
+    if len(out) != len(EVENTS):
+        errors.append(f"only {len(out)} of the {len(EVENTS)} events found in selected_events.csv")
+    if errors:
+        sys.exit("ERROR: placebo sanity check FAILED:\n  " + "\n  ".join(errors))
+    write_json("placebo.json", out, n, summary)
+
+
+# ---------------------------------------------------------------- 8. creators
+def export_creators(res, summary):
+    cm = pd.read_csv(res / "creator_matching.csv")
+    cm = cm[to_bool(cm["main"])]
+    out, n = [], 0
+    for eid, (slug, _, _) in EVENTS.items():
+        e = cm[cm.event_id == eid]
+        if e.empty:
+            sys.exit(f"ERROR: no main row for {eid} in creator_matching.csv")
+        rows = [{"outcome": r.outcome, "window": r.window,
+                 "estimate_pct": r.estimate_pct, "lo_pct": r.lo_pct, "hi_pct": r.hi_pct,
+                 "p": r.p, "p_holm": r.p_holm, "n_matched": int(r.n_matched),
+                 "matching_reading": r.matching_reading}
+                for r in e.sort_values(["outcome", "window"], ascending=[False, False]).itertuples()]
+        out.append({"id": eid, "slug": slug, "config": e.config.iloc[0],
+                    "n_covering": int(e.n_covering.iloc[0]), "n_controls": int(e.n_controls.iloc[0]),
+                    "rows": rows})
+        n += len(rows)
+    write_json("creators.json", out, n, summary)
+
+
+# ---------------------------------------------------------------- 9. profiles
+def export_profiles(res, summary):
+    p = pd.read_csv(res / "profiles.csv")
+    p2 = pd.read_csv(res / "profiles_two_levels.csv")
+    m = p.merge(p2, on=["event", "event_id"], how="inner", validate="one_to_one")
+    m = m[m.event_id.isin(EVENTS)]
+    out = []
+    for eid in EVENTS:
+        r = m[m.event_id == eid].iloc[0].to_dict()
+        r["differs"] = str(r["differs"]) == "True"
+        r["id"], r["slug"] = r.pop("event_id"), r.pop("event")
+        out.append(r)
+    write_json("profiles.json", out, len(out), summary)
+
+
+# ---------------------------------------------------------------- data/README.md
+README = """# data/
+
+JSON files for the website charts, written by `tools/export_data.py` from the
+final results of the ADA analysis repo (`results/events/`). Do not edit by hand:
+re-run `python tools/export_data.py --ada <path-to-ada-repo>`.
+
+Conventions: floats rounded to 4 decimals, except shares (fractions between 0 and 1,
+fields named `share` / `*_share`), kept with 6 decimals; dates as ISO `YYYY-MM-DD`;
+missing values as `null`. The only unit conversion is log effect -> percent. Events are identified by `id` (E02, E08, E12) and `slug`.
+Effects called `E_D` / `E_A` are log differences (D = during, A = after);
+`*_pct` fields are the same effect as a percent change, (exp(x) - 1) * 100.
+
+| File | Source | Content |
+|---|---|---|
+| `events.json` | `selected_events.csv`, `validation_precision.csv` | One object per event: `id`, `slug`, `name`, `domain`, `timing`, `duration`, `date_start`, `date_end`, `main_category`, `seed_keywords` (list), `n_seed_videos`, `color_key` (politics / sport / gaming), `precision_seed` {`precision`, `wilson_lo`, `wilson_hi`} (keyword precision of the "seed" stratum). |
+| `stats.json` | `story_numbers.csv`, `data_quality_report.txt` | `numbers`: name → {`value`, `shown`} (every headline number, `shown` is the text to display); `metadata_lines_read`: metadata lines read in the phase-3 pass (`weekly_total_lines` in data_quality_report.txt). |
+| `content_weekly.json` | `content_weekly.parquet`, `story_numbers.csv`, `footprints_wide.csv` | Per event: `sets` → {set name → list of {`week`, `share`}} where `share` is the weekly share (fraction 0–1) of the main category's uploads that are event videos; `baseline_share` (fraction, mean of the baseline weeks B, `content_share_B_seed`), `peak_share` (fraction, `content_peak_share_seed`), `peak_share_pct` (percent, `content_peak_<slug>` of story_numbers.csv), `ratio_vs_baseline`, `weeks_to_peak`, `weeks_to_return` (weeks from peak back to baseline, `null` if censored), `return_censored`, `weeks_observed_after_peak`. |
+| `categories.json` | `event_video_labels.parquet` (source = "seed") | Per event: `total` seed videos over the whole collection window (not the same window as `n_seed_videos` in events.json; see QUESTIONS.md) and `categories`: list of {`category`, `n_videos`}, top 6 YouTube categories + "Other". |
+| `topics.json` | `topics_terms.csv`, `topics_weekly.csv` | Per event: `topics`: list of {`id`, `label`, `n_videos_dominant`, `terms`: top 8 {`term`, `weight`}}; `weekly`: list of {`rel_week` (weeks relative to the event week), `topic`, `n_videos`}. |
+| `attention.json` | `attention_two_levels.csv`, `power_mde.csv` | One object per event × `window` (D / A): `category` (category view share, placebo-calibrated) and `channel` (covering channels' views vs matched controls), each {`estimate_pct`, `ci_lo_pct`, `ci_hi_pct`, `p_perm`, `p_holm`, `significant`, `significant_holm`, `n`, `n_meaning`, `ci_type`}; `mde` {`mde_pct_up`, `mde_pct_down`, `observed_pct`, `n_placebo`}: the smallest category-level change detectable against the placebo dates. |
+| `placebo.json` | recomputed with the ADA repo's `src.footprints` / `src.run_phase5` functions, checked against `footprints_wide.csv` | Per event: `L` (after-window length, weeks), `n_placebo`, `observed` {`E_D`, `E_A`, `E_D_pct`, `E_A_pct`}, `placebos`: list of {`date` (placebo anchor week), `E_D`, `E_A`, `E_D_pct`, `E_A_pct`}. For the beeswarm. |
+| `creators.json` | `creator_matching.csv` (rows with main = True) | Per event: `config`, `n_covering`, `n_controls`, `rows`: list of {`outcome` (videos / views), `window` (D / A), `estimate_pct`, `lo_pct`, `hi_pct`, `p`, `p_holm`, `n_matched`, `matching_reading`}. |
+| `profiles.json` | `profiles.csv` joined with `profiles_two_levels.csv` | One object per event: `profile`, `profile_note`, `profile_stability`, `profile_configs`, `creator_result`, `creator_stability`, `creator_configs`, `creator_note`, `profile_category_level`, `profile_channel_level`, `channel_profile_holm`, `differs`, plus `id`, `slug`, `main_category`. |
+"""
+
+
+# ---------------------------------------------------------------- main
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--ada", required=True, help="path to the ADA analysis repo (read only)")
+    args = ap.parse_args()
+    ada = Path(args.ada).expanduser().resolve()
+    res = ada / "results" / "events"
+    if not res.is_dir():
+        sys.exit(f"ERROR: {res} not found. Is --ada the root of the ADA repo?")
+    OUT.mkdir(exist_ok=True)
+
+    summary = []
+    # the placebo export runs first: if its sanity check fails, nothing is written
+    export_placebo(ada, res, summary)
+    export_events(res, summary)
+    export_stats(res, summary)
+    export_content_weekly(res, summary)
+    export_categories(res, summary)
+    export_topics(res, summary)
+    export_attention(res, summary)
+    export_creators(res, summary)
+    export_profiles(res, summary)
+    (OUT / "README.md").write_text(README, encoding="utf-8")
+
+    order = ["events.json", "stats.json", "content_weekly.json", "categories.json", "topics.json",
+             "attention.json", "placebo.json", "creators.json", "profiles.json"]
+    summary.sort(key=lambda s: order.index(s[0]))
+    print(f"\n{'file':<22}{'size (KB)':>10}{'records':>10}")
+    print("-" * 42)
+    for name, kb, n in summary:
+        print(f"{name:<22}{kb:>10.1f}{n:>10}")
+    print("-" * 42)
+    print(f"{'total':<22}{sum(s[1] for s in summary):>10.1f}{sum(s[2] for s in summary):>10}")
+    print("\nplacebo sanity check: OK")
+
+
+if __name__ == "__main__":
+    main()

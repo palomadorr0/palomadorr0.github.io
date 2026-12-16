@@ -1,0 +1,6 @@
+# For tools/export_data.py:  pip install -r tools/requirements.txt
+pandas
+pyarrow
+numpy
+duckdb   # imported by the ADA repo's src/data_loading.py
+scipy    # imported by the ADA repo's src/footprints.py (placebo export)

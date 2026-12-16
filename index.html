@@ -15,13 +15,13 @@
   <!-- Our stylesheet -->
   <link rel="stylesheet" href="css/style.css">
 
-  <!-- Libraries from the jsDelivr CDN (pinned to their major version).
+  <!-- Libraries from the jsDelivr CDN, pinned to exact versions (CLAUDE.md §6).
        They are loaded as classic scripts, so they create the globals
        window.d3, window.scrollama and window.gsap.
        "defer" means: download now, run after the HTML is parsed. -->
-  <script defer src="https://cdn.jsdelivr.net/npm/d3@7"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/scrollama@3"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/scrollama@3.2.0/build/scrollama.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
 
   <!-- Our own code. Modules are deferred automatically and run
        after the deferred scripts above, so the libraries are ready. -->
@@ -36,7 +36,7 @@
     <nav class="topbar__links" aria-label="Resources">
       <span class="topbar__label">Resources</span>
       <a href="https://zenodo.org/records/4650046" target="_blank" rel="noopener">Dataset</a>
-      <a href="#" target="_blank" rel="noopener">GitHub</a> <!-- TODO: add repo link -->
+      <a href="#" class="todo-link" title="TODO: GitHub repository link">GitHub <span class="todo">TODO</span></a>
     </nav>
 
     <!-- Thin bar that fills up as the reader scrolls (driven by js/main.js) -->
@@ -50,67 +50,67 @@
 
     <section id="hero" class="section section--hero">
       <h2>When the world happens, does YouTube notice?</h2>
-      <p>Placeholder: a short hook introducing the question and the three 2018 events.</p>
+      <p class="team-text">TEAM TEXT: [hook introducing the question and the three 2018 events (Kavanaugh–Ford hearing, FIFA World Cup 2018, Red Dead Redemption 2)]</p>
     </section>
 
     <section id="data" class="section">
-      <h2>The data</h2>
-      <p>Placeholder: what the YouNiverse dataset contains and how we used it.</p>
+      <h2>Data</h2>
+      <p class="team-text">TEAM TEXT: [what the YouNiverse dataset contains and which parts of it the project used]</p>
       <div class="chart" id="chart-data"></div>
     </section>
 
     <section id="events" class="section">
-      <h2>Three events</h2>
-      <p>Placeholder: the Kavanaugh–Ford hearing, the FIFA World Cup 2018 and the release of Red Dead Redemption 2.</p>
+      <h2>Events</h2>
+      <p class="team-text">TEAM TEXT: [presentation of the three events, their dates and how they were selected (facts from data/events.json)]</p>
       <div class="chart" id="chart-events"></div>
     </section>
 
     <section id="content" class="section">
-      <h2>How much content appears?</h2>
-      <p>Placeholder: how the number of uploads changes around each event.</p>
+      <h2>Content</h2>
+      <p class="team-text">TEAM TEXT: [how the weekly share of event videos among uploads changes around each event (data/content_weekly.json)]</p>
       <div class="chart" id="chart-content"></div>
     </section>
 
     <section id="topics" class="section">
-      <h2>What do videos talk about?</h2>
-      <p>Placeholder: the topics and words that show up in titles and tags.</p>
+      <h2>Topics</h2>
+      <p class="team-text">TEAM TEXT: [which topics and terms appear in event videos over the weeks (data/topics.json)]</p>
       <div class="chart" id="chart-topics"></div>
     </section>
 
     <section id="attention" class="section">
-      <h2>Where does attention go?</h2>
-      <p>Placeholder: views and engagement around each event.</p>
+      <h2>Attention</h2>
+      <p class="team-text">TEAM TEXT: [category-level and channel-level view changes during (D) and after (A) each event, with their uncertainty (data/attention.json, data/placebo.json)]</p>
       <!-- This section has two charts -->
       <div class="chart" id="chart-gauge"></div>
       <div class="chart" id="chart-beeswarm"></div>
     </section>
 
     <section id="creators" class="section">
-      <h2>Who are the creators?</h2>
-      <p>Placeholder: which channels react, and how big they are.</p>
+      <h2>Creators</h2>
+      <p class="team-text">TEAM TEXT: [how channels covering each event compare with matched control channels (data/creators.json)]</p>
       <div class="chart" id="chart-creators"></div>
     </section>
 
     <section id="game" class="section">
-      <h2>A little game</h2>
-      <p>Placeholder: an interactive guessing game for the reader.</p>
+      <h2>Game</h2>
+      <p class="team-text">TEAM TEXT: [instructions for the interactive game]</p>
       <div class="chart" id="chart-game"></div>
     </section>
 
     <section id="profiles" class="section">
-      <h2>Three profiles</h2>
-      <p>Placeholder: comparing the "shape" of each event's footprint on YouTube.</p>
+      <h2>Profiles</h2>
+      <p class="team-text">TEAM TEXT: [the profile assigned to each event, as in profiles.csv (data/profiles.json)]</p>
       <div class="chart" id="chart-profiles"></div>
     </section>
 
     <section id="limits" class="section">
       <h2>Limits</h2>
-      <p>Placeholder: what the data cannot tell us.</p>
+      <p class="team-text">TEAM TEXT: [the project's stated limits: 3 events only, keyword precision, detectable effect size, channel views vs audience]</p>
     </section>
 
     <section id="conclusion" class="section">
       <h2>Conclusion</h2>
-      <p>Placeholder: so, does YouTube notice?</p>
+      <p class="team-text">TEAM TEXT: [the team's conclusion]</p>
     </section>
 
   </main>
@@ -118,7 +118,7 @@
   <!-- ===== Footer ===== -->
   <footer class="footer">
     <p>EPFL CS-401 Applied Data Analysis — 2026</p>
-    <p>Team: Name 1, Name 2, Name 3, Name 4, Name 5</p> <!-- TODO: team names -->
+    <p class="todo">TODO: team names</p>
   </footer>
 
 </body>

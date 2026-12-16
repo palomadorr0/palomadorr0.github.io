@@ -9,7 +9,7 @@ how three real-world events from 2018 show up on YouTube:
 - the release of Red Dead Redemption 2 (gaming).
 
 The site is plain HTML, CSS and JavaScript: no framework, no build step, no npm.
-D3 v7, Scrollama v3 and GSAP v3 are loaded from the jsDelivr CDN.
+D3 7.9.2, Scrollama 3.2.0 and GSAP 3.15.1 are loaded from the jsDelivr CDN (exact pinned versions).
 
 ## Structure
 
