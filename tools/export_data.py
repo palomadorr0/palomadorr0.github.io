@@ -197,6 +197,7 @@ def export_categories(res, summary, top=6):
 def export_topics(res, summary, n_terms=8):
     terms = pd.read_csv(res / "topics_terms.csv")
     weekly = pd.read_csv(res / "topics_weekly.csv")
+    summary_csv = pd.read_csv(res / "topics_summary.csv").set_index("event_id")
     out, n = [], 0
     for eid, (slug, _, _) in EVENTS.items():
         t = terms[terms.event_id == eid]
@@ -212,7 +213,14 @@ def export_topics(res, summary, n_terms=8):
         w = weekly[weekly.event_id == eid].sort_values(["rel_week", "topic"])
         series = [{"rel_week": int(r.rel_week), "topic": int(r.topic), "n_videos": int(r.n_videos)}
                   for r in w.itertuples()]
-        out.append({"id": eid, "slug": slug, "topics": topics, "weekly": series})
+        sm = summary_csv.loc[eid]
+        summ = {"n_videos": int(sm.n_videos), "n_vocab": int(sm.n_vocab), "k": int(sm.k),
+                "stability": sm.stability, "n_unassigned": int(sm.n_unassigned),
+                "lda_vs_nmf_jaccard": sm.lda_vs_nmf_jaccard}
+        # the weekly counts (all topics + unassigned) must add up to the corpus size
+        if sum(r["n_videos"] for r in series) != summ["n_videos"]:
+            sys.exit(f"ERROR: topics_weekly.csv total for {eid} != topics_summary.csv n_videos")
+        out.append({"id": eid, "slug": slug, "summary": summ, "topics": topics, "weekly": series})
         n += len(topics) + len(series)
     write_json("topics.json", out, n, summary)
 
@@ -356,7 +364,7 @@ Effects called `E_D` / `E_A` are log differences (D = during, A = after);
 | `stats.json` | `story_numbers.csv`, `data_quality_report.txt` | `numbers`: name → {`value`, `shown`} (every headline number, `shown` is the text to display); `metadata_lines_read`: metadata lines read in the phase-3 pass (`weekly_total_lines` in data_quality_report.txt). |
 | `content_weekly.json` | `content_weekly.parquet`, `story_numbers.csv`, `footprints_wide.csv` | Per event: `sets` → {set name → list of {`week`, `share`}} where `share` is the weekly share (fraction 0–1) of the main category's uploads that are event videos; `baseline_share` (fraction, mean of the baseline weeks B, `content_share_B_seed`), `peak_share` (fraction, `content_peak_share_seed`), `peak_share_pct` (percent, `content_peak_<slug>` of story_numbers.csv), `ratio_vs_baseline`, `weeks_to_peak`, `weeks_to_return` (weeks from peak back to baseline, `null` if censored), `return_censored`, `weeks_observed_after_peak`. |
 | `categories.json` | `event_video_labels.parquet` (source = "seed") | Per event: `total` seed videos over the **full seed window**: from 26 weeks before the event to the end of the collection window (`SEED_LOOKBACK_WEEKS` in src/metadata_pass.py); not the selection window of `n_seed_videos`. Charts of this file must name that window in their caption (QUESTIONS.md #3, #8) and `categories`: list of {`category`, `n_videos`}, top 6 YouTube categories + "Other". |
-| `topics.json` | `topics_terms.csv`, `topics_weekly.csv` | Per event: `topics`: list of {`id`, `label`, `n_videos_dominant`, `terms`: top 8 {`term`, `weight`}}; `weekly`: list of {`rel_week` (weeks relative to the event week), `topic`, `n_videos`}. |
+| `topics.json` | `topics_terms.csv`, `topics_weekly.csv`, `topics_summary.csv` | Per event: `summary` {`n_videos` (seed videos in the collection window with text), `n_vocab`, `k` (number of NMF topics, chosen by top-term stability), `stability`, `n_unassigned` (videos with no dominant topic, topic −1 in `weekly`), `lda_vs_nmf_jaccard`}; `topics`: list of {`id`, `label`, `n_videos_dominant`, `terms`: top 8 {`term`, `weight`}}; `weekly`: list of {`rel_week` (weeks relative to the event week: round((upload week − Monday of date_start) / 7 days), src/topics.py), `topic` (−1 = unassigned), `n_videos`}. |
 | `attention.json` | `attention_two_levels.csv`, `power_mde.csv` | One object per event × `window` (D / A): `category` (category view share, placebo-calibrated) and `channel` (covering channels' views vs matched controls), each {`estimate_pct`, `ci_lo_pct`, `ci_hi_pct`, `p_perm`, `p_holm`, `significant`, `significant_holm`, `n`, `n_meaning`, `ci_type`}; `mde` {`mde_pct_up`, `mde_pct_down`, `observed_pct`, `n_placebo`}: the smallest category-level change detectable against the placebo dates. |
 | `placebo.json` | recomputed with the ADA repo's `src.footprints` / `src.run_phase5` functions, checked against `footprints_wide.csv` | Per event: `L` (after-window length, weeks), `n_placebo`, `observed` {`E_D`, `E_A`, `E_D_pct`, `E_A_pct`}, `placebos`: list of {`date` (placebo anchor week), `E_D`, `E_A`, `E_D_pct`, `E_A_pct`}. For the beeswarm. |
 | `creators.json` | `creator_matching.csv` (rows with main = True) | Per event: `config`, `n_covering`, `n_controls`, `rows`: list of {`outcome` (videos / views), `window` (D / A), `estimate_pct`, `lo_pct`, `hi_pct`, `p`, `p_holm`, `n_matched`, `matching_reading`}. |

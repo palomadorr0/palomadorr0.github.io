@@ -669,6 +669,13 @@ main {
   fill: var(--text-muted);
 }
 
+.chart-note--halo {
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
 .cat-event {
   font-weight: 600;
   fill: var(--text);
@@ -679,6 +686,169 @@ main {
   font-variant-numeric: tabular-nums;
   font-size: 11px;
   pointer-events: none;
+}
+
+/* Event tabs show the event color dot, like an event chip */
+.tabs__tab--event::before {
+  content: "";
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: 50%;
+  background: var(--tab-color);
+}
+
+/* Controls row above a chart: tabs + view toggle */
+.figure__controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.view-toggle {
+  display: inline-flex;
+  padding: var(--space-1);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.view-toggle button {
+  padding: var(--space-1) var(--space-3);
+  border: 0;
+  border-radius: calc(var(--radius) - 2px);
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.05em;
+  cursor: pointer;
+}
+
+.view-toggle button[aria-pressed="true"] {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+/* Topics: chart + side panel (panel below the chart on small screens) */
+.topics-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+@media (max-width: 800px) {
+  .topics-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.topics-chart svg {
+  display: block;
+  overflow: visible;
+}
+
+.topic-layer {
+  cursor: pointer;
+  outline: none;
+  transition: opacity 0.2s;
+}
+
+.topic-layer:focus-visible {
+  stroke: var(--text);
+  stroke-width: 2px;
+}
+
+.topic-label {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.topics-panel {
+  padding: var(--space-4);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.topics-panel__eyebrow {
+  margin: 0 0 var(--space-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.topics-panel__title {
+  display: flex;
+  gap: var(--space-2);
+  align-items: baseline;
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.topics-panel__swatch {
+  flex: none;
+  width: 0.75em;
+  height: 0.75em;
+  border-radius: 2px;
+}
+
+.topics-panel__n {
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.topics-panel__n .num {
+  color: var(--text);
+}
+
+.term-bars {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--space-1);
+}
+
+.term-bars li {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  gap: var(--space-2);
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+}
+
+.term-bars__term {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.term-bars__track {
+  height: 8px;
+}
+
+.term-bars__bar {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topic-layer {
+    transition: none;
+  }
 }
 
 /* ---------- 12c. Scrollytelling: steps left, sticky chart right (top on mobile) ---------- */

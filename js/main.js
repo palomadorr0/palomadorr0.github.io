@@ -11,6 +11,7 @@ import { initStats } from "./charts/stats.js";
 import { initTimeline } from "./charts/timeline.js";
 import { initContent } from "./charts/content.js";
 import { initCategories } from "./charts/categories.js";
+import { initTopics } from "./charts/topics.js";
 
 // ---------- 1. Check the libraries ----------
 // The <script> tags in index.html put each library on `window`.
@@ -55,6 +56,7 @@ const charts = [
   ["chart-events", initTimeline],
   ["chart-content", initContent],
   ["chart-categories", initCategories],
+  ["chart-topics-figure", initTopics],
 ];
 for (const [id, init] of charts) {
   const figure = document.getElementById(id);

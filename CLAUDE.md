@@ -32,6 +32,7 @@ stop and say so instead of guessing.
    Weekly content share → "× usual share" = share / baseline_share (content_share_B_seed), the
    same definition as the exported content ratio (content_peak_ratio_seed); its maximum must
    equal the exported ratio (checked by tools/check_numbers.py).
+   Percent of an event's total = count / total × 100 (e.g. categories.json stacked bars).
    Rounding must match story_numbers.csv "shown" values when they exist.
 7. If information is missing or ambiguous: do NOT assume. Write it in QUESTIONS.md, leave a
    visible TODO in the page, and tell me.

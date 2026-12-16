@@ -51,3 +51,14 @@ export function eventColor(id) {
   if (!key) throw new Error(`eventColor: unknown event id "${id}"`);
   return cssVar(`--c-${key}`);
 }
+
+/**
+ * n shades of an event color, from light to dark (the darkest is the event color).
+ * Light end = event color mixed 60% with white (linear RGB mix, d3.interpolateRgb).
+ * All shades have a contrast of at least 5:1 on --surface (see the step-6 report).
+ */
+export function eventShades(id, n = 6) {
+  const base = eventColor(id);
+  const light = window.d3.interpolateRgb(base, "#ffffff")(0.6);
+  return Array.from({ length: n }, (_, i) => window.d3.interpolateRgb(light, base)(n === 1 ? 1 : i / (n - 1)));
+}

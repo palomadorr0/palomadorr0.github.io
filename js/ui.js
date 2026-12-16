@@ -122,7 +122,10 @@ export function makeTabs(container, items, onChange, panelId) {
     b.id = `${container.id || "tabs"}-${item.id}`;
     b.setAttribute("role", "tab");
     b.textContent = item.label;
-    if (item.colorKey) b.style.setProperty("--tab-color", `var(--c-${item.colorKey})`);
+    if (item.colorKey) {
+      b.style.setProperty("--tab-color", `var(--c-${item.colorKey})`);
+      b.classList.add("tabs__tab--event");          // shows the event color dot (like an event chip)
+    }
     if (panelId) b.setAttribute("aria-controls", panelId);
     b.addEventListener("click", () => select(i));
     b.addEventListener("keydown", (e) => {

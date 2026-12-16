@@ -22,9 +22,16 @@ Also checks the "× usual share" conversion (CLAUDE.md §1.6): for each event of
 content_weekly.json, max(share) / baseline_share must equal the exported ratio_vs_baseline
 (relative difference < 1e-3) and round to its "shown" value in stats.json.
 
+Also checks the topics chart (step 6): for each event, the sum of n_videos in
+topics.json "weekly" (what the chart stacks) equals the sum of n_videos in the ADA
+repo's topics_weekly.csv, and the topics_summary n_videos.
+The ADA repo path is ../../final by default (CLAUDE.md §0); change it with --ada.
+
 Exits with an error code if any check fails. Standard library only.
 """
 
+import argparse
+import csv
 import json
 import re
 import sys
@@ -123,8 +130,33 @@ def check_content_ratios():
     return failures
 
 
+def check_topic_sums(ada):
+    """Sum of the weekly counts in topics.json == sum in topics_weekly.csv == summary n_videos."""
+    topics = json.loads((DATA / "topics.json").read_text(encoding="utf-8"))
+    csv_path = ada / "results" / "events" / "topics_weekly.csv"
+    if not csv_path.exists():
+        print(f"FAIL topics: {csv_path} not found (use --ada)")
+        return ["topics"]
+    csv_sum = {}
+    with csv_path.open(encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            csv_sum[row["event_id"]] = csv_sum.get(row["event_id"], 0) + int(row["n_videos"])
+    failures = []
+    for ev in topics:
+        js = sum(r["n_videos"] for r in ev["weekly"])
+        ok = js == csv_sum.get(ev["id"]) == ev["summary"]["n_videos"]
+        print(f"{'OK  ' if ok else 'FAIL'} topics.json:{ev['id']}  chart sum = {js}  "
+              f"topics_weekly.csv sum = {csv_sum.get(ev['id'])}  summary n_videos = {ev['summary']['n_videos']}")
+        if not ok:
+            failures.append(ev["id"])
+    return failures
+
+
 def main():
-    ratio_failures = check_content_ratios()
+    ap = argparse.ArgumentParser(description="Check the numbers of index.html against data/*.json.")
+    ap.add_argument("--ada", default=str(ROOT.parent.parent / "final"), help="ADA repo (read only)")
+    args = ap.parse_args()
+    ratio_failures = check_content_ratios() + check_topic_sums(Path(args.ada).resolve())
     parser = DataSrcParser()
     parser.feed(PAGE.read_text(encoding="utf-8"))
     cache, failures = {}, []
@@ -142,7 +174,8 @@ def main():
             failures.append(src)
 
     failures += ratio_failures
-    print(f"\n{len(parser.found)} data-src value(s) and the content ratios checked, {len(failures)} failure(s).")
+    print(f"\n{len(parser.found)} data-src value(s), content ratios and topic sums checked, "
+          f"{len(failures)} failure(s).")
     if failures:
         sys.exit(1)
     print("check_numbers: OK")

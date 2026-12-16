@@ -10,6 +10,23 @@ Each item: what is missing or ambiguous, what was done meanwhile, what to decide
    "[Prénom Nom, ...]"): the actual URL and names are still needed. The visible TODOs stay
    in the page until then.
 
+9. **share_B with 10 decimals (step 6 request).** The request was to export `baseline_share`
+   (content_share_B_seed) with 10 decimals so that max(share) / baseline_share matches the
+   exported ratios exactly (17.384 / 6.869 / 19.598, tolerance 1e-3). But footprints_wide.csv,
+   the only result file with this field, stores it with **6 decimals** (0.003358, 0.015897,
+   0.00426): exporting 10 decimals would give the same numbers. With these values the check
+   gives 17.3865 / 6.8690 / 19.5969: relative difference < 1e-3 (it passes today), but an
+   absolute tolerance of 1e-3 would fail for E02 and E12.
+   Getting more decimals needs a computation outside the result files (CLAUDE.md §1.4), e.g.
+   (a) recompute the mean of the baseline weeks B from content_weekly.parquet (full precision)
+   with the ADA function footprints.windows, checked against footprints_wide.csv to 1e-6
+   (like the placebo export); or (b) derive it as peak_share / ratio.
+   Nothing was changed: baseline_share stays at 6 decimals and check_numbers.py keeps the
+   relative tolerance 1e-3.
+   *Decide:* keep as is, or allow (a) or (b).
+
+## Resolved
+
 8. **Window of categories.json vs decision #3 (step 5).** Decision #3 asked the categories
    caption to say "full collection window". With the definitions of #7, this is not exact:
    categories.json counts the seed labels of event_video_labels.parquet, which cover the
@@ -19,9 +36,9 @@ Each item: what is missing or ambiguous, what was done meanwhile, what to decide
    corrected the same way.
    Also: the 100% stacked bars show count / total of the event (a proportion), which is not
    listed among the conversions of CLAUDE.md §1.6.
-   *Confirm* the caption wording, and whether "count / event total" should be added to §1.6.
-
-## Resolved
+   **RESOLVED — decision:** the caption "over the full seed window (...)" is correct and kept.
+   Percent of the event total (count / total × 100) is an allowed conversion, added to
+   CLAUDE.md §1.6.
 
 7. **Two windows called "collection" (step 4).** The timeline draws `collect_start →
    collect_end` from selected_events.csv (t0 − 10 weeks → about t_end + 10 weeks; e.g. E02

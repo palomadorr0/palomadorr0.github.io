@@ -153,7 +153,25 @@
         <h2>Topics</h2>
       </header>
       <p class="team-text">TEAM TEXT: [which topics and terms appear in event videos over the weeks (data/topics.json)]</p>
-      <div class="chart" id="chart-topics"></div>
+      <!-- Topics (js/charts/topics.js) -->
+      <figure class="figure" id="chart-topics-figure">
+        <h3 class="figure__title">Topics of the event videos, week by week</h3>
+        <div class="figure__controls">
+          <div class="tabs" id="topics-tabs" aria-label="Event"></div>
+          <div class="view-toggle" role="group" aria-label="View">
+            <button type="button" data-mode="stream" aria-pressed="true">Stream</button>
+            <button type="button" data-mode="stacked" aria-pressed="false">Stacked</button>
+          </div>
+        </div>
+        <div class="topics-layout">
+          <div class="topics-chart" id="topics-chart" role="tabpanel"></div>
+          <aside class="topics-panel" aria-live="polite"></aside>
+        </div>
+        <figcaption class="caption"></figcaption>
+      </figure>
+      <p class="team-text">TEAM TEXT: [Kavanaugh–Ford hearing: which topics appear and in which weeks, using the topic labels and counts shown in the chart]</p>
+      <p class="team-text">TEAM TEXT: [FIFA World Cup 2018: which topics appear and in which weeks, relative to the tournament period, using the labels and counts shown]</p>
+      <p class="team-text">TEAM TEXT: [Red Dead Redemption 2: which topics appear and in which weeks, using the labels and counts shown]</p>
     </section>
 
     <section id="attention" class="section">
