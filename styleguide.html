@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Style guide — When the world happens, does YouTube notice?</title>
+  <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='%23ff3b30'/></svg>">
+
+  <!-- Same fonts and libraries as index.html (pinned versions, SIL OFL 1.1 fonts) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fraunces@5.3.2/600.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fraunces@5.3.2/700.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5.3.1/400.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5.3.1/500.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5.3.1/600.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5.3.2/400.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5.3.2/500.css">
+  <link rel="stylesheet" href="css/style.css">
+
+  <script defer src="https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+  <script type="module" src="js/styleguide.js"></script>
+
+  <style>
+    /* Layout of this page only (not part of the design system) */
+    .sg { max-width: var(--chart-width); margin: 0 auto; padding: var(--space-7) var(--gutter); }
+    .sg section { padding: var(--space-7) 0; border-top: 1px solid var(--border); }
+    .sg h2 { font-size: var(--fs-xl); }
+    .sg-note { color: var(--text-muted); font-size: var(--fs-sm); max-width: var(--text-width); }
+    .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: var(--space-4); }
+    .swatch { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--surface); }
+    .swatch__color { height: 64px; border-bottom: 1px solid var(--border); }
+    .swatch__info { padding: var(--space-3); font-size: var(--fs-xs); font-family: var(--font-mono); }
+    .swatch__info strong { display: block; font-size: var(--fs-sm); font-family: var(--font-body); }
+    .pass { color: var(--text); }
+    .fail { color: var(--accent); }
+    .type-row { display: grid; grid-template-columns: 8rem 1fr; gap: var(--space-4); align-items: baseline;
+                padding: var(--space-3) 0; border-bottom: 1px solid var(--border); }
+    .type-row code { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-muted); }
+    .demo-row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+  </style>
+</head>
+<body>
+  <main class="sg">
+    <span class="section-eyebrow">Style guide — not linked from the story</span>
+    <h1>Design system</h1>
+    <p class="sg-note">Every component of the site. Colors are read from the CSS variables in
+      css/style.css; numbers come from data/*.json or are computed in the page.</p>
+
+    <!-- 1. Colors -->
+    <section>
+      <span class="section-eyebrow">01 — Colors</span>
+      <h2>Colors and contrast</h2>
+      <p class="sg-note">WCAG 2 contrast ratio of each color against --bg and --surface, computed
+        in the browser from the CSS variables. Text needs AA (≥ 4.5 : 1); --placebo is for
+        graphics only (non-text AA: ≥ 3 : 1).</p>
+      <div class="swatches" id="swatches"></div>
+    </section>
+
+    <!-- 2. Type -->
+    <section>
+      <span class="section-eyebrow">02 — Type</span>
+      <h2>Type scale</h2>
+      <p class="sg-note">Titles: Fraunces 600 / 700 · Body: IBM Plex Sans 400 / 500 / 600 ·
+        Numbers, labels, axis ticks: IBM Plex Mono 400 / 500, tabular figures. All sizes are fluid (clamp).</p>
+      <div id="type-scale"></div>
+      <p class="mono" style="margin-top: var(--space-5)">IBM Plex Mono, tabular figures: 0123456789</p>
+    </section>
+
+    <!-- 3. Section eyebrow + team text -->
+    <section>
+      <span class="section-eyebrow">03 — Sections</span>
+      <h2>Section eyebrow and team text</h2>
+      <header class="section-head" style="margin-left: 0">
+        <span class="section-eyebrow">04 — Content</span>
+        <h2>Section title</h2>
+      </header>
+      <p class="team-text">TEAM TEXT: [what this paragraph should say, factually]</p>
+      <p class="sg-note">Missing information is shown with a <span class="todo">TODO</span> label.</p>
+    </section>
+
+    <!-- 4. Figure -->
+    <section>
+      <span class="section-eyebrow">04 — Figure</span>
+      <h2>Figure</h2>
+      <figure class="figure">
+        <h3 class="figure__title">Figure title: what is plotted, with units</h3>
+        <div class="figure__chart" role="img" aria-label="Empty chart area"></div>
+        <figcaption class="caption">Source: data/&lt;file&gt;.json · n = &lt;from the JSON&gt;</figcaption>
+      </figure>
+    </section>
+
+    <!-- 5. Stat tiles -->
+    <section>
+      <span class="section-eyebrow">05 — Stat tiles</span>
+      <h2>Stat tiles</h2>
+      <div class="stat-row" id="stats"></div>
+      <p class="caption">Source: data/events.json · n_seed_videos: seed videos in the selection window
+        [t0−2, t_end+2] · keyword matches, upper estimates (keyword precision below 1, see precision_seed).</p>
+    </section>
+
+    <!-- 6. Chips and legend -->
+    <section>
+      <span class="section-eyebrow">06 — Events</span>
+      <h2>Event chips and legend</h2>
+      <p class="sg-note">Hover a chip to see the shared tooltip.</p>
+      <ul class="legend" id="legend"></ul>
+    </section>
+
+    <!-- 7. Tabs -->
+    <section>
+      <span class="section-eyebrow">07 — Tabs</span>
+      <h2>Tabs</h2>
+      <p class="sg-note">Keyboard: Tab to focus, Left / Right arrows, Home, End.</p>
+      <div class="tabs" id="event-tabs" aria-label="Event"></div>
+      <div class="tabs__panel" id="event-panel" role="tabpanel"></div>
+    </section>
+
+    <!-- 8. Reveal -->
+    <section>
+      <span class="section-eyebrow">08 — Motion</span>
+      <h2>Reveal on scroll</h2>
+      <p class="team-text reveal">TEAM TEXT: [this box fades in when scrolled into view; it stays still with prefers-reduced-motion]</p>
+    </section>
+  </main>
+</body>
+</html>

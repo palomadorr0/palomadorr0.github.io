@@ -1,36 +1,67 @@
 /* =========================================================
-   style.css — all the styling for the site
+   style.css — design system of the site ("broadcast control room")
+   Dark, calm, precise. Fonts are loaded in the HTML <head>
+   (@fontsource on cdn.jsdelivr.net, SIL Open Font License 1.1).
    ========================================================= */
 
-/* ---------- 1. Design tokens (change colors/fonts here) ---------- */
+/* ---------- 1. Design tokens (the ONE place to change colors, fonts, sizes) ---------- */
 :root {
-  /* Base colors */
-  --bg: #0f1115;          /* dark page background */
-  --bg-soft: #181b21;     /* slightly lighter, for the top bar */
-  --text: #e8e8ea;        /* main light text */
-  --text-muted: #9a9ca3;  /* secondary text */
-  --border: #2c3038;      /* subtle lines */
+  /* Surfaces */
+  --bg: #0f1115;            /* page background */
+  --surface: #171a21;       /* top bar, tiles, figures */
+  --surface-2: #1f232c;     /* tooltips, hovered / selected elements */
+  --border: #2a2f3a;        /* thin lines */
 
-  /* One accent color */
-  --accent: #e63946;      /* red */
+  /* Text (WCAG AA checked on --bg and --surface: see styleguide.html) */
+  --text: #e8e6e3;
+  --text-muted: #9aa0a6;
 
-  /* One color per event */
-  --c-politics: #4a90e2;  /* blue: Kavanaugh–Ford hearing */
-  --c-sport: #3fb950;     /* green: FIFA World Cup 2018 */
-  --c-gaming: #f39c3d;    /* orange: Red Dead Redemption 2 */
+  /* Accent: use sparingly (live marker, key highlights) */
+  --accent: #ff3b30;
 
-  /* Fonts (system fonts: nothing to download) */
-  --font-body: Georgia, "Times New Roman", serif;
-  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* One fixed color per event (Okabe–Ito colorblind-safe palette) */
+  --c-politics: #56B4E9;    /* E02 Kavanaugh–Ford hearing */
+  --c-sport: #009E73;       /* E08 FIFA World Cup 2018 */
+  --c-gaming: #E69F00;      /* E12 Red Dead Redemption 2 */
 
-  /* Layout sizes */
-  --text-width: 68ch;     /* readable text column */
-  --chart-width: 1100px;  /* charts may be wider than the text */
+  /* Neutral grey for placebo / control data (graphics only, not for text) */
+  --placebo: #646b79;
+
+  /* Fonts */
+  --font-title: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* Fluid type scale: clamp(minimum, preferred, maximum) */
+  --fs-xs: clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
+  --fs-sm: clamp(0.875rem, 0.84rem + 0.2vw, 0.9375rem);
+  --fs-base: clamp(1rem, 0.96rem + 0.25vw, 1.125rem);
+  --fs-lg: clamp(1.2rem, 1.1rem + 0.5vw, 1.45rem);
+  --fs-xl: clamp(1.6rem, 1.3rem + 1.4vw, 2.25rem);
+  --fs-2xl: clamp(2rem, 1.5rem + 2.4vw, 3.25rem);
+  --fs-display: clamp(2.5rem, 1.6rem + 4.5vw, 5rem);
+
+  /* Spacing scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-section: clamp(5rem, 3rem + 8vw, 10rem);   /* between story sections */
+  --gutter: clamp(1rem, 0.6rem + 2vw, 2rem);          /* left/right page padding */
+
+  /* Layout */
+  --text-width: 68ch;       /* readable text column */
+  --chart-width: 1100px;    /* wide chart column */
   --topbar-height: 56px;
-  --section-gap: 8rem;    /* vertical space between sections */
+  --radius: 6px;
+  --radius-pill: 999px;
 }
 
-/* ---------- 2. Basic reset ---------- */
+/* ---------- 2. Base ---------- */
 *,
 *::before,
 *::after {
@@ -38,10 +69,14 @@
 }
 
 html {
-  /* Smooth scrolling when clicking anchor links,
-     and leave room for the fixed top bar. */
   scroll-behavior: smooth;
   scroll-padding-top: var(--topbar-height);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 body {
@@ -49,45 +84,74 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-body);
-  font-size: 1.125rem;
+  font-size: var(--fs-base);
+  font-weight: 400;
   line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
 }
 
+h1,
+h2,
+h3 {
+  font-family: var(--font-title);
+  font-weight: 600;
+  line-height: 1.15;
+  margin: 0 0 var(--space-4);
+}
+
+h1 { font-size: var(--fs-display); font-weight: 700; }
+h2 { font-size: var(--fs-2xl); }
+h3 { font-size: var(--fs-lg); }
+
 a {
+  color: var(--text);
+  text-decoration-color: var(--accent);
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
   color: var(--accent);
 }
 
-h2 {
-  font-family: var(--font-ui);
-  font-size: 1.9rem;
-  line-height: 1.2;
-  margin: 0 0 1rem;
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Numbers: monospaced, tabular figures (digits all the same width) */
+.num,
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 /* ---------- 3. Fixed top bar ---------- */
 .topbar {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
+  inset: 0 0 auto 0;
   z-index: 10;
   height: var(--topbar-height);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 0 1.25rem;
-  background: var(--bg-soft);
+  gap: var(--space-4);
+  padding: 0 var(--gutter);
+  background: var(--surface);
   border-bottom: 1px solid var(--border);
-  font-family: var(--font-ui);
-  font-size: 0.95rem;
+  font-size: var(--fs-sm);
 }
 
 .topbar__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
   color: var(--text);
   text-decoration: none;
   font-weight: 600;
-  /* Cut long titles with "..." instead of wrapping */
+}
+
+.topbar__title-text {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -96,136 +160,482 @@ h2 {
 .topbar__links {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  flex-shrink: 0; /* never squash the links */
+  gap: var(--space-4);
+  flex-shrink: 0;
 }
 
 .topbar__label {
   color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-size: 0.75rem;
+  letter-spacing: 0.1em;
 }
 
 .topbar__links a {
-  color: var(--text);
   text-decoration: none;
 }
 
-.topbar__links a:hover {
+/* Small red "live" dot, as on a broadcast monitor */
+.live-dot {
   color: var(--accent);
+  font-size: 0.8em;
+  line-height: 1;
+  animation: live-pulse 2.4s ease-in-out infinite;
 }
 
-/* ---------- 4. Scroll-progress bar (just under the top bar) ---------- */
+@keyframes live-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-dot { animation: none; }
+}
+
+/* Scroll-progress bar, just under the top bar */
 .progress {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -3px;
-  height: 3px;
-  background: transparent;
+  bottom: -2px;
+  height: 2px;
 }
 
 .progress__bar {
   height: 100%;
   width: 100%;
   background: var(--accent);
-  /* JS sets the scale from 0 to 1; scaling is cheaper than changing width */
-  transform: scaleX(0);
+  transform: scaleX(0);          /* js/main.js sets the scale from 0 to 1 */
   transform-origin: left center;
 }
 
-/* ---------- 5. Story sections ---------- */
+/* ---------- 4. Story sections ---------- */
 main {
   padding-top: var(--topbar-height);
 }
 
 .section {
-  padding: calc(var(--section-gap) / 2) 1.25rem;
+  /* Three-column grid: the middle column is the 68ch text column, measured once
+     with the body font of the section (so every child gets the same width). */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, var(--text-width)) minmax(0, 1fr);
+  padding: calc(var(--space-section) / 2) var(--gutter);
+  border-top: 1px solid var(--border);
 }
 
-/* Text inside a section stays in a narrow, centered column */
-.section > h2,
-.section > p {
-  max-width: var(--text-width);
-  margin-left: auto;
-  margin-right: auto;
+.section:first-child {
+  border-top: 0;
+}
+
+/* By default everything sits in the text column... */
+.section > * {
+  grid-column: 2;
+}
+
+/* ...charts and figures use the full width, up to the wide chart column */
+.section > .chart,
+.section > .figure {
+  grid-column: 1 / -1;
+  width: 100%;
 }
 
 /* The first section fills the screen */
 .section--hero {
   min-height: calc(100vh - var(--topbar-height));
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+  align-content: center;
 }
 
 .section--hero h2 {
-  font-size: clamp(2rem, 6vw, 3.5rem);
+  font-size: var(--fs-display);
+  font-weight: 700;
 }
 
-/* ---------- 6. Chart containers ---------- */
-.chart {
-  max-width: var(--chart-width);
-  margin: 2.5rem auto;
-  /* Placeholder look, so we can see where charts will go */
-  min-height: 320px;
-  border: 2px dashed var(--border);
-  border-radius: 8px;
-}
-
-/* ---------- 6b. Placeholders that must stay visible (CLAUDE.md §1.7 and §2) ---------- */
-/* Narrative text is written by the team: until then, a boxed placeholder */
-.team-text {
-  padding: 0.75rem 1rem;
-  border-left: 4px solid var(--accent);
-  background: rgba(230, 57, 70, 0.08);
-  font-family: var(--font-ui);
-  font-size: 0.95rem;
+/* Eyebrow above each h2: "04 — CONTENT" */
+.section-eyebrow {
+  display: block;
+  margin-bottom: var(--space-3);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   color: var(--text-muted);
+}
+
+.section-eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 1.5em;
+  height: 1px;
+  margin-right: 0.6em;
+  vertical-align: middle;
+  background: var(--accent);
+}
+
+/* ---------- 5. Placeholders that must stay visible (CLAUDE.md §1.7 and §2) ---------- */
+/* Narrative text is written by the team; the paragraph starts with "TEAM TEXT:" */
+.team-text {
+  padding: var(--space-4) var(--space-5);
+  border: 1px dashed var(--text-muted);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
 }
 
 /* Missing information: small red label */
 .todo {
   color: var(--accent);
-  font-family: var(--font-ui);
+  font-family: var(--font-mono);
   font-size: 0.75em;
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: 0.05em;
 }
 
-/* ---------- 7. Footer ---------- */
+/* ---------- 6. Chart containers ---------- */
+.chart {
+  max-width: var(--chart-width);
+  margin: var(--space-7) auto;
+  min-height: 320px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+}
+
+/* ---------- 7. Figure: title + chart area + caption ---------- */
+.figure {
+  max-width: var(--chart-width);
+  margin: var(--space-7) auto;
+  padding: var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.figure__title {
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
+  font-weight: 600;
+}
+
+.figure__chart {
+  min-height: 280px;
+  margin: 0;
+}
+
+/* An empty chart area is shown as a dashed box */
+.figure__chart:empty {
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+}
+
+.caption {
+  margin-top: var(--space-4);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+/* ---------- 8. Stat tile: big number + label ---------- */
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-4);
+}
+
+.stat {
+  padding: var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--stat-color, var(--border));
+  border-radius: var(--radius);
+}
+
+.stat__value {
+  display: block;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-2xl);
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.stat__label {
+  display: block;
+  margin-top: var(--space-2);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+/* ---------- 9. Event chip and legend ---------- */
+.event-chip {
+  --chip-color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+
+.event-chip::before {
+  content: "";
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: 50%;
+  background: var(--chip-color);
+}
+
+.event-chip--politics { --chip-color: var(--c-politics); }
+.event-chip--sport { --chip-color: var(--c-sport); }
+.event-chip--gaming { --chip-color: var(--c-gaming); }
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------- 10. Shared tooltip (one div, moved by js/ui.js) ---------- */
+.tooltip {
+  position: fixed;
+  z-index: 20;
+  max-width: 260px;
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+
+.tooltip.is-visible {
+  opacity: 1;
+}
+
+/* ---------- 11. Tabs ---------- */
+.tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.tabs__tab {
+  --tab-color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-radius: calc(var(--radius) - 2px);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+
+.tabs__tab:hover {
+  color: var(--text);
+}
+
+.tabs__tab[aria-selected="true"] {
+  background: var(--surface-2);
+  color: var(--text);
+  box-shadow: inset 0 -2px 0 var(--tab-color);
+}
+
+.tabs__panel {
+  margin-top: var(--space-4);
+}
+
+/* ---------- 12. Reveal on scroll ---------- */
+/* Elements are hidden only when JS runs AND motion is allowed (class set by js/ui.js),
+   so content stays visible without JS or with prefers-reduced-motion. */
+.motion-ok .reveal {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+/* ---------- 12b. Charts (SVG drawn by js/charts/*.js) ---------- */
+.figure .legend {
+  margin-bottom: var(--space-4);
+}
+
+.figure__chart svg,
+.timeline svg {
+  display: block;
+  max-width: 100%;
+  overflow: visible;
+}
+
+/* Axes: Plex Mono ticks, muted; grid lines very faint */
+.axis text,
+.axis-label {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  fill: var(--text-muted);
+}
+
+.axis .domain {
+  stroke: var(--text-muted);
+}
+
+.axis .tick line {
+  stroke: var(--border);
+}
+
+.axis--y .tick line {
+  stroke-dasharray: 2 3;
+}
+
+/* Event name at the peak of each line */
+.peak-label text,
+.timeline-label {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--text);
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.timeline-event {
+  cursor: default;
+  outline: none;
+}
+
+.timeline-event:focus-visible .timeline-label {
+  text-decoration: underline;
+}
+
+.timeline-label:hover {
+  fill: var(--accent);
+}
+
+/* Timeline next to the typology grid; stacked on small screens */
+.timeline-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr);
+  gap: var(--space-6);
+  align-items: center;
+}
+
+@media (max-width: 800px) {
+  .timeline-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* 2×2 typology grid (header row + header column) */
+.typology {
+  display: grid;
+  grid-template-columns: auto 1fr 1fr;
+  gap: var(--space-2);
+}
+
+.typology__head {
+  align-self: end;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.typology__head--row {
+  align-self: center;
+  text-align: right;
+}
+
+.typology__cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 72px;
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+.typology__cell .event-chip {
+  font-size: var(--fs-xs);
+  white-space: normal;
+}
+
+/* an empty cell stays visibly empty */
+.typology__cell--empty {
+  border-style: dashed;
+  background: transparent;
+}
+
+/* Stat tiles grouped by event */
+.stat-row--dataset {
+  margin-bottom: var(--space-5);
+}
+
+.stat-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-5);
+}
+
+.stat-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.stat-group .stat {
+  width: 100%;
+}
+
+/* ---------- 13. Footer ---------- */
 .footer {
-  padding: 3rem 1.25rem;
+  padding: var(--space-7) var(--gutter);
   border-top: 1px solid var(--border);
   text-align: center;
   color: var(--text-muted);
-  font-family: var(--font-ui);
-  font-size: 0.9rem;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.04em;
 }
 
 .footer p {
-  margin: 0.25rem 0;
+  margin: var(--space-1) 0;
 }
 
-/* ---------- 8. Small screens (phones, down to 375px) ---------- */
+/* ---------- 14. Small screens (phones, down to 375px) ---------- */
 @media (max-width: 600px) {
   :root {
-    --section-gap: 5rem;
     --topbar-height: 52px;
-  }
-
-  body {
-    font-size: 1rem;
-  }
-
-  h2 {
-    font-size: 1.5rem;
-  }
-
-  .topbar {
-    padding: 0 0.75rem;
-    font-size: 0.85rem;
   }
 
   /* Hide the "Resources" label to save space; the links stay */
@@ -234,15 +644,14 @@ main {
   }
 
   .topbar__links {
-    gap: 0.75rem;
-  }
-
-  .section {
-    padding-left: 1rem;
-    padding-right: 1rem;
+    gap: var(--space-3);
   }
 
   .chart {
     min-height: 240px;
+  }
+
+  .figure {
+    padding: var(--space-4);
   }
 }

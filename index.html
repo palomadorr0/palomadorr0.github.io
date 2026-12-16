@@ -10,7 +10,17 @@
   <!-- Favicon placeholder: replace with a real file in assets/img/ later.
        This inline SVG simply shows a red dot so the tab is not empty. -->
   <link rel="icon"
-        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='%23e63946'/></svg>">
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='%23ff3b30'/></svg>">
+
+  <!-- Fonts: @fontsource on jsDelivr, pinned versions, only the weights used.
+       Fraunces, IBM Plex Sans and IBM Plex Mono are under the SIL Open Font License 1.1. -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fraunces@5.3.2/600.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fraunces@5.3.2/700.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5.3.1/400.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5.3.1/500.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5.3.1/600.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5.3.2/400.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5.3.2/500.css">
 
   <!-- Our stylesheet -->
   <link rel="stylesheet" href="css/style.css">
@@ -31,7 +41,7 @@
 
   <!-- ===== Fixed top bar ===== -->
   <header class="topbar">
-    <a class="topbar__title" href="#hero">When the world happens, does YouTube notice?</a>
+    <a class="topbar__title" href="#hero"><span class="live-dot" aria-hidden="true">●</span><span class="topbar__title-text">When the world happens, does YouTube notice?</span></a>
 
     <nav class="topbar__links" aria-label="Resources">
       <span class="topbar__label">Resources</span>
@@ -49,36 +59,75 @@
   <main>
 
     <section id="hero" class="section section--hero">
-      <h2>When the world happens, does YouTube notice?</h2>
+      <header class="section-head reveal">
+        <span class="section-eyebrow">01 — Intro</span>
+        <h2>When the world happens, does YouTube notice?</h2>
+      </header>
       <p class="team-text">TEAM TEXT: [hook introducing the question and the three 2018 events (Kavanaugh–Ford hearing, FIFA World Cup 2018, Red Dead Redemption 2)]</p>
+      <!-- A. Seismograph (js/charts/hero.js) -->
+      <figure class="figure" id="chart-hero">
+        <h3 class="figure__title">Weekly share of event videos in each event's main category</h3>
+        <ul class="legend"></ul>
+        <div class="figure__chart"></div>
+        <figcaption class="caption"></figcaption>
+      </figure>
     </section>
 
     <section id="data" class="section">
-      <h2>Data</h2>
+      <header class="section-head reveal">
+        <span class="section-eyebrow">02 — Data</span>
+        <h2>Data</h2>
+      </header>
       <p class="team-text">TEAM TEXT: [what the YouNiverse dataset contains and which parts of it the project used]</p>
-      <div class="chart" id="chart-data"></div>
+      <!-- B. Stat tiles (js/charts/stats.js) -->
+      <figure class="figure" id="chart-data">
+        <h3 class="figure__title">Data used: metadata read, seed videos and covering channels</h3>
+        <div class="stat-row stat-row--dataset"></div>
+        <div class="stat-groups"></div>
+        <figcaption class="caption"></figcaption>
+      </figure>
     </section>
 
     <section id="events" class="section">
-      <h2>Events</h2>
+      <header class="section-head reveal">
+        <span class="section-eyebrow">03 — Events</span>
+        <h2>Events</h2>
+      </header>
       <p class="team-text">TEAM TEXT: [presentation of the three events, their dates and how they were selected (facts from data/events.json)]</p>
-      <div class="chart" id="chart-events"></div>
+      <!-- C. Timeline + typology grid (js/charts/timeline.js) -->
+      <figure class="figure" id="chart-events">
+        <h3 class="figure__title">The three events in 2018: dates, collection windows and typology</h3>
+        <div class="timeline-layout">
+          <div class="timeline"></div>
+          <div class="typology"></div>
+        </div>
+        <figcaption class="caption"></figcaption>
+      </figure>
     </section>
 
     <section id="content" class="section">
-      <h2>Content</h2>
+      <header class="section-head reveal">
+        <span class="section-eyebrow">04 — Content</span>
+        <h2>Content</h2>
+      </header>
       <p class="team-text">TEAM TEXT: [how the weekly share of event videos among uploads changes around each event (data/content_weekly.json)]</p>
       <div class="chart" id="chart-content"></div>
     </section>
 
     <section id="topics" class="section">
-      <h2>Topics</h2>
+      <header class="section-head reveal">
+        <span class="section-eyebrow">05 — Topics</span>
+        <h2>Topics</h2>
+      </header>
       <p class="team-text">TEAM TEXT: [which topics and terms appear in event videos over the weeks (data/topics.json)]</p>
       <div class="chart" id="chart-topics"></div>
     </section>
 
     <section id="attention" class="section">
-      <h2>Attention</h2>
+      <header class="section-head reveal">
+        <span class="section-eyebrow">06 — Attention</span>
+        <h2>Attention</h2>
+      </header>
       <p class="team-text">TEAM TEXT: [category-level and channel-level view changes during (D) and after (A) each event, with their uncertainty (data/attention.json, data/placebo.json)]</p>
       <!-- This section has two charts -->
       <div class="chart" id="chart-gauge"></div>
@@ -86,30 +135,45 @@
     </section>
 
     <section id="creators" class="section">
-      <h2>Creators</h2>
+      <header class="section-head reveal">
+        <span class="section-eyebrow">07 — Creators</span>
+        <h2>Creators</h2>
+      </header>
       <p class="team-text">TEAM TEXT: [how channels covering each event compare with matched control channels (data/creators.json)]</p>
       <div class="chart" id="chart-creators"></div>
     </section>
 
     <section id="game" class="section">
-      <h2>Game</h2>
+      <header class="section-head reveal">
+        <span class="section-eyebrow">08 — Game</span>
+        <h2>Game</h2>
+      </header>
       <p class="team-text">TEAM TEXT: [instructions for the interactive game]</p>
       <div class="chart" id="chart-game"></div>
     </section>
 
     <section id="profiles" class="section">
-      <h2>Profiles</h2>
+      <header class="section-head reveal">
+        <span class="section-eyebrow">09 — Profiles</span>
+        <h2>Profiles</h2>
+      </header>
       <p class="team-text">TEAM TEXT: [the profile assigned to each event, as in profiles.csv (data/profiles.json)]</p>
       <div class="chart" id="chart-profiles"></div>
     </section>
 
     <section id="limits" class="section">
-      <h2>Limits</h2>
+      <header class="section-head reveal">
+        <span class="section-eyebrow">10 — Limits</span>
+        <h2>Limits</h2>
+      </header>
       <p class="team-text">TEAM TEXT: [the project's stated limits: 3 events only, keyword precision, detectable effect size, channel views vs audience]</p>
     </section>
 
     <section id="conclusion" class="section">
-      <h2>Conclusion</h2>
+      <header class="section-head reveal">
+        <span class="section-eyebrow">11 — Conclusion</span>
+        <h2>Conclusion</h2>
+      </header>
       <p class="team-text">TEAM TEXT: [the team's conclusion]</p>
     </section>
 

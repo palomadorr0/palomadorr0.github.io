@@ -7,24 +7,26 @@ stop and say so instead of guessing.
 - This repo is the data-story website for the ADA project "How do real-world events show up
   on YouTube?" (three 2018 events: Kavanaugh–Ford hearing E02, FIFA World Cup 2018 E08,
   Red Dead Redemption 2 E12; YouNiverse dataset).
-- The analysis is FINISHED and lives in ../ada-final. Its outputs in
-  ../ada-final/results/events/ are the ONLY source of truth for numbers.
+- The analysis is FINISHED and lives in ../../final. Its outputs in
+  ../../final/results/events/ are the ONLY source of truth for numbers.
 - Static site (HTML/CSS/JS, D3, Scrollama, GSAP), served by GitHub Pages. No build step.
 
 ## 1. Never fabricate (hard rules)
 1. Never put a number on the site that is not in a file produced by code:
-   ./data/*.json (exported by tools/export_data.py from ../ada-final/results/events/).
+   ./data/*.json (exported by tools/export_data.py from ../../final/results/events/).
    No number from memory, from the README prose or from "typical" values.
 2. Never invent data. No dummy, simulated, interpolated or "illustrative" data points in any
    chart. If a chart needs data that does not exist yet, stop and tell me which file/field is
    missing. If temporary fake data is ever needed to test a layout, it must live in a file
    named *_FAKE.json, be clearly marked "FAKE" in the chart, and be removed before commit.
+   Animated transitions that end on an exact exported value (counters, line drawing, fades)
+   are allowed. Data points themselves must never be invented or interpolated.
 3. Never invent facts: event dates, keywords, channel names, video titles, quotes, sources,
    dataset sizes. Event facts come from data/events.json (selected_events.csv, with source URLs).
 4. Never change the analysis: no new statistics, models, thresholds, windows or definitions.
    No re-running of the pipeline. The ONLY computation allowed outside the existing result
    files is tools/export_data.py, which reformats results and re-exports the placebo
-   distributions by calling the existing functions of ../ada-final/src
+   distributions by calling the existing functions of ../../final/src
    (with its sanity check against footprints_wide.csv).
 6. Unit conversions only as documented: log effects → percent with (exp(x) − 1) × 100.
    Rounding must match story_numbers.csv "shown" values when they exist.

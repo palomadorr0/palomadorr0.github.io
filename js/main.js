@@ -1,7 +1,14 @@
 // main.js — entry point of the site (loaded as an ES module).
-// For now it only does two things:
+// For now it:
 //   1. checks that the libraries from the CDN loaded,
-//   2. fills the scroll-progress bar as the reader scrolls.
+//   2. fills the scroll-progress bar as the reader scrolls,
+//   3. turns on the fade-in of the section titles (.reveal),
+//   4. draws the charts (one module per chart in js/charts/).
+
+import { initReveal } from "./ui.js";
+import { initHero } from "./charts/hero.js";
+import { initStats } from "./charts/stats.js";
+import { initTimeline } from "./charts/timeline.js";
 
 // ---------- 1. Check the libraries ----------
 // The <script> tags in index.html put each library on `window`.
@@ -34,5 +41,26 @@ function updateProgress() {
 window.addEventListener("scroll", updateProgress, { passive: true });
 window.addEventListener("resize", updateProgress);
 updateProgress();
+
+// ---------- 3. Reveal on scroll (skipped if the reader prefers reduced motion) ----------
+initReveal();
+
+// ---------- 4. Charts (each loads its own data from data/*.json) ----------
+// A chart that fails shows a visible error instead of failing silently.
+const charts = [
+  ["chart-hero", initHero],
+  ["chart-data", initStats],
+  ["chart-events", initTimeline],
+];
+for (const [id, init] of charts) {
+  const figure = document.getElementById(id);
+  init(figure).catch((err) => {
+    console.error(id, err);
+    const p = document.createElement("p");
+    p.className = "todo";
+    p.textContent = `Chart error (${id}): ${err.message}`;
+    figure.appendChild(p);
+  });
+}
 
 console.log("ready");
