@@ -30,7 +30,7 @@ export async function initHero(figure) {
     "Each line: weekly share of the uploads in the event's main YouTube category ("
     + events.map((ev) => ev.main_category).join(", ")
     + ") that are seed videos of the event (keyword matches: upper estimates), in %. "
-    + "One point per upload week (weeks start on Monday). "
+    + "One point per upload week (weeks start on Monday), over the seed window: from 26 weeks before the event to the end of the collection window (keyword-matched videos). "
     + "Source: content_weekly.parquet (set \"seed\") · n = "
     + series.map((s) => `${s.points.length} weeks (${s.ev.id})`).join(", ") + ".";
 
@@ -94,8 +94,9 @@ function render(container, series, animate) {
     .attr("stroke-linejoin", "round")
     .attr("d", (s) => line(s.points));
 
-  // peak labels (event name above each peak)
-  const labels = svg.append("g").selectAll("g").data(series.filter((s) => s.peak)).join("g")
+  // peak labels (event name above each peak); below 600px the legend above the chart replaces them
+  const labelled = width < 600 ? [] : series.filter((s) => s.peak);
+  const labels = svg.append("g").selectAll("g").data(labelled).join("g")
     .attr("class", "peak-label")
     .attr("transform", (s) => `translate(${x(s.peak.week)},${y(s.peak.share)})`);
   labels.append("circle").attr("r", 3.5).attr("fill", (s) => eventColor(s.ev.id))

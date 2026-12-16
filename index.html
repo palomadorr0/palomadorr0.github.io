@@ -67,7 +67,7 @@
       <!-- A. Seismograph (js/charts/hero.js) -->
       <figure class="figure" id="chart-hero">
         <h3 class="figure__title">Weekly share of event videos in each event's main category</h3>
-        <ul class="legend"></ul>
+        <ul class="legend legend--narrow-only"></ul>
         <div class="figure__chart"></div>
         <figcaption class="caption"></figcaption>
       </figure>
@@ -97,6 +97,7 @@
       <!-- C. Timeline + typology grid (js/charts/timeline.js) -->
       <figure class="figure" id="chart-events">
         <h3 class="figure__title">The three events in 2018: dates, collection windows and typology</h3>
+        <p class="band-key"><span class="band-key__swatch" aria-hidden="true"></span>collection window (±10 weeks): period used to sample the category's other videos</p>
         <div class="timeline-layout">
           <div class="timeline"></div>
           <div class="typology"></div>
@@ -111,7 +112,39 @@
         <h2>Content</h2>
       </header>
       <p class="team-text">TEAM TEXT: [how the weekly share of event videos among uploads changes around each event (data/content_weekly.json)]</p>
-      <div class="chart" id="chart-content"></div>
+      <!-- Scrollytelling (js/charts/content.js): steps on the left, sticky chart on the right -->
+      <div class="scrolly" id="chart-content">
+        <div class="scrolly__steps">
+          <div class="step" data-step="0">
+            <p class="team-text">TEAM TEXT: [step 0: how to read the chart: weeks relative to the event on the x axis, share of the main category's weekly uploads that are seed videos of the event on the y axis]</p>
+          </div>
+          <div class="step" data-step="1">
+            <p class="team-text">TEAM TEXT: [step 1: Kavanaugh–Ford hearing: its usual level before the window, its peak (share and × usual share) and the number of weeks after the peak until it is back, using the values shown in the chart]</p>
+          </div>
+          <div class="step" data-step="2">
+            <p class="team-text">TEAM TEXT: [step 2: FIFA World Cup 2018: the same three facts; the shaded band is the tournament period]</p>
+          </div>
+          <div class="step" data-step="3">
+            <p class="team-text">TEAM TEXT: [step 3: Red Dead Redemption 2: the same facts, except that the share had not returned to its usual level by the end of the data window (censored)]</p>
+          </div>
+          <div class="step" data-step="4">
+            <p class="team-text">TEAM TEXT: [step 4: comparison of the three events in multiples of their usual share (× usual share), as shown in the chart]</p>
+          </div>
+        </div>
+        <figure class="figure scrolly__graphic" aria-describedby="content-caption">
+          <h3 class="figure__title">Weekly share of event videos around each event</h3>
+          <ul class="legend"></ul>
+          <div class="figure__chart"></div>
+        </figure>
+      </div>
+      <p class="caption scrolly-caption" id="content-caption"></p>
+
+      <!-- Categories (js/charts/categories.js) -->
+      <figure class="figure" id="chart-categories">
+        <h3 class="figure__title">In which YouTube categories are event videos posted?</h3>
+        <div class="figure__chart"></div>
+        <figcaption class="caption"></figcaption>
+      </figure>
     </section>
 
     <section id="topics" class="section">

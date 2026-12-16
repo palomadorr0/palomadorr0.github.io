@@ -18,6 +18,10 @@ Checks:
     must equal "shown" exactly (CLAUDE.md §1.6: rounding must match story_numbers.csv);
   - otherwise the number in the text, rounded as displayed, must equal the JSON value
     rounded to the same number of decimals (signs, %, commas and spaces are ignored).
+Also checks the "× usual share" conversion (CLAUDE.md §1.6): for each event of
+content_weekly.json, max(share) / baseline_share must equal the exported ratio_vs_baseline
+(relative difference < 1e-3) and round to its "shown" value in stats.json.
+
 Exits with an error code if any check fails. Standard library only.
 """
 
@@ -101,7 +105,26 @@ def compare(text, value):
     return None if round(value, decimals) == shown else f"text '{text}' != value {value} rounded to {decimals} decimals"
 
 
+def check_content_ratios():
+    """max(share / baseline_share) == exported ratio, and rounds like story_numbers.csv."""
+    content = json.loads((DATA / "content_weekly.json").read_text(encoding="utf-8"))
+    numbers = json.loads((DATA / "stats.json").read_text(encoding="utf-8"))["numbers"]
+    failures = []
+    for ev in content:
+        shares = [p["share"] for p in ev["sets"]["seed"]]
+        mx = max(shares) / ev["baseline_share"]
+        ratio = ev["ratio_vs_baseline"]
+        shown = numbers.get(f"content_ratio_{ev['slug']}", {}).get("shown")
+        ok = abs(mx - ratio) / ratio < 1e-3 and (shown is None or f"{mx:.1f}" == shown)
+        print(f"{'OK  ' if ok else 'FAIL'} content_weekly.json:{ev['id']}  max(share)/baseline_share = {mx:.4f}"
+              f"  exported ratio = {ratio}  shown = {shown}")
+        if not ok:
+            failures.append(ev["id"])
+    return failures
+
+
 def main():
+    ratio_failures = check_content_ratios()
     parser = DataSrcParser()
     parser.feed(PAGE.read_text(encoding="utf-8"))
     cache, failures = {}, []
@@ -118,7 +141,8 @@ def main():
         if err:
             failures.append(src)
 
-    print(f"\n{len(parser.found)} data-src value(s) checked, {len(failures)} failure(s).")
+    failures += ratio_failures
+    print(f"\n{len(parser.found)} data-src value(s) and the content ratios checked, {len(failures)} failure(s).")
     if failures:
         sys.exit(1)
     print("check_numbers: OK")

@@ -617,6 +617,160 @@ main {
   width: 100%;
 }
 
+/* Legend shown only on narrow screens (where direct labels are hidden) */
+@media (min-width: 600px) {
+  .legend--narrow-only {
+    display: none;
+  }
+}
+
+/* Key for the collection-window band of the timeline */
+.band-key {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.band-key__swatch {
+  flex: none;
+  width: 28px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--text-muted);
+  opacity: 0.35;
+}
+
+/* The categories chart sets its own height */
+#chart-categories .figure__chart {
+  min-height: 0;
+}
+
+/* Text annotations inside charts */
+.chart-annotation,
+.chart-note,
+.cat-event,
+.seg-label {
+  font-family: var(--font-body);
+  font-size: 12px;
+}
+
+.chart-annotation {
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.chart-note {
+  fill: var(--text-muted);
+}
+
+.cat-event {
+  font-weight: 600;
+  fill: var(--text);
+}
+
+.seg-label {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  pointer-events: none;
+}
+
+/* ---------- 12c. Scrollytelling: steps left, sticky chart right (top on mobile) ---------- */
+.section > .scrolly {
+  grid-column: 1 / -1;
+  width: 100%;
+  max-width: var(--chart-width);
+  margin: var(--space-7) auto 0;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--space-6);
+}
+
+.scrolly__steps {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.scrolly__graphic {
+  grid-column: 2;
+  grid-row: 1;
+  position: sticky;
+  top: calc(var(--topbar-height) + var(--space-4));
+  align-self: start;
+  margin: 0;
+}
+
+.step {
+  min-height: 85vh;
+  display: flex;
+  align-items: center;
+}
+
+.step:first-child {
+  min-height: 60vh;
+}
+
+.step .team-text {
+  margin: 0;
+  opacity: 0.45;
+  transition: opacity 0.3s, border-color 0.3s;
+}
+
+.step.is-active .team-text {
+  opacity: 1;
+  border-color: var(--accent);
+}
+
+.section > .scrolly-caption {
+  grid-column: 1 / -1;
+  width: 100%;
+  max-width: var(--chart-width);
+  margin: var(--space-4) auto 0;
+}
+
+@media (max-width: 800px) {
+  .section > .scrolly {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* chart sticks to the top; steps scroll over the lower part of the screen */
+  .scrolly__graphic {
+    grid-column: 1;
+    top: var(--topbar-height);
+    z-index: 2;
+    padding: var(--space-3);
+  }
+
+  .scrolly__steps {
+    grid-column: 1;
+    grid-row: 2;
+    position: relative;
+    z-index: 3;
+  }
+
+  .step {
+    min-height: 75vh;
+    align-items: flex-end;
+  }
+
+  .step .team-text {
+    background: var(--surface);
+    opacity: 0.85;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step .team-text {
+    transition: none;
+  }
+}
+
 /* ---------- 13. Footer ---------- */
 .footer {
   padding: var(--space-7) var(--gutter);

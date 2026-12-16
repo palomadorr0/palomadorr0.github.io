@@ -10,6 +10,19 @@ Each item: what is missing or ambiguous, what was done meanwhile, what to decide
    "[Prénom Nom, ...]"): the actual URL and names are still needed. The visible TODOs stay
    in the page until then.
 
+8. **Window of categories.json vs decision #3 (step 5).** Decision #3 asked the categories
+   caption to say "full collection window". With the definitions of #7, this is not exact:
+   categories.json counts the seed labels of event_video_labels.parquet, which cover the
+   **seed window** (t0 − 26 weeks → collect_end; e.g. E02 2018-03-26 → 2018-12-03), not the
+   collection window (±10 weeks). The caption therefore says "over the full seed window (from
+   26 weeks before the event to the end of the collection window)", and data/README.md was
+   corrected the same way.
+   Also: the 100% stacked bars show count / total of the event (a proportion), which is not
+   listed among the conversions of CLAUDE.md §1.6.
+   *Confirm* the caption wording, and whether "count / event total" should be added to §1.6.
+
+## Resolved
+
 7. **Two windows called "collection" (step 4).** The timeline draws `collect_start →
    collect_end` from selected_events.csv (t0 − 10 weeks → about t_end + 10 weeks; e.g. E02
    2018-07-16 → 2018-12-03). The weekly content series in content_weekly.json starts earlier,
@@ -18,10 +31,11 @@ Each item: what is missing or ambiguous, what was done meanwhile, what to decide
    before the band labelled "collection window" on the timeline.
    Nothing was changed: both charts plot the fields exactly as exported, and their captions
    name the fields.
-   *Decide:* which wording the captions should use for the two windows (e.g. "seed window"
-   vs "collection window"), or whether the timeline band should use another window.
-
-## Resolved
+   **RESOLVED — decision:** keep both charts; name the windows by their definition in
+   src/metadata_pass.py and src/events.py. Hero caption: "seed window: from 26 weeks before
+   the event to the end of the collection window (keyword-matched videos)". Timeline band key
+   and tooltip: "collection window (±10 weeks): period used to sample the category's other
+   videos".
 
 1. **Location of the ADA repo.** CLAUDE.md said `../ada-final`, but the analysis repo is
    `../../final` (`PROEJET_FINAL/final`).
@@ -42,7 +56,7 @@ Each item: what is missing or ambiguous, what was done meanwhile, what to decide
    **RESOLVED — decision:** headline counts use the selection-window count (events.json
    `n_seed_videos`, equal to story_numbers.csv `seed_videos_<slug>`). categories.json keeps
    the full collection window, and its chart caption must say "full collection window"
-   (written in data/README.md).
+   (written in data/README.md). *Note (step 5): that window is in fact the seed window — see #8.*
 
 4. **"Metadata lines read" in stats.json.** `weekly_total_lines` of data_quality_report.txt,
    phase 3 (equal to the checkpoint's `lines_done`).

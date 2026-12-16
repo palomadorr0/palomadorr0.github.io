@@ -9,6 +9,8 @@ import { initReveal } from "./ui.js";
 import { initHero } from "./charts/hero.js";
 import { initStats } from "./charts/stats.js";
 import { initTimeline } from "./charts/timeline.js";
+import { initContent } from "./charts/content.js";
+import { initCategories } from "./charts/categories.js";
 
 // ---------- 1. Check the libraries ----------
 // The <script> tags in index.html put each library on `window`.
@@ -51,6 +53,8 @@ const charts = [
   ["chart-hero", initHero],
   ["chart-data", initStats],
   ["chart-events", initTimeline],
+  ["chart-content", initContent],
+  ["chart-categories", initCategories],
 ];
 for (const [id, init] of charts) {
   const figure = document.getElementById(id);

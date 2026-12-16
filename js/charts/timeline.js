@@ -1,7 +1,8 @@
 // timeline.js — 2018 timeline of the three events + 2×2 typology grid.
 // Data: data/events.json (from selected_events.csv).
 //   - one-day events (date_start == date_end): a point; longer events: a bar;
-//   - faint band behind each event: its collection window (collect_start → collect_end);
+//   - faint band behind each event: its collection window (collect_start → collect_end),
+//     ±10 weeks around the event (src/events.py), used to sample the category's other videos;
 //   - typology: timing (scheduled / short notice) × duration (one-off / long).
 
 import { eventColor, getColors } from "../theme.js";
@@ -29,7 +30,7 @@ export async function initTimeline(figure) {
   buildTypology(figure.querySelector(".typology"), events);
   figure.querySelector(".caption").textContent =
     "Timeline: event date (point) or period (bar), from date_start to date_end; faint band: "
-    + "collection window, from collect_start to collect_end. Grid: timing × duration fields. "
+    + "collection window (±10 weeks): period used to sample the category's other videos, from collect_start to collect_end. Grid: timing × duration fields. "
     + "Hover or focus an event for details; its name links to the source of the date. "
     + `Source: selected_events.csv · n = ${events.length} events.`;
 
@@ -50,6 +51,9 @@ function tooltipHtml(ev) {
     + `<span class="mono">${dates}</span><br>`
     + `${ev.domain} · ${ev.main_category}<br>`
     + `${TIMING[ev.timing] ?? ev.timing} · ${DURATION[ev.duration] ?? ev.duration}<br>`
+    + `<span style="color: var(--text-muted)">Collection window (±10 weeks):</span> `
+    + `<span class="mono">${fmtDate(parseDate(ev.collect_start))} → ${fmtDate(parseDate(ev.collect_end))}</span>`
+    + `<br><span style="color: var(--text-muted)">(period used to sample the category's other videos)</span><br>`
     + `<span style="color: var(--text-muted)">Seed keywords:</span> ${ev.seed_keywords.join(", ")}<br>`
     + `<span style="color: var(--text-muted)">Date source: ${host} (click the name)</span>`;
 }
