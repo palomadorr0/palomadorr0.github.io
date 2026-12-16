@@ -3,9 +3,11 @@
 //   1. checks that the libraries from the CDN loaded,
 //   2. fills the scroll-progress bar as the reader scrolls,
 //   3. turns on the fade-in of the section titles (.reveal),
-//   4. draws the charts (one module per chart in js/charts/).
+//   4. draws each chart (one module per chart in js/charts/) when it nears the viewport.
 
 import { initReveal } from "./ui.js";
+import { loadJSON } from "./data.js";
+import { initToc } from "./toc.js";
 import { initHero } from "./charts/hero.js";
 import { initStats } from "./charts/stats.js";
 import { initTimeline } from "./charts/timeline.js";
@@ -57,8 +59,9 @@ updateProgress();
 // ---------- 3. Reveal on scroll (skipped if the reader prefers reduced motion) ----------
 initReveal();
 
-// ---------- 4. Charts (each loads its own data from data/*.json) ----------
-// A chart that fails shows a visible error instead of failing silently.
+// ---------- 4. Charts (lazy: each one is drawn when its figure comes near the viewport) ----------
+// Data files are loaded once and shared (js/data.js). A chart that fails shows a visible
+// error instead of failing silently.
 const charts = [
   ["chart-hero", initHero],
   ["chart-data", initStats],
@@ -76,15 +79,61 @@ const charts = [
   ["chart-matrix", initMatrix],
   ["chart-validation", initValidation],
 ];
-for (const [id, init] of charts) {
-  const figure = document.getElementById(id);
-  init(figure).catch((err) => {
-    console.error(id, err);
-    const p = document.createElement("p");
-    p.className = "todo";
-    p.textContent = `Chart error (${id}): ${err.message}`;
-    figure.appendChild(p);
-  });
+const initById = new Map(charts);
+
+function startChart(figure) {
+  const id = figure.id;
+  const init = initById.get(id);
+  if (!init) return;
+  initById.delete(id); // draw once
+  Promise.resolve()
+    .then(() => init(figure))
+    .catch((err) => {
+      console.error(id, err);
+      const p = document.createElement("p");
+      p.className = "todo";
+      p.textContent = `Chart error (${id}): ${err.message}`;
+      figure.appendChild(p);
+    });
 }
+
+const figures = charts.map(([id]) => {
+  const el = document.getElementById(id);
+  if (!el) console.error(`main.js: no element #${id}`);
+  return el;
+}).filter(Boolean);
+
+if ("IntersectionObserver" in window) {
+  // Start about one screen ahead so the chart is ready when the reader arrives.
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (e.isIntersecting) {
+        io.unobserve(e.target);
+        startChart(e.target);
+      }
+    }
+  }, { rootMargin: "800px 0px 800px 0px" });
+  figures.forEach((el) => io.observe(el));
+} else {
+  figures.forEach(startChart);
+}
+
+// A jump from the table of contents or a #hash link starts the target section's charts at once.
+export function startChartsIn(section) {
+  figures.filter((el) => section.contains(el)).forEach(startChart);
+}
+
+// ---------- 5. Table of contents (sections 01–11, current one highlighted) ----------
+initToc(startChartsIn);
+
+// ---------- 6. Reproducibility line in the footer (data/meta.json) ----------
+loadJSON("meta").then((m) => {
+  const el = document.getElementById("repro");
+  if (!el) return;
+  el.textContent = `Reproducibility: data exported on ${m.exported} from the ADA analysis repository at commit ` +
+    `${m.ada_commit.slice(0, 7)} (${m.ada_commit_date})` +
+    (m.ada_dirty ? `, with ${m.ada_dirty_paths} uncommitted change(s)` : "") + ".";
+  el.title = `Full commit: ${m.ada_commit}`;
+}).catch((err) => console.error("meta.json", err));
 
 console.log("ready");

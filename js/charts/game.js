@@ -7,6 +7,7 @@
 
 import { eventColor, getColors } from "../theme.js";
 import { eventChip, redrawOnResize, reducedMotion } from "../ui.js";
+import { loadJSON } from "../data.js";
 
 const d3 = window.d3;
 const MIN = 1;
@@ -18,9 +19,9 @@ const parse = d3.utcParse("%Y-%m-%d");
 
 export async function initGame(figure) {
   const [content, stats, events] = await Promise.all([
-    fetch("data/content_weekly.json").then((r) => r.json()),
-    fetch("data/stats.json").then((r) => r.json()),
-    fetch("data/events.json").then((r) => r.json()),
+    loadJSON("content_weekly"),
+    loadJSON("stats"),
+    loadJSON("events"),
   ]);
 
   const items = events.map((ev) => {

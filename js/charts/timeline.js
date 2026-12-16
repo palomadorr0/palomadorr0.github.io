@@ -7,6 +7,7 @@
 
 import { eventColor, getColors } from "../theme.js";
 import { hideTooltip, onceVisible, redrawOnResize, reducedMotion, showTooltip, eventChip } from "../ui.js";
+import { loadJSON } from "../data.js";
 
 const d3 = window.d3;
 const parseDate = d3.utcParse("%Y-%m-%d");
@@ -18,7 +19,7 @@ const TIMING = { scheduled: "scheduled", short_notice: "short notice" };
 const DURATION = { one_off: "one-off", long: "long" };
 
 export async function initTimeline(figure) {
-  const events = await fetch("data/events.json").then((r) => r.json());
+  const events = await loadJSON("events");
   const rows = events.map((ev) => ({
     ev,
     start: parseDate(ev.date_start),

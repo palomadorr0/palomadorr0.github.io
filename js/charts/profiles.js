@@ -7,6 +7,7 @@
 
 import { eventColor } from "../theme.js";
 import { eventChip, reducedMotion } from "../ui.js";
+import { loadJSON } from "../data.js";
 
 const d3 = window.d3;
 const fmtDate = d3.utcFormat("%-d %B %Y");
@@ -21,9 +22,9 @@ export function agreeing(stability, n) {
 
 export async function initProfiles(figure) {
   const [profiles, content, events] = await Promise.all([
-    fetch("data/profiles.json").then((r) => r.json()),
-    fetch("data/content_weekly.json").then((r) => r.json()),
-    fetch("data/events.json").then((r) => r.json()),
+    loadJSON("profiles"),
+    loadJSON("content_weekly"),
+    loadJSON("events"),
   ]);
   const { rules } = profiles;
 

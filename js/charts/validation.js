@@ -2,18 +2,20 @@
 // Data: data/validation.json (validation_precision.csv for E02, E08, E12; validation_agreement.csv;
 // stratum labels from ../../final/src/story_figures.py), data/events.json.
 // Dots = share of labelled videos judged to be about the event (precision), lines = Wilson 95% intervals,
-// x from 0 to 1. One row per stratum, one dot per event (event colors), "n = labelled" per dot.
+// x from 0 to 1. One row per stratum, one marker per event (event colour + event shape, so colour is
+// not the only cue), "n = labelled" per marker.
 
-import { eventColor, getColors } from "../theme.js";
+import { eventColor, eventSymbolPath, getColors } from "../theme.js";
 import { fillLegend, hideTooltip, redrawOnResize, showTooltip } from "../ui.js";
+import { loadJSON } from "../data.js";
 
 const d3 = window.d3;
 const fmt2 = d3.format(".2f");
 
 export async function initValidation(figure) {
   const [val, events] = await Promise.all([
-    fetch("data/validation.json").then((r) => r.json()),
-    fetch("data/events.json").then((r) => r.json()),
+    loadJSON("validation"),
+    loadJSON("events"),
   ]);
   val.precision.forEach((d) => console.assert(d.wilson_lo <= d.precision && d.precision <= d.wilson_hi,
     `${d.id} ${d.stratum}: precision outside its Wilson interval`));
@@ -38,7 +40,7 @@ export async function initValidation(figure) {
     + shown.map((a) => `${a.measure} = ${fmt2(a.value)}`).join("; ") + ". "
     + "Source: data/validation.json (validation_precision.csv, validation_agreement.csv).";
 
-  fillLegend(figure.querySelector(".legend"), events);
+  fillLegend(figure.querySelector(".legend"), events, { shapes: true });
   const chart = figure.querySelector(".figure__chart");
   const draw = () => render(chart, val, events, labelOf);
   draw();
@@ -68,7 +70,8 @@ function render(container, val, events, labelOf) {
     .call((g) => g.selectAll(".tick line").clone().attr("y2", -(height - m.bottom - m.top))
       .attr("stroke", colors.border).attr("stroke-dasharray", "2 3"));
   svg.append("text").attr("class", "axis-label").attr("x", width - m.right).attr("y", height - 6)
-    .attr("text-anchor", "end").text("precision (share of labelled videos about the event, 0–1)");
+    .attr("text-anchor", "end")
+    .text(narrow ? "precision (0–1)" : "precision (share of labelled videos about the event, 0–1)");
 
   const row = svg.selectAll("g.val-row").data(strata).join("g").attr("class", "val-row")
     .attr("transform", (s, i) => `translate(0,${m.top + i * rowH + rowH / 2 + top / 2})`);
@@ -84,8 +87,9 @@ function render(container, val, events, labelOf) {
         + `${fmt2(d.wilson_lo)} to ${fmt2(d.wilson_hi)}, n = ${d.labelled}`);
     g.append("line").attr("x1", (d) => x(d.wilson_lo)).attr("x2", (d) => x(d.wilson_hi))
       .attr("stroke", eventColor(ev.id)).attr("stroke-width", 2);
-    g.append("circle").attr("cx", (d) => x(d.precision)).attr("r", 5).attr("fill", eventColor(ev.id))
-      .attr("stroke", colors.surface).attr("stroke-width", 1.5);
+    g.append("path").attr("class", "val-mark").attr("d", eventSymbolPath(ev.id, 90))
+      .attr("transform", (d) => `translate(${x(d.precision)},0)`).attr("data-x", (d) => x(d.precision))
+      .attr("fill", eventColor(ev.id)).attr("stroke", colors.surface).attr("stroke-width", 1.5);
     g.append("text").attr("class", "val-n").attr("x", (d) => x(d.wilson_hi) + 6).attr("y", 4)
       .text((d) => `n = ${d.labelled}`);
     const tip = function (e, d) {
@@ -97,9 +101,9 @@ function render(container, val, events, labelOf) {
     g.on("mousemove", tip).on("focus", tip).on("mouseleave", hideTooltip).on("blur", hideTooltip);
     // check: drawn positions = exported values
     g.each(function (d) {
-      const c = this.querySelector("circle");
+      const c = this.querySelector(".val-mark");
       const l = this.querySelector("line");
-      console.assert(Math.abs(x.invert(+c.getAttribute("cx")) - d.precision) < 1e-9
+      console.assert(Math.abs(x.invert(+c.getAttribute("data-x")) - d.precision) < 1e-9
         && Math.abs(x.invert(+l.getAttribute("x1")) - d.wilson_lo) < 1e-9
         && Math.abs(x.invert(+l.getAttribute("x2")) - d.wilson_hi) < 1e-9, `${d.id} ${d.stratum}: drawn != exported`);
     });

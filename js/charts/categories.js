@@ -5,6 +5,7 @@
 
 import { eventColor, getColors } from "../theme.js";
 import { hideTooltip, onceVisible, redrawOnResize, reducedMotion, showTooltip } from "../ui.js";
+import { loadJSON } from "../data.js";
 
 const d3 = window.d3;
 const fmtInt = d3.format(",");
@@ -13,8 +14,8 @@ const fmtPct1 = d3.format(".1%");
 
 export async function initCategories(figure) {
   const [cats, events] = await Promise.all([
-    fetch("data/categories.json").then((r) => r.json()),
-    fetch("data/events.json").then((r) => r.json()),
+    loadJSON("categories"),
+    loadJSON("events"),
   ]);
 
   // one row per event; main category first, then the others as exported, "Other" last

@@ -9,6 +9,7 @@
 // (run_phase5.py, pre-registered). Content is descriptive (no test, no marker).
 
 import { hideTooltip, onceVisible, reducedMotion, showTooltip } from "../ui.js";
+import { loadJSON } from "../data.js";
 
 const d3 = window.d3;
 const ALPHA = 0.05;
@@ -29,7 +30,7 @@ export function marker(p, pHolm) {
 export async function initMatrix(figure) {
   const [content, stats, attention, creators, profiles, events] = await Promise.all([
     "content_weekly", "stats", "attention", "creators", "profiles", "events",
-  ].map((f) => fetch(`data/${f}.json`).then((r) => r.json())));
+  ].map(loadJSON));
 
   const COLS = [
     { key: "content", label: "Content", sub: "peak × usual share", href: "#content" },
@@ -89,7 +90,11 @@ export async function initMatrix(figure) {
 
   const chart = figure.querySelector(".figure__chart");
   chart.replaceChildren();
-  const wrap = d3.select(chart).append("div").attr("class", "matrix-wrap");
+  d3.select(chart).append("p").attr("class", "matrix-wrap__hint").attr("aria-hidden", "true")
+    .text("Scroll the table sideways to see all columns →");
+  // scrollable region: focusable so it can be scrolled with the keyboard
+  const wrap = d3.select(chart).append("div").attr("class", "matrix-wrap")
+    .attr("tabindex", 0).attr("role", "region").attr("aria-label", "Footprint matrix (scrollable table)");
   const table = wrap.append("table").attr("class", "matrix");
   const thead = table.append("thead").append("tr");
   thead.append("th").attr("scope", "col").attr("class", "matrix__corner").text("Event");

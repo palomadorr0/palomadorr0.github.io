@@ -1,7 +1,7 @@
 // ui.js — small reusable helpers for the page components.
 // Uses the globals window.gsap and window.d3 (loaded in the HTML <head>).
 
-import { EVENT_KEY } from "./theme.js";
+import { EVENT_KEY, eventSymbolPath } from "./theme.js";
 
 // true when the reader asked the system for less motion
 export const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -98,11 +98,26 @@ export function eventChip(ev) {
   return chip;
 }
 
-/** Fill a <ul class="legend"> with one chip per event. */
-export function fillLegend(ul, events) {
+/** Fill a <ul class="legend"> with one chip per event.
+ *  { shapes: true } shows each event's marker shape (theme.js EVENT_SHAPE) in place of the dot. */
+export function fillLegend(ul, events, { shapes = false } = {}) {
   ul.replaceChildren(...events.map((ev) => {
     const li = document.createElement("li");
-    li.appendChild(eventChip(ev));
+    const chip = eventChip(ev);
+    if (shapes) {
+      chip.classList.add("event-chip--shape");
+      const svgNS = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(svgNS, "svg");
+      svg.setAttribute("viewBox", "-6 -6 12 12");
+      svg.setAttribute("aria-hidden", "true");
+      svg.setAttribute("class", "event-chip__shape");
+      const path = document.createElementNS(svgNS, "path");
+      path.setAttribute("d", eventSymbolPath(ev.id, 60));
+      path.setAttribute("fill", "var(--chip-color)");
+      svg.appendChild(path);
+      chip.prepend(svg);
+    }
+    li.appendChild(chip);
     return li;
   }));
 }

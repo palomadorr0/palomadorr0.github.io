@@ -14,8 +14,10 @@ before anything is written.
 """
 
 import argparse
+import datetime
 import json
 import math
+import subprocess
 import sys
 from pathlib import Path
 
@@ -509,6 +511,28 @@ def export_validation(res, ada, summary):
     write_json("validation.json", out, len(out["precision"]) + len(out["agreement"]), summary)
 
 
+# ---------------------------------------------------------------- meta (reproducibility)
+def git_read(ada, *args):
+    """Run a read-only git command in the ADA repo (--no-optional-locks: git does not even
+    refresh its index file)."""
+    out = subprocess.run(["git", "--no-optional-locks", "-C", str(ada), *args],
+                         capture_output=True, text=True, check=True)
+    return out.stdout.strip()
+
+
+def export_meta(ada, summary):
+    """Date of this export and the ADA commit it was read from (shown in the page footer)."""
+    dirty = git_read(ada, "status", "--porcelain")
+    out = {
+        "exported": datetime.date.today().isoformat(),
+        "ada_commit": git_read(ada, "rev-parse", "HEAD"),
+        "ada_commit_date": git_read(ada, "log", "-1", "--format=%cs"),
+        "ada_dirty": bool(dirty),
+        "ada_dirty_paths": len(dirty.splitlines()) if dirty else 0,
+    }
+    write_json("meta.json", out, 1, summary)
+
+
 # ---------------------------------------------------------------- data/README.md
 README = """# data/
 
@@ -533,6 +557,7 @@ Effects called `E_D` / `E_A` are log differences (D = during, A = after);
 | `placebo.json` | recomputed with the ADA repo's `src.footprints` / `src.run_phase5` functions, checked against `footprints_wide.csv` | Per event: `L` (after-window length, weeks), `n_placebo`, `observed` {`E_D`, `E_A`, `E_D_pct`, `E_A_pct`}, `placebos`: list of {`date` (placebo anchor week), `E_D`, `E_A`, `E_D_pct`, `E_A_pct`}. For the beeswarm. |
 | `creators.json` | `footprints_wide.csv` (funnel, main creator comparison), `creator_matching.csv` (rows with main = True), `attention_two_levels.csv` (Holm p of the views) | Per event: `config` (matching configuration), `funnel` {`covering_channels_all_categories`, `covering_other_channel_category`, `covering_absent_from_panel`, `covering_main_category`, `covering_dropped_incomplete_weeks`, `covering_used`, `control_pool`} (channel counts, see `src/footprints.py` creator_panel / creator_footprint); `rows`: one per `outcome` (views / videos = uploads) × `window` (D / A), each with `main` (main comparison, `src.footprints.creator_footprint`: {`estimate_pct`, `lo_pct`, `hi_pct` (percent, (exp(x) − 1) × 100 of the log1p difference-in-differences and its bootstrap interval), `p` (permutation within size quintiles; p-values with the 6 decimals of the CSVs), `p_holm` (`null` for uploads in D), `holm_family` ({`id` 1–3, `tests`, `registration`, `source`}: views → family 2, uploads → family 1, uploads in D → `null`), `holm_note` (uploads in D: not in a Holm family, primary window = After), `other_holm` (the other available Holm value: list of {`p_holm`, `holm_family`}), `n_covering`, `n_controls`, `ci_type`}) and `matched` (propensity-score 1:1 matching, `creator_matching.csv`: {`estimate_pct`, `lo_pct`, `hi_pct`, `p`, `p_holm`, `holm_family` (family 3), `holm_note`, `other_holm`, `n_matched`, `dropped_by_caliper`, `distinct_controls`, `matching_reading`}). |
 | `profiles.json` | `profiles.csv` joined with `profiles_two_levels.csv`; rules quoted from `src/profiles.py` | Object: `events`: one object per event: `profile`, `profile_note`, `profile_stability`, `profile_configs`, `creator_result`, `creator_stability`, `creator_configs`, `creator_note`, `profile_category_level`, `profile_channel_level`, `channel_profile_holm`, `differs`, plus `id`, `slug`, `main_category`; `rules`: {`doc` (module docstring), `defaults` (alpha, min_placebo of classify()), `setup` (lines defining sD, sA, cp), `rules`: list of {`profile`, `code` (the if/return lines of classify(), verbatim, in order: first match wins)}, `source`}. |
+| `meta.json` | `git` in the ADA repo (read only), date of the export | `exported` (date this export ran, YYYY-MM-DD), `ada_commit` (`git rev-parse HEAD` of the ADA repo), `ada_commit_date` (commit date), `ada_dirty` (true if the ADA repo had uncommitted changes, `git status --porcelain`), `ada_dirty_paths` (how many). Shown in the page footer ("Reproducibility"). |
 | `validation.json` | `validation_precision.csv` (E02, E08, E12), `validation_agreement.csv`, stratum labels from `src/story_figures.py` STRATUM | `strata`: list of {`stratum`, `label`}; `precision`: list of {`id`, `stratum`, `labelled`, `unlabelled`, `precision` (0–1), `wilson_lo`, `wilson_hi` (Wilson 95% interval)}; `agreement`: list of {`scope`, `annotator_C_file`, `n_rows`, `measure`, `value`}. |
 """
 
@@ -562,10 +587,11 @@ def main():
     export_creators(res, summary)
     export_profiles(res, summary, ada)
     export_validation(res, ada, summary)
+    export_meta(ada, summary)
     (OUT / "README.md").write_text(README, encoding="utf-8")
 
     order = ["events.json", "stats.json", "content_weekly.json", "categories.json", "topics.json",
-             "attention.json", "placebo.json", "creators.json", "profiles.json", "validation.json"]
+             "attention.json", "placebo.json", "creators.json", "profiles.json", "validation.json", "meta.json"]
     summary.sort(key=lambda s: order.index(s[0]))
     print(f"\n{'file':<22}{'size (KB)':>10}{'records':>10}")
     print("-" * 42)

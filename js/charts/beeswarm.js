@@ -12,6 +12,7 @@
 import { eventColor, getColors } from "../theme.js";
 import { eventChip, hideTooltip, onceVisible, redrawOnResize, reducedMotion, showTooltip } from "../ui.js";
 import { WINDOW_LABEL, getWindow, onWindowChange } from "./window-toggle.js";
+import { loadJSON } from "../data.js";
 
 const d3 = window.d3;
 const fmtPct = (v) => `${d3.format("+.1f")(v)}%`;
@@ -23,9 +24,9 @@ const FALL_DUR = 400;
 
 export async function initBeeswarm(figure) {
   const [placebo, attention, events] = await Promise.all([
-    fetch("data/placebo.json").then((r) => r.json()),
-    fetch("data/attention.json").then((r) => r.json()),
-    fetch("data/events.json").then((r) => r.json()),
+    loadJSON("placebo"),
+    loadJSON("attention"),
+    loadJSON("events"),
   ]);
 
   const rows = events.map((ev) => {

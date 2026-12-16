@@ -9,6 +9,7 @@
 import { eventColor, getColors } from "../theme.js";
 import { eventChip, onceVisible, redrawOnResize, reducedMotion } from "../ui.js";
 import { WINDOW_LABEL, getWindow, onWindowChange } from "./window-toggle.js";
+import { loadJSON } from "../data.js";
 
 const d3 = window.d3;
 const fmtPct = (v) => `${d3.format("+.1f")(v)}%`;
@@ -17,8 +18,8 @@ const DUR = reducedMotion ? 0 : 900;
 
 export async function initGauge(figure) {
   const [attention, events] = await Promise.all([
-    fetch("data/attention.json").then((r) => r.json()),
-    fetch("data/events.json").then((r) => r.json()),
+    loadJSON("attention"),
+    loadJSON("events"),
   ]);
   const rows = events.map((ev) => ({
     ev,

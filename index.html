@@ -7,10 +7,22 @@
   <meta name="description"
         content="A data story about how real-world events show up on YouTube, told through three 2018 events: the Kavanaugh–Ford hearing, the FIFA World Cup and the release of Red Dead Redemption 2.">
 
-  <!-- Favicon placeholder: replace with a real file in assets/img/ later.
-       This inline SVG simply shows a red dot so the tab is not empty. -->
-  <link rel="icon"
-        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='%23ff3b30'/></svg>">
+  <meta name="theme-color" content="#0f1115">
+
+  <!-- Favicon: original SVG (three weekly bars in the three event colours), no logo. -->
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+
+  <!-- Link previews (Open Graph / Twitter). The image is the site's own hero chart,
+       exported from the page (assets/img/og-image.png, 1200×630). -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://palomadorr0.github.io/">
+  <meta property="og:title" content="When the world happens, does YouTube notice?">
+  <meta property="og:description" content="A data story about how three 2018 events show up on YouTube: the Kavanaugh–Ford hearing, the FIFA World Cup and Red Dead Redemption 2 (YouNiverse dataset).">
+  <meta property="og:image" content="https://palomadorr0.github.io/assets/img/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Line chart from this site: weekly share of event videos in each event's main category, one line per event.">
+  <meta name="twitter:card" content="summary_large_image">
 
   <!-- Fonts: @fontsource on jsDelivr, pinned versions, only the weights used.
        Fraunces, IBM Plex Sans and IBM Plex Mono are under the SIL Open Font License 1.1. -->
@@ -61,12 +73,12 @@
     <section id="hero" class="section section--hero">
       <header class="section-head reveal">
         <span class="section-eyebrow">01 — Intro</span>
-        <h2>When the world happens, does YouTube notice?</h2>
+        <h1>When the world happens, does YouTube notice?</h1>
       </header>
       <p class="team-text">TEAM TEXT: [hook introducing the question and the three 2018 events (Kavanaugh–Ford hearing, FIFA World Cup 2018, Red Dead Redemption 2)]</p>
       <!-- A. Seismograph (js/charts/hero.js) -->
       <figure class="figure" id="chart-hero">
-        <h3 class="figure__title">Weekly share of event videos in each event's main category</h3>
+        <h2 class="figure__title">Weekly share of event videos in each event's main category</h2>
         <ul class="legend legend--narrow-only"></ul>
         <div class="figure__chart"></div>
         <figcaption class="caption"></figcaption>
@@ -97,7 +109,7 @@
       <!-- C. Timeline + typology grid (js/charts/timeline.js) -->
       <figure class="figure" id="chart-events">
         <h3 class="figure__title">The three events in 2018: dates, collection windows and typology</h3>
-        <p class="band-key"><span class="band-key__swatch" aria-hidden="true"></span>collection window (±10 weeks): period used to sample the category's other videos</p>
+        <p class="band-key" data-nocheck="window definition (src/events.py)"><span class="band-key__swatch" aria-hidden="true"></span>collection window (±10 weeks): period used to sample the category's other videos</p>
         <div class="timeline-layout">
           <div class="timeline"></div>
           <div class="typology"></div>
@@ -206,7 +218,7 @@
       <figure class="figure" id="chart-beeswarm">
         <h3 class="figure__title">Change in the main category's share of views: each event vs its placebo dates</h3>
         <div class="figure__controls">
-          <ul class="chart-key">
+          <ul class="chart-key" data-nocheck="method constants in a legend">
             <li><span class="chart-key__dot" aria-hidden="true"></span>placebo date</li>
             <li><span class="chart-key__band" aria-hidden="true"></span>chance zone: 95% of placebo effects are smaller than this</li>
             <li><span class="chart-key__event" aria-hidden="true"></span>event (line = 95% interval)</li>
@@ -253,7 +265,7 @@
         <div class="figure__controls">
           <div class="tabs" id="creators-tabs" aria-label="Outcome"></div>
         </div>
-        <ul class="chart-key creators-key">
+        <ul class="chart-key creators-key" data-nocheck="method constants in a legend">
           <li><svg width="34" height="14" aria-hidden="true"><line x1="2" x2="32" y1="7" y2="7" class="key-ci"/><circle cx="17" cy="7" r="5" class="key-main"/></svg>main comparison (dot, solid line = 95% interval)</li>
           <li><svg width="34" height="14" aria-hidden="true"><line x1="2" x2="32" y1="7" y2="7" class="key-ci key-ci--dashed"/><rect x="12" y="2" width="10" height="10" transform="rotate(45 17 7)" class="key-matched"/></svg>propensity-score matched comparison (diamond, dashed line)</li>
           <li><svg width="34" height="14" aria-hidden="true"><circle cx="9" cy="7" r="5" class="key-filled"/><circle cx="25" cy="7" r="5" class="key-hollow"/></svg>filled: Holm p &lt; 0.05 · hollow: Holm p ≥ 0.05 or not in a Holm family</li>
@@ -284,7 +296,7 @@
       <!-- B. Footprint matrix (js/charts/matrix.js) -->
       <figure class="figure" id="chart-matrix">
         <h3 class="figure__title">All footprints at a glance</h3>
-        <ul class="chart-key matrix-key">
+        <ul class="chart-key matrix-key" data-nocheck="method constants in a legend">
           <li><span class="matrix-marker matrix-marker--holm" aria-hidden="true"></span>significant after Holm (Holm p &lt; 0.05)</li>
           <li><span class="matrix-marker matrix-marker--raw" aria-hidden="true"></span>p &lt; 0.05 but not after Holm</li>
           <li><span class="matrix-marker" aria-hidden="true"></span>not significant (p ≥ 0.05)</li>
@@ -355,7 +367,7 @@
       <!-- D. End matter -->
       <details class="accordion" id="methods">
         <summary>Methods &amp; data</summary>
-        <div class="accordion__body">
+        <div class="accordion__body" data-nocheck="citation, library versions">
           <h3>Dataset</h3>
           <p>YouNiverse (Ribeiro &amp; West, ICWSM 2021), Zenodo record
             <a href="https://zenodo.org/records/4650046">4650046</a>.</p>
@@ -380,8 +392,10 @@
 
   <!-- ===== Footer ===== -->
   <footer class="footer">
-    <p>EPFL CS-401 Applied Data Analysis — 2026</p>
+    <p data-nocheck="course name">EPFL CS-401 Applied Data Analysis — 2026</p>
     <p class="todo">TODO: team names</p>
+    <!-- Filled by js/main.js from data/meta.json (written by tools/export_data.py). -->
+    <p class="repro" id="repro" data-nocheck="export date and commit hash"></p>
   </footer>
 
 </body>

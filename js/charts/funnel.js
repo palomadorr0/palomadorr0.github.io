@@ -16,14 +16,15 @@
 
 import { eventColor, getColors } from "../theme.js";
 import { eventChip, onceVisible, redrawOnResize, reducedMotion } from "../ui.js";
+import { loadJSON } from "../data.js";
 
 const d3 = window.d3;
 const fmtInt = d3.format(",");
 
 export async function initFunnel(figure) {
   const [creators, events] = await Promise.all([
-    fetch("data/creators.json").then((r) => r.json()),
-    fetch("data/events.json").then((r) => r.json()),
+    loadJSON("creators"),
+    loadJSON("events"),
   ]);
 
   const items = events.map((ev) => {

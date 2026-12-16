@@ -11,6 +11,7 @@
 
 import { eventShades, getColors } from "../theme.js";
 import { makeTabs, redrawOnResize, reducedMotion } from "../ui.js";
+import { loadJSON } from "../data.js";
 
 const d3 = window.d3;
 const parse = d3.utcParse("%Y-%m-%d");
@@ -27,8 +28,8 @@ function mondayOf(date) {
 
 export async function initTopics(figure) {
   const [topics, events] = await Promise.all([
-    fetch("data/topics.json").then((r) => r.json()),
-    fetch("data/events.json").then((r) => r.json()),
+    loadJSON("topics"),
+    loadJSON("events"),
   ]);
   const data = events.map((ev) => prepare(ev, topics.find((t) => t.id === ev.id)));
   const state = { d: data[0], mode: "stream", focus: null };

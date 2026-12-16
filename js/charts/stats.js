@@ -3,14 +3,15 @@
 // story_numbers.csv when it exists (CLAUDE.md §1.6), otherwise d3.format(",").
 
 import { animateNumber, eventChip } from "../ui.js";
+import { loadJSON } from "../data.js";
 
 const d3 = window.d3;
 const fmt = d3.format(",");
 
 export async function initStats(figure) {
   const [stats, events] = await Promise.all([
-    fetch("data/stats.json").then((r) => r.json()),
-    fetch("data/events.json").then((r) => r.json()),
+    loadJSON("stats"),
+    loadJSON("events"),
   ]);
   const numbers = stats.numbers;
 

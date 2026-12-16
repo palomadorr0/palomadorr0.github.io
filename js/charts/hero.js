@@ -2,8 +2,9 @@
 // that are seed videos of the event (data/content_weekly.json, set "seed").
 // One line per event, shared time axis and shared y axis starting at 0.
 
-import { eventColor, getColors } from "../theme.js";
+import { eventColor, getColors, eventSymbolPath } from "../theme.js";
 import { fillLegend, redrawOnResize, reducedMotion } from "../ui.js";
+import { loadJSON } from "../data.js";
 
 const d3 = window.d3;
 const parseDate = d3.utcParse("%Y-%m-%d");
@@ -11,8 +12,8 @@ const DRAW_MS = 1500;          // duration of each line drawing
 
 export async function initHero(figure) {
   const [content, events] = await Promise.all([
-    fetch("data/content_weekly.json").then((r) => r.json()),
-    fetch("data/events.json").then((r) => r.json()),
+    loadJSON("content_weekly"),
+    loadJSON("events"),
   ]);
 
   // One series per event, in the order of events.json
@@ -25,7 +26,7 @@ export async function initHero(figure) {
   });
 
   // legend and caption (numbers taken from the files)
-  fillLegend(figure.querySelector(".legend"), events);
+  fillLegend(figure.querySelector(".legend"), events, { shapes: true });
   figure.querySelector(".caption").textContent =
     "Each line: weekly share of the uploads in the event's main YouTube category ("
     + events.map((ev) => ev.main_category).join(", ")
@@ -94,14 +95,15 @@ function render(container, series, animate) {
     .attr("stroke-linejoin", "round")
     .attr("d", (s) => line(s.points));
 
-  // peak labels (event name above each peak); below 600px the legend above the chart replaces them
-  const labelled = width < 600 ? [] : series.filter((s) => s.peak);
+  // peak markers: the event's shape (theme.js EVENT_SHAPE), so colour is not the only cue;
+  // the event name above each peak, except below 600px where the legend above the chart (same shapes) replaces it
+  const labelled = series.filter((s) => s.peak);
   const labels = svg.append("g").selectAll("g").data(labelled).join("g")
     .attr("class", "peak-label")
     .attr("transform", (s) => `translate(${x(s.peak.week)},${y(s.peak.share)})`);
-  labels.append("circle").attr("r", 3.5).attr("fill", (s) => eventColor(s.ev.id))
+  labels.append("path").attr("d", (s) => eventSymbolPath(s.ev.id, 56)).attr("fill", (s) => eventColor(s.ev.id))
     .attr("stroke", colors.bg).attr("stroke-width", 1.5);
-  labels.append("text")
+  labels.filter(() => width >= 600).append("text")
     .attr("y", -10)
     .attr("text-anchor", (s) => {
       const px = x(s.peak.week);

@@ -45,6 +45,15 @@ export function getFonts() {
 // Event id -> color key (fixed for the whole site, CLAUDE.md §4)
 export const EVENT_KEY = { E02: "politics", E08: "sport", E12: "gaming" };
 
+// Event id -> marker shape, for charts where events would otherwise differ by colour only
+// (colour is never the only cue). Names of d3 symbol types.
+export const EVENT_SHAPE = { E02: "symbolCircle", E08: "symbolSquare", E12: "symbolTriangle" };
+
+/** SVG path of an event's marker shape, area in px² (d3.symbol). */
+export function eventSymbolPath(id, size = 64) {
+  return window.d3.symbol(window.d3[EVENT_SHAPE[id]], size)();
+}
+
 /** Color of an event: eventColor("E08") -> value of --c-sport. */
 export function eventColor(id) {
   const key = EVENT_KEY[id];

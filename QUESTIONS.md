@@ -9,6 +9,9 @@ Each item: what is missing or ambiguous, what was done meanwhile, what to decide
    *Team answer received with placeholders only* ("[URL du dépôt de l'équipe]",
    "[Prénom Nom, ...]"): the actual URL and names are still needed. The visible TODOs stay
    in the page until then.
+   *Step 10:* received again as placeholders ("[URL]", "[names]"): still open. Places to
+   fill once known: index.html top bar GitHub link, "Analysis code" link in Methods & data,
+   footer "TODO: team names".
 
 ## Resolved
 

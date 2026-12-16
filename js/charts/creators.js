@@ -12,6 +12,7 @@
 
 import { eventColor, getColors } from "../theme.js";
 import { hideTooltip, makeTabs, onceVisible, redrawOnResize, reducedMotion, showTooltip } from "../ui.js";
+import { loadJSON } from "../data.js";
 
 const d3 = window.d3;
 const fmtPct = (v) => `${d3.format("+.1f")(v)}%`;
@@ -34,8 +35,8 @@ const significant = (v) => v.p_holm != null && v.p_holm < ALPHA;
 
 export async function initCreators(figure) {
   const [creators, events] = await Promise.all([
-    fetch("data/creators.json").then((r) => r.json()),
-    fetch("data/events.json").then((r) => r.json()),
+    loadJSON("creators"),
+    loadJSON("events"),
   ]);
   const data = events.map((ev) => ({ ev, c: creators.find((c) => c.id === ev.id) }));
   const outcomes = Object.keys(OUTCOME).filter((o) => data.every((d) => d.c.rows.some((r) => r.outcome === o)));
@@ -46,7 +47,7 @@ export async function initCreators(figure) {
   const domain = d3.extent(vals);
 
   const c0 = data[0].c;
-  figure.querySelector(".caption").innerHTML =
+  figure.querySelector("figcaption").innerHTML =
     "x = difference between covering channels and control channels in the change of log(1 + weekly views or "
     + "uploads), during (D) or after (A) the event vs the before window B, shown in % ((exp(x) − 1) × 100). "
     + "Main comparison (src/footprints.py, creator_footprint): controls re-weighted to the size quintiles of the "
@@ -111,7 +112,8 @@ function render(container, data, domain, state) {
   rows.append("div").attr("class", "forest__label").append("span")
     .attr("class", (d) => `event-chip event-chip--${d.ev.color_key}`).text((d) => d.ev.name);
 
-  const svg = rows.append("svg").attr("width", svgW).attr("height", rowH).attr("viewBox", `0 0 ${svgW} ${rowH}`);
+  const svg = rows.append("svg").attr("width", svgW).attr("height", rowH).attr("viewBox", `0 0 ${svgW} ${rowH}`)
+    .attr("role", "group").attr("aria-label", (d) => `${d.ev.name}, ${Object.fromEntries(WINDOWS)[d.wn].toLowerCase()}: main and matched comparison`);
   svg.append("line").attr("class", "forest__zero").attr("x1", x(0)).attr("x2", x(0)).attr("y1", 0).attr("y2", rowH)
     .attr("stroke", colors.textMuted).attr("stroke-dasharray", "3 3");
 

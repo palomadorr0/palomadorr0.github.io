@@ -7,8 +7,9 @@
 // y = share of the main category's weekly uploads that are seed videos (steps 0–3),
 //     or "× usual share" = share / baseline_share (step 4, CLAUDE.md §1.6).
 
-import { eventColor, getColors } from "../theme.js";
+import { eventColor, eventSymbolPath, getColors } from "../theme.js";
 import { fillLegend, hideTooltip, reducedMotion, showTooltip } from "../ui.js";
+import { loadJSON } from "../data.js";
 
 const d3 = window.d3;
 const parse = d3.utcParse("%Y-%m-%d");
@@ -35,13 +36,13 @@ function mondayOf(date) {
 
 export async function initContent(root) {
   const [content, events, stats] = await Promise.all([
-    fetch("data/content_weekly.json").then((r) => r.json()),
-    fetch("data/events.json").then((r) => r.json()),
-    fetch("data/stats.json").then((r) => r.json()),
+    loadJSON("content_weekly"),
+    loadJSON("events"),
+    loadJSON("stats"),
   ]);
   const series = events.map((ev) => buildSeries(ev, content.find((c) => c.id === ev.id), stats.numbers));
 
-  fillLegend(root.querySelector(".legend"), events);
+  fillLegend(root.querySelector(".legend"), events, { shapes: true });
   // the caption sits under the scrollytelling block (too long for the sticky chart)
   document.getElementById("content-caption").textContent =
     "x: weeks relative to the event; week 0 is the upload week (Monday to Sunday) that contains the event's "
@@ -293,7 +294,10 @@ function createChart(container, series) {
       g.append("text").attr("class", "chart-annotation").attr("fill", colors.textMuted)
         .attr("x", m.left + 4).attr("y", y(1) - 6).text("usual level (= ×1)");
       for (const s of visibleSeries) {
-        dot(s.peak, s, false);
+        // peak marker = the event's shape (same shapes as the legend): colour is not the only cue
+        g.append("path").attr("d", eventSymbolPath(s.ev.id, 80))
+          .attr("transform", `translate(${x(s.peak.rel)},${y(val(s.peak))})`)
+          .attr("fill", eventColor(s.ev.id)).attr("stroke", colors.surface).attr("stroke-width", 1.5);
         label(x(s.peak.rel) + 8, y(s.peak.ratio) + 4, [s.text.ratioShort], eventColor(s.ev.id), false);
       }
     }

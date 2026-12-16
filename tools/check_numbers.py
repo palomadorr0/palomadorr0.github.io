@@ -52,6 +52,13 @@ Profiles, matrix, limits (step 9):
   - validation: precision, Wilson intervals, n labelled (E02, E08, E12) and agreement values ==
     the result files.
 The charts check the drawn positions against these values with console.assert.
+
+Warnings (not failures): numbers written in the page's prose without a data-src (step 10).
+Every text block (p, li, h1–h6, figcaption, td, th, summary, label) is scanned, except
+"TEAM TEXT: …" placeholders, the text inside data-src elements, scripts / styles / SVG, the section
+eyebrows and elements marked data-nocheck="<reason>". Event names (events.json) are removed
+first ("FIFA World Cup 2018" is a name, not a number). Each warning gives the section and the text,
+so the number can be linked to its source with a data-src span.
 The ADA repo path is ../../final by default (CLAUDE.md §0); change it with --ada.
 
 Exits with an error code if any check fails. Standard library only.
@@ -405,6 +412,74 @@ def check_validation(ada):
     return failures
 
 
+BLOCKS = {"p", "li", "h1", "h2", "h3", "h4", "h5", "h6", "figcaption", "td", "th", "summary", "label", "dt", "dd"}
+SKIP = {"script", "style", "svg", "head", "title"}
+VOID = {"br", "img", "input", "meta", "link", "hr", "wbr", "source"}
+
+
+class ProseParser(HTMLParser):
+    """Text of each block element, without data-src / skipped / data-nocheck content."""
+
+    def __init__(self):
+        super().__init__()
+        self.section = "(top)"
+        self.stack = []        # [tag, skip (bool), block buffer or None, line]
+        self.blocks = []       # (section, line, text)
+
+    def skipping(self):
+        return any(e[1] for e in self.stack)
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == "section" and a.get("id"):
+            self.section = a["id"]
+        if tag in VOID:
+            return
+        cls = (a.get("class") or "").split()
+        skip = tag in SKIP or "data-src" in a or "data-nocheck" in a or "section-eyebrow" in cls
+        self.stack.append([tag, skip, [] if tag in BLOCKS else None, self.getpos()[0]])
+
+    def handle_endtag(self, tag):
+        if tag in VOID or not self.stack:
+            return
+        # pop up to the matching tag (tolerates unclosed <p>, <li>)
+        while self.stack:
+            t, skip, buf, line = self.stack.pop()
+            if buf is not None:
+                text = " ".join("".join(buf).split())
+                if text:
+                    self.blocks.append((self.section, line, text))
+            if t == tag:
+                break
+
+    def handle_data(self, data):
+        if self.skipping():
+            return
+        for e in reversed(self.stack):
+            if e[2] is not None:
+                e[2].append(data)
+                return
+
+
+def prose_number_warnings():
+    """Numbers in prose without data-src: a warning list (section, line, text)."""
+    names = [e["name"] for e in json.loads((DATA / "events.json").read_text(encoding="utf-8"))]
+    parser = ProseParser()
+    parser.feed(PAGE.read_text(encoding="utf-8"))
+    warnings = []
+    for section, line, text in parser.blocks:
+        if text.startswith("TEAM TEXT:"):
+            continue
+        t = text
+        for n in names:
+            t = t.replace(n, "")
+        if re.search(r"\d", t):
+            warnings.append((section, line, text))
+    for section, line, text in warnings:
+        print(f"WARN index.html:{line} #{section}  number without data-src: '{text[:120]}'")
+    return warnings
+
+
 def main():
     ap = argparse.ArgumentParser(description="Check the numbers of index.html against data/*.json.")
     ap.add_argument("--ada", default=str(ROOT.parent.parent / "final"), help="ADA repo (read only)")
@@ -430,8 +505,9 @@ def main():
             failures.append(src)
 
     failures += ratio_failures
+    warnings = prose_number_warnings()
     print(f"\n{len(parser.found)} data-src value(s), content ratios, topic sums, attention, creators, game, profiles, matrix and validation checked, "
-          f"{len(failures)} failure(s).")
+          f"{len(failures)} failure(s), {len(warnings)} warning(s) (numbers in prose without data-src).")
     if failures:
         sys.exit(1)
     print("check_numbers: OK")

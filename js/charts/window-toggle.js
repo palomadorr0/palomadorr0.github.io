@@ -8,6 +8,7 @@
 // L (after-window length) per event comes from data/placebo.json.
 
 import { makeTabs } from "../ui.js";
+import { loadJSON } from "../data.js";
 
 const bus = new EventTarget();
 let current = "D";
@@ -26,8 +27,8 @@ export const WINDOW_LABEL = { D: "during the event", A: "after the event" };
 
 export async function initWindowToggle(container) {
   const [placebo, events] = await Promise.all([
-    fetch("data/placebo.json").then((r) => r.json()),
-    fetch("data/events.json").then((r) => r.json()),
+    loadJSON("placebo"),
+    loadJSON("events"),
   ]);
 
   const tabs = container.querySelector(".tabs");
