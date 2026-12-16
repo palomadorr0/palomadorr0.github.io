@@ -1,0 +1,228 @@
+/* =========================================================
+   style.css — all the styling for the site
+   ========================================================= */
+
+/* ---------- 1. Design tokens (change colors/fonts here) ---------- */
+:root {
+  /* Base colors */
+  --bg: #0f1115;          /* dark page background */
+  --bg-soft: #181b21;     /* slightly lighter, for the top bar */
+  --text: #e8e8ea;        /* main light text */
+  --text-muted: #9a9ca3;  /* secondary text */
+  --border: #2c3038;      /* subtle lines */
+
+  /* One accent color */
+  --accent: #e63946;      /* red */
+
+  /* One color per event */
+  --c-politics: #4a90e2;  /* blue: Kavanaugh–Ford hearing */
+  --c-sport: #3fb950;     /* green: FIFA World Cup 2018 */
+  --c-gaming: #f39c3d;    /* orange: Red Dead Redemption 2 */
+
+  /* Fonts (system fonts: nothing to download) */
+  --font-body: Georgia, "Times New Roman", serif;
+  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Layout sizes */
+  --text-width: 68ch;     /* readable text column */
+  --chart-width: 1100px;  /* charts may be wider than the text */
+  --topbar-height: 56px;
+  --section-gap: 8rem;    /* vertical space between sections */
+}
+
+/* ---------- 2. Basic reset ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* Smooth scrolling when clicking anchor links,
+     and leave room for the fixed top bar. */
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--topbar-height);
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  line-height: 1.65;
+}
+
+a {
+  color: var(--accent);
+}
+
+h2 {
+  font-family: var(--font-ui);
+  font-size: 1.9rem;
+  line-height: 1.2;
+  margin: 0 0 1rem;
+}
+
+/* ---------- 3. Fixed top bar ---------- */
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  height: var(--topbar-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 1.25rem;
+  background: var(--bg-soft);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-ui);
+  font-size: 0.95rem;
+}
+
+.topbar__title {
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 600;
+  /* Cut long titles with "..." instead of wrapping */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar__links {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-shrink: 0; /* never squash the links */
+}
+
+.topbar__label {
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.75rem;
+}
+
+.topbar__links a {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.topbar__links a:hover {
+  color: var(--accent);
+}
+
+/* ---------- 4. Scroll-progress bar (just under the top bar) ---------- */
+.progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 3px;
+  background: transparent;
+}
+
+.progress__bar {
+  height: 100%;
+  width: 100%;
+  background: var(--accent);
+  /* JS sets the scale from 0 to 1; scaling is cheaper than changing width */
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+/* ---------- 5. Story sections ---------- */
+main {
+  padding-top: var(--topbar-height);
+}
+
+.section {
+  padding: calc(var(--section-gap) / 2) 1.25rem;
+}
+
+/* Text inside a section stays in a narrow, centered column */
+.section > h2,
+.section > p {
+  max-width: var(--text-width);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* The first section fills the screen */
+.section--hero {
+  min-height: calc(100vh - var(--topbar-height));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.section--hero h2 {
+  font-size: clamp(2rem, 6vw, 3.5rem);
+}
+
+/* ---------- 6. Chart containers ---------- */
+.chart {
+  max-width: var(--chart-width);
+  margin: 2.5rem auto;
+  /* Placeholder look, so we can see where charts will go */
+  min-height: 320px;
+  border: 2px dashed var(--border);
+  border-radius: 8px;
+}
+
+/* ---------- 7. Footer ---------- */
+.footer {
+  padding: 3rem 1.25rem;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+}
+
+.footer p {
+  margin: 0.25rem 0;
+}
+
+/* ---------- 8. Small screens (phones, down to 375px) ---------- */
+@media (max-width: 600px) {
+  :root {
+    --section-gap: 5rem;
+    --topbar-height: 52px;
+  }
+
+  body {
+    font-size: 1rem;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+  }
+
+  .topbar {
+    padding: 0 0.75rem;
+    font-size: 0.85rem;
+  }
+
+  /* Hide the "Resources" label to save space; the links stay */
+  .topbar__label {
+    display: none;
+  }
+
+  .topbar__links {
+    gap: 0.75rem;
+  }
+
+  .section {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .chart {
+    min-height: 240px;
+  }
+}
