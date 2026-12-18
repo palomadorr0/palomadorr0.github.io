@@ -2030,3 +2030,181 @@ main {
   margin: var(--space-3) auto 0;
   overflow-wrap: anywhere;
 }
+
+/* ---------- 15. Team photos (js/photos.js, PHOTOS.md) and event cards (js/event-media.js) ---------- */
+.photo {
+  margin: 0;
+}
+
+.photo__frame {
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--border);
+}
+
+.photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo-credit {
+  margin: var(--space-1) 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.photo-credit a {
+  color: inherit;
+}
+
+/* Hero: the photo sits behind the title, under a dark gradient */
+.section > .section-head--photo {
+  grid-column: 1 / -1;
+  width: 100%;
+  max-width: var(--chart-width);
+  margin: 0 auto var(--space-5);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: min(36vw, 380px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: var(--space-7) var(--space-5) var(--space-6);
+  border-radius: var(--radius-lg);
+}
+
+.section-head--photo h1 {
+  color: #fff;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.45);
+}
+
+.section-head--photo .photo--hero {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.photo--hero .photo__frame {
+  height: 100%;
+  border-radius: 0;
+}
+
+.photo--hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(20, 14, 10, 0.88) 0%, rgba(20, 14, 10, 0.55) 55%, rgba(20, 14, 10, 0.3) 100%);
+  pointer-events: none;
+}
+
+.photo--hero .photo-credit {
+  position: absolute;
+  right: var(--space-3);
+  top: var(--space-2);
+  z-index: 1;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* Section banners: wide 3:1 under the section title, slow parallax (not in reduced motion) */
+.section > .photo--section {
+  grid-column: 1 / -1;
+  width: 100%;
+  max-width: var(--chart-width);
+  margin: 0 auto var(--space-5);
+}
+
+.photo--section .photo__frame {
+  aspect-ratio: 3 / 1;
+}
+
+.photo--parallax img {
+  height: 120%;
+  will-change: transform;
+}
+
+/* Event cards under the timeline: team photo or illustration */
+.section > .event-media {
+  grid-column: 1 / -1;
+  width: 100%;
+  max-width: var(--chart-width);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+.event-media:not(:has(.event-media__visual:not(:empty))) {
+  display: none;
+}
+
+.event-media__card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--card-color);
+  border-radius: var(--radius-lg);
+}
+
+.event-media__card:has(.event-media__visual:empty) {
+  display: none;
+}
+
+.event-media__visual {
+  width: 100%;
+}
+
+.photo--event .photo__frame {
+  aspect-ratio: 4 / 3;
+}
+
+.profile-card__photo {
+  margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) 0;
+}
+
+.profile-card__photo .photo__frame {
+  border-radius: 0;
+}
+
+.profile-card__photo .photo-credit {
+  padding: 0 var(--space-4);
+}
+
+@media (max-width: 800px) {
+  .section > .event-media {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .photo--section .photo__frame {
+    aspect-ratio: 2 / 1;
+  }
+}
+
+/* Footer photo credits */
+.photo-credits {
+  max-width: 68ch;
+  margin: var(--space-4) auto 0;
+}
+
+.photo-credits__title {
+  font-weight: 500;
+  color: var(--text);
+}
+
+.photo-credits ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.photo-credits .photo-credit {
+  margin: var(--space-1) 0;
+}

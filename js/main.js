@@ -9,6 +9,8 @@ import { initReveal } from "./ui.js";
 import { loadJSON } from "./data.js";
 import { initToc } from "./toc.js";
 import { initCaptions } from "./captions.js";
+import { buildEventMedia } from "./event-media.js";
+import { initPhotos } from "./photos.js";
 import { initHero } from "./charts/hero.js";
 import { initStats } from "./charts/stats.js";
 import { initTimeline } from "./charts/timeline.js";
@@ -170,5 +172,11 @@ loadJSON("meta").then((m) => {
     (m.ada_dirty ? `, with ${m.ada_dirty_paths} uncommitted change(s)` : "") + ".";
   el.title = `Full commit: ${m.ada_commit}`;
 }).catch((err) => console.error("meta.json", err));
+
+// ---------- 7. Event cards, then team photos (assets/img/photos/photos.json, PHOTOS.md) ----------
+loadJSON("events").then((events) => {
+  buildEventMedia(events);
+  return initPhotos(events);
+}).catch((err) => console.error("photos", err));
 
 console.log("ready");

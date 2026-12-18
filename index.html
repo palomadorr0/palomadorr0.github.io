@@ -134,6 +134,9 @@
           <div class="caption caption-full" id="cap-events" hidden></div>
         </figcaption>
       </figure>
+      <!-- One card per event: team photo (js/photos.js, PHOTOS.md) or original illustration;
+           built by js/event-media.js, hidden when a card has nothing to show -->
+      <div class="event-media" id="event-media"></div>
     </section>
 
     <section id="game" class="section">
@@ -488,6 +491,11 @@ For each event, guess how many times its usual share of weekly uploads was reach
   <footer class="footer">
     <p data-nocheck="course name">EPFL CS-401 Applied Data Analysis — 2026</p>
     <p class="footer__team">Paloma Dorr, Jacques Fournier, Imane Lahrichi and Ozven Fontani</p>
+    <!-- Photo credits: filled by js/photos.js from assets/img/photos/photos.json, hidden if no photo -->
+    <div class="photo-credits" id="photo-credits" hidden>
+      <p class="photo-credits__title">Photo credits</p>
+      <ul></ul>
+    </div>
     <!-- Filled by js/main.js from data/meta.json (written by tools/export_data.py). -->
     <p class="repro" id="repro" data-nocheck="export date and commit hash"></p>
   </footer>

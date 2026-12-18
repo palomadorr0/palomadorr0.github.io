@@ -8,7 +8,9 @@ Checks: <html lang>, viewport, title, meta description, Open Graph / Twitter tag
 files they point to, favicon, duplicate ids, <img> alt, heading order (h1 -> h2 -> h3, no
 skipped level, one h1), in-page #links resolve, external scripts/styles only from
 cdn.jsdelivr.net with a pinned version, target="_blank" links with rel="noopener",
-and the page weight (HTML + CSS + JS + JSON, raw and gzip) of our own files.
+the page weight (HTML + CSS + JS + JSON, raw and gzip) of our own files, and the team photo
+manifest assets/img/photos/photos.json (PHOTOS.md): every filled slot has an existing file
+(under 500 KB), alt text, author, an allowed licence and a source_url.
 Charts are drawn by JavaScript: their role="img"/aria-label are checked in the browser,
 not here. Exit code 1 if a check fails.
 """
@@ -44,6 +46,54 @@ class Page(HTMLParser):
         if self._h is not None and tag == f"h{self._h[0]}":
             self.headings.append((self._h[0], self._h[1], " ".join(self._h[2].split())))
             self._h = None
+
+
+PHOTO_DIR = ROOT / "assets" / "img" / "photos"
+PHOTO_SLOTS = ["hero", "event-E02", "event-E08", "event-E12",
+               "section-content", "section-topics", "section-attention", "section-creators"]
+PHOTO_MAX_KB = 500
+# free licences allowed by CLAUDE.md §6 (matched case-insensitively)
+PHOTO_LICENCES = re.compile(r"^(public domain|cc0( 1\.0)?|cc by(-sa)?( \d\.\d)?|unsplash licen[cs]e|pexels licen[cs]e)$", re.I)
+
+
+def check_photos(check, notes):
+    import json
+    f = PHOTO_DIR / "photos.json"
+    if not f.is_file():
+        check(False, "photos.json exists (assets/img/photos/)")
+        return
+    try:
+        slots = json.loads(f.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as e:
+        check(False, f"photos.json is valid JSON ({e})")
+        return
+    names = [e.get("slot") for e in slots]
+    check(sorted(names) == sorted(PHOTO_SLOTS), f"photos.json has the {len(PHOTO_SLOTS)} slots, once each")
+    filled = [e for e in slots if (e.get("file") or "").strip()]
+    for e in filled:
+        slot, name = e.get("slot"), e["file"].strip()
+        img = PHOTO_DIR / name
+        ok_name = re.fullmatch(r"[\w.-]+\.(jpe?g|webp|png)", name, re.I) is not None
+        check(ok_name, f"photo {slot}: file name '{name}' is a plain .jpg/.webp/.png name")
+        check(img.is_file(), f"photo {slot}: file exists ({img.relative_to(ROOT)})")
+        if img.is_file():
+            kb = img.stat().st_size / 1024
+            check(kb <= PHOTO_MAX_KB, f"photo {slot}: {kb:.0f} KB (max {PHOTO_MAX_KB} KB)")
+        for k in ("alt", "author", "licence", "source_url"):
+            check(bool((e.get(k) or "").strip()), f"photo {slot}: {k} filled")
+        lic = (e.get("licence") or "").strip()
+        if lic:
+            check(PHOTO_LICENCES.match(lic) is not None,
+                  f"photo {slot}: licence '{lic}' is allowed (public domain, CC0, CC BY, CC BY-SA, Unsplash/Pexels licence)")
+        url = (e.get("source_url") or "").strip()
+        if url:
+            check(url.startswith(("https://", "http://")), f"photo {slot}: source_url is a web link")
+    extra = sorted(p.name for p in PHOTO_DIR.iterdir()
+                   if p.suffix.lower() in (".jpg", ".jpeg", ".webp", ".png")
+                   and p.name not in {e["file"].strip() for e in filled})
+    if extra:
+        notes.append(f"NOTE image file(s) in assets/img/photos/ not used by photos.json: {extra}")
+    notes.append(f"OK   photos: {len(filled)} of {len(slots)} slot(s) filled (empty slots are not shown)")
 
 
 def main():
@@ -112,6 +162,9 @@ def main():
 
     blank = [ln for a, ln in by("a") if a.get("target") == "_blank" and "noopener" not in (a.get("rel") or "")]
     check(not blank, f'target="_blank" links have rel="noopener" {blank if blank else ""}')
+
+    # team photos (assets/img/photos/photos.json, PHOTOS.md, CLAUDE.md §6)
+    check_photos(check, notes)
 
     # page weight of our own files
     groups = {"HTML": ["index.html"], "CSS": sorted(str(f.relative_to(ROOT)) for f in (ROOT / "css").glob("*.css")),

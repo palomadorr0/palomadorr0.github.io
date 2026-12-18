@@ -8,6 +8,7 @@
 import { eventColor } from "../theme.js";
 import { eventChip, reducedMotion } from "../ui.js";
 import { loadJSON } from "../data.js";
+import { photoFor, photoFigure } from "../photos.js";
 
 const d3 = window.d3;
 const fmtDate = d3.utcFormat("%-d %B %Y");
@@ -88,6 +89,16 @@ function card(root, ev, p, c, rule, rules) {
   flipHint.textContent = "rule & stability →";
   front.appendChild(flipHint);
   inner.appendChild(front);
+  // team photo of the event as card header, only if its slot is complete (js/photos.js)
+  photoFor(`event-${ev.id}`).then((e) => {
+    if (!e) return;
+    const fig = photoFigure(e, "event");
+    fig.classList.add("profile-card__photo");
+    // the credit link must not flip the card
+    fig.querySelector("a")?.addEventListener("click", (ev2) => ev2.stopPropagation());
+    fig.querySelector("a")?.addEventListener("keydown", (ev2) => ev2.stopPropagation());
+    front.prepend(fig);
+  });
 
   // ---- back
   const back = document.createElement("div");
