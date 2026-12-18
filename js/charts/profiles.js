@@ -9,6 +9,7 @@ import { eventColor } from "../theme.js";
 import { eventChip, reducedMotion } from "../ui.js";
 import { loadJSON } from "../data.js";
 import { photoFor, photoFigure } from "../photos.js";
+import { chipIcon } from "../illustrations.js";
 
 const d3 = window.d3;
 const fmtDate = d3.utcFormat("%-d %B %Y");
@@ -71,6 +72,8 @@ function card(root, ev, p, c, rule, rules) {
   front.className = "profile-card__face profile-card__front";
   const head = document.createElement("div");
   head.className = "profile-card__head";
+  const icon = chipIcon(ev.id);
+  if (icon) head.appendChild(icon);
   head.appendChild(eventChip(ev));
   const date = document.createElement("span");
   date.className = "profile-card__date mono";

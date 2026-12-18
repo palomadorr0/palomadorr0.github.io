@@ -2208,3 +2208,61 @@ main {
 .photo-credits .photo-credit {
   margin: var(--space-1) 0;
 }
+
+/* ---------- 16. Original illustrations (assets/illustrations/*.svg, js/illustrations.js) ---------- */
+.event-media__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.illus {
+  display: block;
+  height: auto;
+}
+
+.illus--card {
+  width: 100%;
+  max-width: 320px;
+  margin: 0 auto;
+}
+
+.illus--chip {
+  width: 34px;
+  height: auto;
+  flex: none;
+}
+
+/* Faint motif in the section headers: the three drawings, very light, on the right.
+   A missing file is simply not drawn (CSS background). */
+.section:not(.section--hero) > .section-head {
+  position: relative;
+}
+
+.section:not(.section--hero) > .section-head::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: min(42%, 260px);
+  height: 100%;
+  max-height: 64px;
+  background:
+    url("../assets/illustrations/e02-gavel-columns.svg") left bottom / auto 100% no-repeat,
+    url("../assets/illustrations/e08-football-goal.svg") center bottom / auto 100% no-repeat,
+    url("../assets/illustrations/e12-hat-horse.svg") right bottom / auto 100% no-repeat;
+  opacity: 0.1;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.section-head {
+  isolation: isolate;
+}
+
+@media (max-width: 600px) {
+  .section:not(.section--hero) > .section-head::after {
+    width: 45%;
+    max-height: 40px;
+  }
+}

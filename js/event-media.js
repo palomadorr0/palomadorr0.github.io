@@ -3,6 +3,7 @@
 // no photo, by the event's original illustration. A card with an empty slot is hidden (CSS).
 
 import { eventChip } from "./ui.js";
+import { chipIcon } from "./illustrations.js";
 
 export function buildEventMedia(events) {
   const root = document.getElementById("event-media");
@@ -14,7 +15,12 @@ export function buildEventMedia(events) {
     card.style.setProperty("--card-color", `var(--c-${ev.color_key})`);
     const visual = document.createElement("div");
     visual.className = "event-media__visual";
-    card.append(eventChip(ev), visual);
+    const head = document.createElement("div");
+    head.className = "event-media__head";
+    const icon = chipIcon(ev.id);
+    if (icon) head.appendChild(icon);
+    head.appendChild(eventChip(ev));
+    card.append(head, visual);
     return card;
   }));
 }

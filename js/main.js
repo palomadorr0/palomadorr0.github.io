@@ -11,6 +11,7 @@ import { initToc } from "./toc.js";
 import { initCaptions } from "./captions.js";
 import { buildEventMedia } from "./event-media.js";
 import { initPhotos } from "./photos.js";
+import { fillEventIllustrations } from "./illustrations.js";
 import { initHero } from "./charts/hero.js";
 import { initStats } from "./charts/stats.js";
 import { initTimeline } from "./charts/timeline.js";
@@ -173,10 +174,11 @@ loadJSON("meta").then((m) => {
   el.title = `Full commit: ${m.ada_commit}`;
 }).catch((err) => console.error("meta.json", err));
 
-// ---------- 7. Event cards, then team photos (assets/img/photos/photos.json, PHOTOS.md) ----------
+// ---------- 7. Event cards, then team photos, then illustrations (assets/img/photos/photos.json, PHOTOS.md) ----------
 loadJSON("events").then((events) => {
   buildEventMedia(events);
   return initPhotos(events);
-}).catch((err) => console.error("photos", err));
+}).catch((err) => console.error("photos", err))
+  .finally(fillEventIllustrations);     // original illustration where no team photo is set
 
 console.log("ready");
