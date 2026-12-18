@@ -7,8 +7,8 @@
 //   A (after)  = t_end + 2 … t_end + 1 + L weeks
 // L (after-window length) per event comes from data/placebo.json.
 
-import { makeTabs } from "../ui.js?v=fun2e";
-import { loadJSON } from "../data.js?v=fun2e";
+import { makeTabs } from "../ui.js?v=fix1";
+import { loadJSON } from "../data.js?v=fix1";
 
 const bus = new EventTarget();
 let current = "D";
@@ -44,7 +44,7 @@ export async function initWindowToggle(container) {
   tabs.querySelectorAll("[role=tab]").forEach((b) => b.setAttribute("aria-controls", "chart-beeswarm chart-gauge"));
 
   const L = events.map((ev) => `${placebo.find((p) => p.id === ev.id).L} weeks for ${ev.name}`).join(", ");
-  container.querySelector(".caption").textContent =
+  container.querySelector(".caption-full").textContent =
     "Windows in upload weeks (src/footprints.py, windows()), t0 = the event's start week, t_end = its end week. "
     + "During (D): t0 to t_end + 1. After (A): t_end + 2 to t_end + 1 + L, with L = " + L
     + " (after-window length from the weekly seed counts, data/placebo.json). "

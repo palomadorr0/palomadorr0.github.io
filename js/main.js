@@ -5,31 +5,32 @@
 //   3. turns on the fade-in of the section titles (.reveal),
 //   4. draws each chart (one module per chart in js/charts/) when it nears the viewport.
 
-import { initReveal } from "./ui.js?v=fun2e";
-import { loadJSON } from "./data.js?v=fun2e";
-import { initToc } from "./toc.js?v=fun2e";
-import { initCaptions } from "./captions.js?v=fun2e";
-import { initTickers } from "./ticker.js?v=fun2e";
-import { initSearchDemo } from "./search-demo.js?v=fun2e";
-import { initHighlights } from "./highlights.js?v=fun2e";
-import { buildEventMedia } from "./event-media.js?v=fun2e";
-import { initPhotos } from "./photos.js?v=fun2e";
-import { initHero } from "./charts/hero.js?v=fun2e";
-import { initStats } from "./charts/stats.js?v=fun2e";
-import { initTimeline } from "./charts/timeline.js?v=fun2e";
-import { initContent } from "./charts/content.js?v=fun2e";
-import { initCategories } from "./charts/categories.js?v=fun2e";
-import { initTopics } from "./charts/topics.js?v=fun2e";
-import { initWords } from "./charts/words.js?v=fun2e";
-import { initWindowToggle } from "./charts/window-toggle.js?v=fun2e";
-import { initBeeswarm } from "./charts/beeswarm.js?v=fun2e";
-import { initGauge } from "./charts/gauge.js?v=fun2e";
-import { initFunnel } from "./charts/funnel.js?v=fun2e";
-import { initCreators } from "./charts/creators.js?v=fun2e";
-import { initGame } from "./charts/game.js?v=fun2e";
-import { initProfiles } from "./charts/profiles.js?v=fun2e";
-import { initMatrix } from "./charts/matrix.js?v=fun2e";
-import { initValidation } from "./charts/validation.js?v=fun2e";
+import { initReveal } from "./ui.js?v=fix1";
+import { loadJSON } from "./data.js?v=fix1";
+import { initToc } from "./toc.js?v=fix1";
+import { initCaptions } from "./captions.js?v=fix1";
+import { initTickers } from "./ticker.js?v=fix1";
+import { initSearchDemo } from "./search-demo.js?v=fix1";
+import { REPO_URL } from "./config.js?v=fix1";
+import { initHighlights } from "./highlights.js?v=fix1";
+import { buildEventMedia } from "./event-media.js?v=fix1";
+import { initPhotos } from "./photos.js?v=fix1";
+import { initHero } from "./charts/hero.js?v=fix1";
+import { initStats } from "./charts/stats.js?v=fix1";
+import { initTimeline } from "./charts/timeline.js?v=fix1";
+import { initContent } from "./charts/content.js?v=fix1";
+import { initCategories } from "./charts/categories.js?v=fix1";
+import { initTopics } from "./charts/topics.js?v=fix1";
+import { initWords } from "./charts/words.js?v=fix1";
+import { initWindowToggle } from "./charts/window-toggle.js?v=fix1";
+import { initBeeswarm } from "./charts/beeswarm.js?v=fix1";
+import { initGauge } from "./charts/gauge.js?v=fix1";
+import { initFunnel } from "./charts/funnel.js?v=fix1";
+import { initCreators } from "./charts/creators.js?v=fix1";
+import { initGame } from "./charts/game.js?v=fix1";
+import { initProfiles } from "./charts/profiles.js?v=fix1";
+import { initMatrix } from "./charts/matrix.js?v=fix1";
+import { initValidation } from "./charts/validation.js?v=fix1";
 
 // ---------- 1. Check the libraries ----------
 // The <script> tags in index.html put each library on `window`.
@@ -186,5 +187,17 @@ Promise.all([loadJSON("events"), loadJSON("stats")]).then(([events, stats]) => P
   buildEventMedia(events, stats),
   initPhotos(events),
 ])).catch((err) => console.error("event tiles / photos", err));
+
+// ---------- 8. Repository links (js/config.js REPO_URL; TODO stays visible while it is empty) ----------
+if (REPO_URL) {
+  document.querySelectorAll("[data-repo-link]").forEach((a) => {
+    a.href = REPO_URL;
+    a.classList.remove("todo-link");
+    a.removeAttribute("title");
+    a.querySelector(".todo")?.remove();
+    a.target = "_blank";
+    a.rel = "noopener";
+  });
+}
 
 console.log("ready");

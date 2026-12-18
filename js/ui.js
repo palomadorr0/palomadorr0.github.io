@@ -1,7 +1,7 @@
 // ui.js — small reusable helpers for the page components.
 // Uses the globals window.gsap and window.d3 (loaded in the HTML <head>).
 
-import { EVENT_KEY, eventSymbolPath } from "./theme.js?v=fun2e";
+import { EVENT_KEY, eventSymbolPath } from "./theme.js?v=fix1";
 
 // true when the reader asked the system for less motion
 export const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -20,15 +20,52 @@ export function onceVisible(el, callback, threshold = 0.3) {
 }
 
 // ---------- .reveal: fade / slide in on scroll ----------
-/** Call once per page. Without motion (or without GSAP) elements simply stay visible. */
+/** Call once per page. Without motion (or without GSAP) elements simply stay visible.
+ *  Robust to fast scrolls and #jumps: an element is revealed when it intersects the viewport,
+ *  OR as soon as it is found above or inside the viewport on a scroll check; and every element
+ *  that should be visible is forced visible 2 s after the last scroll (fallback). */
 export function initReveal(selector = ".reveal") {
   if (reducedMotion || !window.gsap) return;
   document.documentElement.classList.add("motion-ok");   // CSS hides .reveal only now
-  document.querySelectorAll(selector).forEach((el) => {
-    onceVisible(el, (target) => {
-      window.gsap.to(target, { opacity: 1, y: 0, duration: 0.7, ease: "power2.out" });
-    }, 0.15);
-  });
+  const pending = new Set(document.querySelectorAll(selector));
+  const reveal = (el, instant = false) => {
+    if (!pending.delete(el)) return;
+    if (instant) window.gsap.set(el, { opacity: 1, y: 0 });
+    else window.gsap.to(el, { opacity: 1, y: 0, duration: 0.7, ease: "power2.out" });
+  };
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (e.isIntersecting || e.boundingClientRect.top < 0) {
+        io.unobserve(e.target);
+        reveal(e.target);
+      }
+    }
+  }, { threshold: 0.15 });
+  pending.forEach((el) => io.observe(el));
+
+  // elements already above or inside the viewport (skipped by a fast scroll)
+  const sweep = (instant) => {
+    for (const el of [...pending]) {
+      if (el.getBoundingClientRect().top < window.innerHeight) {
+        io.unobserve(el);
+        reveal(el, instant);
+      }
+    }
+    if (!pending.size) window.removeEventListener("scroll", onScroll);
+  };
+  let ticking = false;
+  let fallback = null;
+  function onScroll() {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(() => { ticking = false; sweep(false); });
+    }
+    clearTimeout(fallback);
+    fallback = setTimeout(() => sweep(true), 2000);
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("hashchange", () => sweep(true));
+  setTimeout(() => sweep(true), 2000);                     // fallback after load
 }
 
 // ---------- .stat: count up to a number when visible ----------

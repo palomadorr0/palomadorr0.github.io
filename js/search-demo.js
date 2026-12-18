@@ -5,12 +5,12 @@
 // n_seed_videos, checked by tools/check_numbers.py); this module only reveals them.
 // Reduced motion: no typing, no dropdown, all result lines shown at once (final state).
 
-import { reducedMotion } from "./ui.js?v=fun2e";
-import { loadJSON } from "./data.js?v=fun2e";
+import { reducedMotion } from "./ui.js?v=fix1";
+import { loadJSON } from "./data.js?v=fix1";
 
 const TYPE_MS = 75;
 const PAUSE_MS = 1100;
-const MAX_SUGGEST = 6;
+const MAX_SUGGEST = 3;          // the dropdown must fit in the space reserved under the bar
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const MAGNIFIER = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 

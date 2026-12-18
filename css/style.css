@@ -2880,10 +2880,6 @@ main {
 .section--band-sport { background: var(--band-sport); }
 .section--band-gaming { background: var(--band-gaming); }
 
-.section--band a:not(.vtile__link) {
-  color: var(--band-text);
-}
-
 /* chapter pill: white on dark areas */
 .section--hero .section-eyebrow,
 .section--band .section-eyebrow {
@@ -3136,4 +3132,53 @@ main {
   z-index: 1;
   margin: 0;
   color: rgba(255, 255, 255, 0.85);
+}
+
+
+/* =========================================================
+   fix-photos part 1
+   ========================================================= */
+
+/* fix 1: the suggestions dropdown never overlaps: the result lines are hidden while it is open,
+   and the results area always reserves at least the dropdown's height */
+.search-demo .search-demo__results {
+  min-height: 9.5rem;
+}
+
+.search-demo.is-suggesting .search-demo__results {
+  visibility: hidden;
+}
+
+/* fix 4: scrollytelling steps: inactive = 80% white (4.7:1 on the green band, AA), active = full white */
+.section--band .step .story-text {
+  opacity: 1;
+  color: var(--step-inactive, rgba(255, 255, 255, 0.8));
+  transition: color 0.3s, border-color 0.3s;
+}
+
+.section--band .step.is-active .story-text {
+  color: var(--band-text);
+}
+
+@media (max-width: 800px) {
+  /* on phones the steps sit on a white box: dark text, inactive slightly lighter (still AA) */
+  .section--band .step .story-text {
+    color: #4a4a4a;
+  }
+
+  .section--band .step.is-active .story-text {
+    color: #0f0f0f;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section--band .step .story-text {
+    transition: none;
+  }
+}
+
+/* fix 6: the "AI use" block is hidden while its paragraph is empty (the team writes it) */
+.ai-use__title:has(+ .story-text:empty),
+.ai-use__title + .story-text:empty {
+  display: none;
 }
