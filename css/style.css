@@ -897,15 +897,17 @@ main {
   min-height: 60vh;
 }
 
-.step .team-text {
+.step .story-text {
   margin: 0;
+  padding: var(--space-4) var(--space-5);
+  border-left: 2px solid transparent;
   opacity: 0.45;
   transition: opacity 0.3s, border-color 0.3s;
 }
 
-.step.is-active .team-text {
+.step.is-active .story-text {
   opacity: 1;
-  border-color: var(--accent);
+  border-left-color: var(--accent);
 }
 
 .section > .scrolly-caption {
@@ -940,14 +942,15 @@ main {
     align-items: flex-end;
   }
 
-  .step .team-text {
+  .step .story-text {
     background: var(--surface);
+    border-radius: var(--radius);
     opacity: 0.85;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .step .team-text {
+  .step .story-text {
     transition: none;
   }
 }

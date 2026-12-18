@@ -39,7 +39,7 @@ class TeamTextParser(HTMLParser):
             self.section = a["id"]
         if tag in VOID:
             return
-        self.stack.append([("team-text" in (a.get("class") or "").split()), self.getpos()[0], ""])
+        self.stack.append([bool({"team-text", "story-text"} & set((a.get("class") or "").split())), self.getpos()[0], ""])
 
     def handle_endtag(self, tag):
         if tag in VOID or not self.stack:
@@ -62,7 +62,7 @@ def collect():
     for section, line, text in p.found:
         pos[section] = pos.get(section, 0) + 1
         rows.append({"section": section, "position": pos[section], "line": line, "text": text,
-                     "remaining": text.startswith("TEAM TEXT:")})
+                     "remaining": text.startswith("TEAM TEXT:") or not text.strip()})
     return rows
 
 
