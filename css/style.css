@@ -2047,8 +2047,8 @@ main {
   font-size: var(--fs-xs);
 }
 
-/* Wide screens: the list sits in the left margin, always visible, no button. */
-@media (min-width: 1500px) {
+/* Wide screens: the list sits in the left margin, always visible, no button (fun6 I: from 1600px, room for the chapter tiles). */
+@media (min-width: 1600px) {
   .toc-toggle {
     display: none;
   }
@@ -3695,5 +3695,60 @@ main {
 @media (prefers-reduced-motion: reduce) {
   .player__btn {
     display: none;
+  }
+}
+
+/* ---------- fun6 I. Table of contents as video "chapters" (js/toc.js) ---------- */
+.toc__link {
+  align-items: center;
+}
+
+.toc__thumb {
+  flex: none;
+  width: 2.5rem;
+  aspect-ratio: 16 / 9;
+  border-radius: 4px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.toc__thumb--dark { background: var(--bg-dark); border-color: var(--bg-dark); }
+.toc__thumb--red { background: var(--band-red); border-color: var(--band-red); }
+.toc__thumb--purple { background: var(--band-purple); border-color: var(--band-purple); }
+
+.toc__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.toc__time {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+/* current chapter: thicker bar and bold title (not colour alone) */
+.toc__link[aria-current] {
+  border-left-width: 4px;
+  background: var(--surface-2);
+}
+
+.toc__link[aria-current] .toc__name {
+  font-weight: 700;
+}
+
+@media (min-width: 1600px) {
+  .toc {
+    width: 13.5rem;
+    padding: var(--space-2) 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 10px 28px rgba(10, 10, 40, 0.18);
+    max-height: calc(100vh - var(--topbar-height) - 2 * var(--space-7));
+    overflow-y: auto;
   }
 }

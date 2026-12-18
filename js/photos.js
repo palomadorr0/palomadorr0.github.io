@@ -8,7 +8,7 @@
 //         event-E02 / -E08 / -E12    one image per event (4:3): Events section + Profiles cards
 //         section-content / -topics / -attention / -creators   wide banner under the section title (3:1)
 
-import { reducedMotion } from "./ui.js?v=fun6h";
+import { reducedMotion } from "./ui.js?v=fun6i";
 
 const DIR = "assets/img/photos/";
 const SIZE = { wide: [1600, 533], event: [1600, 1200] };   // width / height attributes (3:1 and 4:3)

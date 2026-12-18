@@ -1,9 +1,29 @@
 // toc.js — small table of contents built from the section eyebrows ("05 — Content").
-//   * wide screens (≥ 1500px): fixed list in the left margin;
+//   * wide screens (≥ 1600px): fixed list in the left margin, shown as video "chapters";
 //   * smaller screens: a "Sections" button in the top bar opens the same list as a menu.
 // The section on screen is highlighted (aria-current="location").
+// Each chapter: number, title, a small tile in the section's background colour (no section has
+// its own illustration and none is tied to a single event) and a reading time.
 
-const WIDE = window.matchMedia("(min-width: 1500px)");
+const WIDE = window.matchMedia("(min-width: 1600px)");
+const WORDS_PER_MIN = 200;
+
+// Reading time of a section: words of its readable text (headings, team paragraphs, short
+// captions) at 200 words per minute, at least 1 min.
+function readingMinutes(section) {
+  const parts = section.querySelectorAll("h2, h3, .story-text, .team-text, .caption-short");
+  let words = 0;
+  for (const el of parts) words += el.textContent.trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(words / WORDS_PER_MIN));
+}
+
+// Tile colour: the section's own background (dark, red band, purple band, or light)
+function tileKind(section) {
+  if (section.classList.contains("section--hero") || section.classList.contains("section--dark")) return "dark";
+  if (section.classList.contains("section--band-red")) return "red";
+  if (section.classList.contains("section--band-purple")) return "purple";
+  return "light";
+}
 
 export function initToc(onJump) {
   const sections = [...document.querySelectorAll("main > section[id]")]
@@ -29,9 +49,13 @@ export function initToc(onJump) {
     const a = document.createElement("a");
     a.href = `#${section.id}`;
     a.className = "toc__link";
-    a.innerHTML = `<span class="toc__num"></span><span class="toc__name"></span>`;
+    a.innerHTML = `<span class="toc__thumb toc__thumb--${tileKind(section)}" aria-hidden="true"></span>`
+      + `<span class="toc__text"><span class="toc__title"><span class="toc__num"></span> <span class="toc__name"></span></span>`
+      + `<span class="toc__time"></span></span>`;
     a.querySelector(".toc__num").textContent = num;
     a.querySelector(".toc__name").textContent = name;
+    a.querySelector(".toc__time").textContent = `${readingMinutes(section)} min`;
+    a.querySelector(".toc__time").setAttribute("aria-label", `${readingMinutes(section)} min read`);
     a.addEventListener("click", () => {
       onJump?.(section); // draw the target's charts before the jump
       close();

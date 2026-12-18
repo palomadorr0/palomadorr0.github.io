@@ -4,9 +4,9 @@
 // paragraph itself is not touched); it appears when the step becomes active (.is-active, set by
 // js/charts/content.js). Reduced motion: no transition (CSS).
 
-import { loadJSON } from "./data.js?v=fun6h";
-import { eventThumb } from "./event-media.js?v=fun6h";
-import { creditLine } from "./photos.js?v=fun6h";
+import { loadJSON } from "./data.js?v=fun6i";
+import { eventThumb } from "./event-media.js?v=fun6i";
+import { creditLine } from "./photos.js?v=fun6i";
 
 export async function initStepPhotos() {
   const steps = [...document.querySelectorAll("#chart-content .step[data-event]")];
