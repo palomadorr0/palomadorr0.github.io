@@ -5,9 +5,9 @@
 // shown with the rounding of story_numbers.csv (stats.json numbers content_ratio_<slug>.shown).
 // Guesses stay in page memory only: nothing is stored or sent.
 
-import { eventColor, getColors } from "../theme.js?v=fun5e";
-import { eventChip, redrawOnResize, reducedMotion } from "../ui.js?v=fun5e";
-import { loadJSON } from "../data.js?v=fun5e";
+import { eventColor, getColors, cssVar } from "../theme.js?v=fun5f";
+import { eventChip, redrawOnResize, reducedMotion } from "../ui.js?v=fun5f";
+import { loadJSON } from "../data.js?v=fun5f";
 
 const d3 = window.d3;
 const MIN = 1;
@@ -45,6 +45,24 @@ export async function initGame(figure) {
   redrawOnResize(root, () => cards.forEach((c) => c.redraw()));
 }
 
+// Small confetti burst in the event's colors when a guess is within ±25% of the real peak_ratio
+// (canvas-confetti, window.confetti). Never in reduced motion.
+const CLOSE = 0.25;
+function celebrate(anchor, ev) {
+  if (reducedMotion || typeof window.confetti !== "function") return;
+  const r = anchor.getBoundingClientRect();
+  window.confetti({
+    particleCount: 70,
+    spread: 65,
+    startVelocity: 32,
+    ticks: 160,
+    scalar: 0.9,
+    origin: { x: (r.left + r.width / 2) / window.innerWidth, y: (r.top + r.height / 2) / window.innerHeight },
+    colors: [eventColor(ev.id), cssVar(`--c-${ev.color_key}-bright`), cssVar(`--c-${ev.color_key}-light`)],
+    disableForReducedMotion: true,
+  });
+}
+
 function card(root, it) {
   const colors = getColors();
   const id = `game-${it.ev.id}`;
@@ -79,7 +97,8 @@ function card(root, it) {
     slider.property("disabled", true);
     button.property("disabled", true).text("Revealed");
     draw(!reducedMotion);
-    result.text(`You guessed ${fmtGuess(it.guess)} · real ×${it.shown}`);
+    result.text(`You guessed ${fmtGuess(it.guess)} · real ×${it.shown}`);   // neutral text, unchanged
+    if (Math.abs(it.guess - it.real) <= CLOSE * it.real) celebrate(button.node(), it.ev);
   });
 
   function draw(animate) {

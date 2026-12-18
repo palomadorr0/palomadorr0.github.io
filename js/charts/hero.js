@@ -2,9 +2,9 @@
 // that are seed videos of the event (data/content_weekly.json, set "seed").
 // One line per event, shared time axis and shared y axis starting at 0.
 
-import { eventColor, getColors, eventSymbolPath } from "../theme.js?v=fun5e";
-import { fillLegend, redrawOnResize, reducedMotion } from "../ui.js?v=fun5e";
-import { loadJSON } from "../data.js?v=fun5e";
+import { eventColor, getColors, eventSymbolPath } from "../theme.js?v=fun5f";
+import { fillLegend, redrawOnResize, reducedMotion } from "../ui.js?v=fun5f";
+import { loadJSON } from "../data.js?v=fun5f";
 
 const d3 = window.d3;
 const parseDate = d3.utcParse("%Y-%m-%d");
