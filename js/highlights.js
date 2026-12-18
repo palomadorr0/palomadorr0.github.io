@@ -5,8 +5,8 @@
 // No markup is added to the HTML: the library draws an SVG next to the span at runtime.
 // Reduced motion: all marks are drawn at once, without animation (final state).
 
-import { cssVar } from "./theme.js?v=fun2d";
-import { reducedMotion } from "./ui.js?v=fun2d";
+import { cssVar } from "./theme.js?v=fun2e";
+import { reducedMotion } from "./ui.js?v=fun2e";
 
 const EVENT_OF = [
   [/E02|kavanaugh/i, "--c-politics"],

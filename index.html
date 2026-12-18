@@ -26,6 +26,8 @@
 
   <!-- Fonts: @fontsource on jsDelivr, pinned versions, only the weights used.
        Archivo (variable, width axis), IBM Plex Sans and IBM Plex Mono are under the SIL Open Font License 1.1. -->
+  <!-- Roboto (search bar of the opening), SIL Open Font License 1.1 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/roboto@5.3.1/400.css">
   <!-- Display font for the big title: Bricolage Grotesque (variable weight), SIL Open Font License 1.1 -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5.3.2/index.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/archivo@5.3.1/wdth.css">
@@ -36,7 +38,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5.3.2/500.css">
 
   <!-- Our stylesheet -->
-  <link rel="stylesheet" href="css/style.css?v=fun2d">
+  <link rel="stylesheet" href="css/style.css?v=fun2e">
 
   <!-- Libraries from the jsDelivr CDN, pinned to exact versions (CLAUDE.md §6).
        They are loaded as classic scripts, so they create the globals
@@ -52,7 +54,7 @@
 
   <!-- Our own code. Modules are deferred automatically and run
        after the deferred scripts above, so the libraries are ready. -->
-  <script type="module" src="js/main.js?v=fun2d"></script>
+  <script type="module" src="js/main.js?v=fun2e"></script>
 </head>
 <body>
 
@@ -81,12 +83,18 @@
     <section id="hero" class="section section--hero">
       <header class="section-head reveal">
         <span class="section-eyebrow">01 — Intro</span>
+        <h1>When the world happens, does YouTube notice?</h1>
         <!-- Opening search (js/search-demo.js): types each label, then shows its result line.
              The list below is the real content (screen readers, reduced motion); every number has a data-src. -->
         <div class="search-demo">
-          <div class="search-demo__bar" aria-hidden="true">
-            <svg class="search-demo__icon" viewBox="0 0 24 24" width="20" height="20"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 L21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-            <span class="search-demo__query"></span><span class="search-demo__caret"></span>
+          <!-- YouTube-style search bar (generic: no logo, no wordmark). Decorative: the list below is the content. -->
+          <div class="yt-search" aria-hidden="true">
+            <div class="yt-search__field">
+              <span class="search-demo__query"></span><span class="search-demo__caret"></span>
+              <ul class="yt-search__suggest"></ul>
+            </div>
+            <span class="yt-search__btn"><svg viewBox="0 0 24 24" width="24" height="24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+            <span class="yt-search__mic"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11 a6.5 6.5 0 0 0 13 0 M12 17.5 V21 M8.5 21 H15.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
           </div>
           <ol class="search-demo__results" aria-label="Keyword-matched videos per event">
             <li data-event="E02"><span class="search-demo__q" data-nocheck="search label (text, not a number)">kavanaugh hearing</span> <span class="search-demo__n"><span data-src="events.json:E02.n_seed_videos">9,180</span> videos found</span></li>
@@ -98,7 +106,7 @@
             <div class="caption caption-full" id="cap-search" hidden></div>
           </div>
         </div>
-        <h1>When the world happens, does YouTube notice?</h1>
+
       </header>
       <!-- TEXTE ÉQUIPE : hook introducing the question and the three 2018 events (Kavanaugh–Ford hearing, FIFA World Cup 2018, Red Dead Redemption 2) -->
       <p class="story-text">When major events unfold in the real world, how does YouTube respond? Kavanaugh–Ford hearing, <span data-nocheck="year in the event name">2018</span> FIFA World Cup and Red Dead Redemption 2, we explore how those different events are reflected in what creators publish and what audiences watch?</p>
@@ -577,6 +585,7 @@ For each event, guess how many times its usual share of weekly uploads was reach
             <li><a href="https://github.com/jasondavies/d3-cloud">d3-cloud</a> 1.2.9 — BSD-3-Clause licence</li>
             <li><a href="https://github.com/russellgoldenberg/scrollama">Scrollama</a> 3.2.0 — MIT licence</li>
             <li><a href="https://gsap.com">GSAP</a> 3.15.1 — Standard "no charge" licence (<a href="https://gsap.com/standard-license">gsap.com/standard-license</a>)</li>
+            <li><a href="https://fontsource.org/fonts/roboto">Roboto</a> (Fontsource package 5.3.1) — SIL Open Font License 1.1</li>
             <li><a href="https://fontsource.org/fonts/bricolage-grotesque">Bricolage Grotesque</a> (Fontsource package 5.3.2) — SIL Open Font License 1.1</li>
             <li><a href="https://fontsource.org/fonts/archivo">Archivo</a>, <a href="https://fontsource.org/fonts/ibm-plex-sans">IBM Plex Sans</a>, <a href="https://fontsource.org/fonts/ibm-plex-mono">IBM Plex Mono</a> (Fontsource packages 5.3.1 / 5.3.1 / 5.3.2) — SIL Open Font License 1.1</li>
           </ul>

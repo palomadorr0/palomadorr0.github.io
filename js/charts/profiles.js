@@ -5,11 +5,11 @@
 // "same profile in X of N configurations": X = profile_stability × profile_configs, because
 // profile_stability = agreeing configurations / configurations (run_phase5.py); X must be a whole number.
 
-import { eventColor } from "../theme.js?v=fun2d";
-import { eventChip, reducedMotion } from "../ui.js?v=fun2d";
-import { loadJSON } from "../data.js?v=fun2d";
-import { photoFor, photoFigure } from "../photos.js?v=fun2d";
-import { chipIcon } from "../illustrations.js?v=fun2d";
+import { eventColor } from "../theme.js?v=fun2e";
+import { eventChip, reducedMotion } from "../ui.js?v=fun2e";
+import { loadJSON } from "../data.js?v=fun2e";
+import { photoFor, photoFigure } from "../photos.js?v=fun2e";
+import { chipIcon } from "../illustrations.js?v=fun2e";
 
 const d3 = window.d3;
 const fmtDate = d3.utcFormat("%-d %B %Y");

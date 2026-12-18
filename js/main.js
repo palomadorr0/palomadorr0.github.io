@@ -5,31 +5,31 @@
 //   3. turns on the fade-in of the section titles (.reveal),
 //   4. draws each chart (one module per chart in js/charts/) when it nears the viewport.
 
-import { initReveal } from "./ui.js?v=fun2d";
-import { loadJSON } from "./data.js?v=fun2d";
-import { initToc } from "./toc.js?v=fun2d";
-import { initCaptions } from "./captions.js?v=fun2d";
-import { initTickers } from "./ticker.js?v=fun2d";
-import { initSearchDemo } from "./search-demo.js?v=fun2d";
-import { initHighlights } from "./highlights.js?v=fun2d";
-import { buildEventMedia } from "./event-media.js?v=fun2d";
-import { initPhotos } from "./photos.js?v=fun2d";
-import { initHero } from "./charts/hero.js?v=fun2d";
-import { initStats } from "./charts/stats.js?v=fun2d";
-import { initTimeline } from "./charts/timeline.js?v=fun2d";
-import { initContent } from "./charts/content.js?v=fun2d";
-import { initCategories } from "./charts/categories.js?v=fun2d";
-import { initTopics } from "./charts/topics.js?v=fun2d";
-import { initWords } from "./charts/words.js?v=fun2d";
-import { initWindowToggle } from "./charts/window-toggle.js?v=fun2d";
-import { initBeeswarm } from "./charts/beeswarm.js?v=fun2d";
-import { initGauge } from "./charts/gauge.js?v=fun2d";
-import { initFunnel } from "./charts/funnel.js?v=fun2d";
-import { initCreators } from "./charts/creators.js?v=fun2d";
-import { initGame } from "./charts/game.js?v=fun2d";
-import { initProfiles } from "./charts/profiles.js?v=fun2d";
-import { initMatrix } from "./charts/matrix.js?v=fun2d";
-import { initValidation } from "./charts/validation.js?v=fun2d";
+import { initReveal } from "./ui.js?v=fun2e";
+import { loadJSON } from "./data.js?v=fun2e";
+import { initToc } from "./toc.js?v=fun2e";
+import { initCaptions } from "./captions.js?v=fun2e";
+import { initTickers } from "./ticker.js?v=fun2e";
+import { initSearchDemo } from "./search-demo.js?v=fun2e";
+import { initHighlights } from "./highlights.js?v=fun2e";
+import { buildEventMedia } from "./event-media.js?v=fun2e";
+import { initPhotos } from "./photos.js?v=fun2e";
+import { initHero } from "./charts/hero.js?v=fun2e";
+import { initStats } from "./charts/stats.js?v=fun2e";
+import { initTimeline } from "./charts/timeline.js?v=fun2e";
+import { initContent } from "./charts/content.js?v=fun2e";
+import { initCategories } from "./charts/categories.js?v=fun2e";
+import { initTopics } from "./charts/topics.js?v=fun2e";
+import { initWords } from "./charts/words.js?v=fun2e";
+import { initWindowToggle } from "./charts/window-toggle.js?v=fun2e";
+import { initBeeswarm } from "./charts/beeswarm.js?v=fun2e";
+import { initGauge } from "./charts/gauge.js?v=fun2e";
+import { initFunnel } from "./charts/funnel.js?v=fun2e";
+import { initCreators } from "./charts/creators.js?v=fun2e";
+import { initGame } from "./charts/game.js?v=fun2e";
+import { initProfiles } from "./charts/profiles.js?v=fun2e";
+import { initMatrix } from "./charts/matrix.js?v=fun2e";
+import { initValidation } from "./charts/validation.js?v=fun2e";
 
 // ---------- 1. Check the libraries ----------
 // The <script> tags in index.html put each library on `window`.

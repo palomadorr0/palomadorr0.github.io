@@ -7,8 +7,8 @@
 //   A (after)  = t_end + 2 … t_end + 1 + L weeks
 // L (after-window length) per event comes from data/placebo.json.
 
-import { makeTabs } from "../ui.js?v=fun2d";
-import { loadJSON } from "../data.js?v=fun2d";
+import { makeTabs } from "../ui.js?v=fun2e";
+import { loadJSON } from "../data.js?v=fun2e";
 
 const bus = new EventTarget();
 let current = "D";
