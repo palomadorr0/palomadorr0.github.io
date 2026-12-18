@@ -9,9 +9,9 @@
 // Views: "stream" (d3.stackOffsetWiggle + d3.stackOrderInsideOut: only the thickness
 // of a layer has a meaning) and "stacked" (d3.stackOffsetNone with a real y axis).
 
-import { eventShades, getColors } from "../theme.js?v=fun6m";
-import { makeTabs, redrawOnResize, reducedMotion } from "../ui.js?v=fun6m";
-import { loadJSON } from "../data.js?v=fun6m";
+import { eventShades, getColors } from "../theme.js?v=fun6n";
+import { makeTabs, redrawOnResize, reducedMotion } from "../ui.js?v=fun6n";
+import { loadJSON } from "../data.js?v=fun6n";
 
 const d3 = window.d3;
 const parse = d3.utcParse("%Y-%m-%d");
