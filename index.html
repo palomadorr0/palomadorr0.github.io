@@ -7,7 +7,7 @@
   <meta name="description"
         content="A data story about how real-world events show up on YouTube, told through three 2018 events: the Kavanaugh–Ford hearing, the FIFA World Cup and the release of Red Dead Redemption 2.">
 
-  <meta name="theme-color" content="#f2e8d7">
+  <meta name="theme-color" content="#0f0f0f">
 
   <!-- Favicon: original SVG (three weekly bars in the three event colours), no logo. -->
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
@@ -36,7 +36,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5.3.2/500.css">
 
   <!-- Our stylesheet -->
-  <link rel="stylesheet" href="css/style.css?v=fun2c">
+  <link rel="stylesheet" href="css/style.css?v=fun2d">
 
   <!-- Libraries from the jsDelivr CDN, pinned to exact versions (CLAUDE.md §6).
        They are loaded as classic scripts, so they create the globals
@@ -52,7 +52,7 @@
 
   <!-- Our own code. Modules are deferred automatically and run
        after the deferred scripts above, so the libraries are ready. -->
-  <script type="module" src="js/main.js?v=fun2c"></script>
+  <script type="module" src="js/main.js?v=fun2d"></script>
 </head>
 <body>
 
@@ -144,7 +144,7 @@
       </figure>
     </section>
 
-    <section id="events" class="section">
+    <section id="events" class="section section--band section--band-politics">
       <header class="section-head reveal">
         <span class="section-eyebrow">03 — Events</span>
         <h2>Events</h2>
@@ -213,7 +213,7 @@ For each event, guess how many times its usual share of weekly uploads was reach
       <p class="story-text">The World Cup recorded the highest absolute share of event-related uploads (<span data-src="stats.json:numbers.content_peak_fifa_world_cup_2018">10.9</span>%), but the smallest relative increase (<span data-src="stats.json:numbers.content_ratio_fifa_world_cup_2018">6.9</span>×). Red Dead Redemption 2, by contrast, reached <span data-src="stats.json:numbers.content_ratio_red_dead_redemption_2">19.6</span> times its usual share. The distinction shows why the baseline matters when comparing events.</p>
     </section>
 
-    <section id="content" class="section">
+    <section id="content" class="section section--band section--band-sport">
       <header class="section-head reveal">
         <span class="section-eyebrow">05 — Content</span>
         <h2>Content</h2>
@@ -338,7 +338,7 @@ For each event, guess how many times its usual share of weekly uploads was reach
       <p class="story-text">Reviews, walkthroughs and gameplay videos dominated discussions around the game's release. While most topics peaked within the first week after release, the topic associated with funny moments, Fortnite and GTA peaked five weeks later, illustrating how the composition of content evolved over time.</p>
     </section>
 
-    <section id="attention" class="section">
+    <section id="attention" class="section section--band section--band-gaming">
       <header class="section-head reveal">
         <span class="section-eyebrow">07 — Attention</span>
         <h2>Attention</h2>
@@ -450,7 +450,7 @@ For each event, guess how many times its usual share of weekly uploads was reach
       <p class="story-text">Channels covering the World Cup experienced a statistically significant increase in views during the tournament compared with control channels (<span data-src="attention.json:E08.D.channel.estimate_pct">+27.2%</span>, <span data-nocheck="confidence level">95%</span> CI: [<span data-src="attention.json:E08.D.channel.ci_lo_pct">8.0%</span>, <span data-src="attention.json:E08.D.channel.ci_hi_pct">51.4%</span>], p = <span data-src="attention.json:E08.D.channel.p_perm">0.002</span>, Holm-adjusted p = <span data-src="attention.json:E08.D.channel.p_holm">0.012</span>). A similar increase was observed for channels covering Red Dead Redemption 2 after its release (<span data-src="attention.json:E12.A.channel.estimate_pct">+12.5%</span>, <span data-nocheck="confidence level">95%</span> CI: [<span data-src="attention.json:E12.A.channel.ci_lo_pct">4.8%</span>, <span data-src="attention.json:E12.A.channel.ci_hi_pct">21.0%</span>], p = <span data-src="attention.json:E12.A.channel.p_perm">0.002</span>, Holm-adjusted p = <span data-src="attention.json:E12.A.channel.p_holm">0.012</span>). Both events were also associated with increased publishing activity, while the Kavanaugh–Ford hearing showed no statistically significant change in views, and its upload results varied depending on the comparison method.</p>
     </section>
 
-    <section id="profiles" class="section">
+    <section id="profiles" class="section section--band section--band-politics">
       <header class="section-head reveal">
         <span class="section-eyebrow">09 — Profiles</span>
         <h2>Profiles</h2>
@@ -551,7 +551,7 @@ For each event, guess how many times its usual share of weekly uploads was reach
       </ol>
     </section>
 
-    <section id="conclusion" class="section">
+    <section id="conclusion" class="section section--band section--band-sport">
       <header class="section-head reveal">
         <span class="section-eyebrow">11 — Conclusion</span>
         <h2>Conclusion</h2>

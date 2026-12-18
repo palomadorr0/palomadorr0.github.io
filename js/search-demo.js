@@ -3,8 +3,8 @@
 // (events.json n_seed_videos, checked by tools/check_numbers.py); this module only reveals them.
 // Reduced motion: no typing, all result lines shown at once (final state).
 
-import { reducedMotion } from "./ui.js?v=fun2c";
-import { loadJSON } from "./data.js?v=fun2c";
+import { reducedMotion } from "./ui.js?v=fun2d";
+import { loadJSON } from "./data.js?v=fun2d";
 
 const TYPE_MS = 70;
 const PAUSE_MS = 900;

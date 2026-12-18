@@ -4,7 +4,7 @@
 
 const rootStyle = () => getComputedStyle(document.documentElement);
 
-/** Value of a CSS variable, e.g. cssVar("--bg") -> "#f2e8d7". */
+/** Value of a CSS variable, e.g. cssVar("--bg") -> "#ffffff". */
 export function cssVar(name) {
   return rootStyle().getPropertyValue(name).trim();
 }

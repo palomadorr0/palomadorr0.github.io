@@ -7,30 +7,49 @@
 
 /* ---------- 1. Design tokens (the ONE place to change colors, fonts, sizes) ---------- */
 :root {
-  /* Surfaces: warm paper */
-  --bg: #f2e8d7;            /* page background (paper) */
-  --surface: #faf4ea;       /* top bar, tiles, figures (lighter card) */
-  --surface-2: #fffcf6;     /* tooltips, hovered / selected elements */
-  --border: #dccbb0;        /* thin lines */
+  /* ===== Colors: the ONE place to tweak them. Check with: python tools/contrast.py ===== */
 
-  /* Text: espresso ink (contrast: --text 14.5:1, --text-muted 5.4:1 on --bg) */
-  --text: #1f1712;
-  --text-muted: #6a5b4d;
+  /* Surfaces: clean white page, white chart cards with a strong shadow */
+  --bg: #ffffff;            /* page background */
+  --surface: #ffffff;       /* top bar, tiles, figures (cards) */
+  --surface-2: #f4f4f4;     /* tooltips, hovered / selected elements */
+  --border: #e0e0e0;        /* thin lines */
+  --card-shadow: 0 18px 48px rgba(15, 15, 15, 0.16), 0 2px 6px rgba(15, 15, 15, 0.08);
 
-  /* Accent: video red. --accent is safe for text (5.1:1 on --bg);
-     --accent-bright is the pure signal red, for fills only (scrubber, play marks) */
-  --accent: #c4001f;
-  --accent-bright: #ff0033;
+  /* Text (contrast on --bg: see tools/contrast.py) */
+  --text: #0f0f0f;
+  --text-muted: #5c5c5c;
 
-  /* One fixed color per event. Checked with the dataviz palette validator on --bg and
-     --surface: contrast >= 3:1, chroma, colour-blind separation (all pairs);
+  /* Accent: one strong red. --accent is safe for text on white;
+     --accent-bright is for fills only (scrubber, play marks) */
+  --accent: #d0021b;
+  --accent-bright: #ff1f3d;
+
+  /* One fixed color per event: saturated, white text on them passes AA (4.5:1), and every pair
+     stays apart for protan / deutan / tritan vision (tools/contrast.py, ΔE76 >= 20);
      charts also use one marker shape per event (js/theme.js EVENT_SHAPE). */
-  --c-politics: #2e5ba6;    /* E02 Kavanaugh–Ford hearing (ink blue) */
-  --c-sport: #00806a;       /* E08 FIFA World Cup 2018 (pitch green) */
-  --c-gaming: #b77700;      /* E12 Red Dead Redemption 2 (desert ochre) */
+  --c-politics: #1d4ed8;    /* E02 Kavanaugh–Ford hearing (vivid blue) */
+  --c-sport: #047857;       /* E08 FIFA World Cup 2018 (pitch green) */
+  --c-gaming: #c2410c;      /* E12 Red Dead Redemption 2 (orange-red) */
 
-  /* Warm grey for placebo / control data (graphics only, not for text) */
-  --placebo: #8e8172;
+  /* Grey for placebo / control data (graphics only, not for text) */
+  --placebo: #8c8c8c;
+
+  /* Opening (#hero): dark mode */
+  --hero-bg: #0f0f0f;
+  --hero-text: #ffffff;
+  --hero-muted: #aaaaaa;
+  --hero-accent: #ff3344;
+  --hero-border: #3a3a3a;
+  --hero-field: #121212;    /* search field */
+  --hero-button: #272727;   /* search / mic buttons */
+
+  /* Full-width color bands (Pudding-style color blocking), deeper variants of the event colors */
+  --band-politics: #1a44c2;
+  --band-sport: #046c4e;
+  --band-gaming: #b13a0a;
+  --band-text: #ffffff;
+  --band-muted: #eeeeee;
 
   /* Fonts */
   --font-title: "Archivo Variable", "Archivo", "Arial Narrow", system-ui, sans-serif;
@@ -2840,4 +2859,101 @@ main {
    when charts above are drawn. Nothing else about the paragraphs changes. */
 .story-text {
   position: relative;
+}
+
+/* =========================================================
+   fun2 part 2 — vivid colors: dark opening, color bands, white cards.
+   All colors come from the variables at the top of this file.
+   ========================================================= */
+
+/* ---------- 1a. Cards: white with a strong shadow ---------- */
+.figure {
+  background: var(--surface);
+  border-color: transparent;
+  box-shadow: var(--card-shadow);
+}
+
+/* ---------- 1b. Dark opening (#hero) ---------- */
+.section--hero {
+  --text: var(--hero-text);
+  --text-muted: var(--hero-muted);
+  --accent: var(--hero-accent);
+  --border: var(--hero-border);
+  background: var(--hero-bg);
+  color: var(--hero-text);
+  border-top: 0;
+}
+
+/* the hero chart card disappears: the dark player frame is the card */
+.section--hero .figure {
+  background: transparent;
+  box-shadow: none;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+/* ---------- 1c. Full-width color bands ---------- */
+.section--band {
+  --text: var(--band-text);
+  --text-muted: var(--band-muted);
+  --accent: var(--band-text);          /* focus rings, active step bar: white on the band */
+  --border: rgba(255, 255, 255, 0.35);
+  color: var(--band-text);
+  border-top: 0;
+}
+
+.section--band-politics { background: var(--band-politics); }
+.section--band-sport { background: var(--band-sport); }
+.section--band-gaming { background: var(--band-gaming); }
+
+.section--band a:not(.vtile__link) {
+  color: var(--band-text);
+}
+
+/* chapter pill: white on dark areas */
+.section--hero .section-eyebrow,
+.section--band .section-eyebrow {
+  background: #ffffff;
+  color: #0f0f0f;
+}
+
+.section--hero .section-eyebrow::before,
+.section--band .section-eyebrow::before {
+  background: var(--accent-bright);
+}
+
+/* Light islands: anything drawn on its own light background inside a dark area gets the
+   page's light-mode variables back (charts, controls, chips, accordions, placeholders). */
+.section--band .figure,
+.section--band .attention-controls,
+.section--band .accordion,
+.section--band .team-text,
+.section--band .event-chip,
+.section--hero .event-chip,
+.section--hero .player > .figure__chart {
+  --text: #0f0f0f;
+  --text-muted: #5c5c5c;
+  --accent: #d0021b;
+  --border: #e0e0e0;
+  color: var(--text);
+}
+
+.section--band .attention-controls {
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--card-shadow);
+}
+
+@media (max-width: 800px) {
+  /* scrolly steps sit on a white box on phones: give them light-mode colors */
+  .section--band .step .story-text {
+    --text: #0f0f0f;
+    color: #0f0f0f;
+  }
+}
+
+.section--hero .player {
+  background: #1f1f1f;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.6);
 }

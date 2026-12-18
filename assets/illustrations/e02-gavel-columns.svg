@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 16 240 148" fill="none" stroke="#2e5ba6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 16 240 148" fill="none" stroke="#1d4ed8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
   <!-- Original line drawing made for this site: classical columns + gavel (E02). No text, no logo. -->
-  <path d="M14 62 L82 30 L150 62 Z" fill="#2e5ba6" fill-opacity="0.12"/>
+  <path d="M14 62 L82 30 L150 62 Z" fill="#1d4ed8" fill-opacity="0.12"/>
   <rect x="14" y="62" width="136" height="10"/>
   <g>
     <rect x="26" y="74" width="12" height="64"/>
@@ -8,11 +8,11 @@
     <rect x="86" y="74" width="12" height="64"/>
     <rect x="116" y="74" width="12" height="64"/>
   </g>
-  <rect x="8" y="140" width="148" height="8" fill="#2e5ba6" fill-opacity="0.12"/>
+  <rect x="8" y="140" width="148" height="8" fill="#1d4ed8" fill-opacity="0.12"/>
   <rect x="2" y="150" width="160" height="8"/>
-  <rect x="168" y="146" width="58" height="10" rx="3" fill="#2e5ba6" fill-opacity="0.12"/>
+  <rect x="168" y="146" width="58" height="10" rx="3" fill="#1d4ed8" fill-opacity="0.12"/>
   <g transform="rotate(-35 196 96)">
-    <rect x="174" y="86" width="44" height="20" rx="4" fill="#2e5ba6" fill-opacity="0.12"/>
+    <rect x="174" y="86" width="44" height="20" rx="4" fill="#1d4ed8" fill-opacity="0.12"/>
     <path d="M183 86 V106 M209 86 V106"/>
     <rect x="192" y="106" width="8" height="46" rx="3"/>
   </g>

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 16 240 148" fill="none" stroke="#00806a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 16 240 148" fill="none" stroke="#047857" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
   <!-- Original line drawing made for this site: goal with net + football (E08). No text, no logo. -->
   <g stroke-width="1.5" opacity="0.6">
     <path d="M34 40 V150 M48 40 V150 M62 40 V150 M76 40 V150 M90 40 V150 M104 40 V150 M118 40 V150 M132 40 V150 M146 40 V150"/>
@@ -6,7 +6,7 @@
   </g>
   <path d="M20 150 V40 H160 V150"/>
   <path d="M8 152 H232" stroke-width="3"/>
-  <circle cx="196" cy="128" r="22" fill="#00806a" fill-opacity="0.12"/>
-  <path d="M196 120 L203.6 125.5 L200.7 134.5 L191.3 134.5 L188.4 125.5 Z" fill="#00806a"/>
+  <circle cx="196" cy="128" r="22" fill="#047857" fill-opacity="0.12"/>
+  <path d="M196 120 L203.6 125.5 L200.7 134.5 L191.3 134.5 L188.4 125.5 Z" fill="#047857"/>
   <path d="M196 120 V106 M203.6 125.5 L216.9 121.2 M200.7 134.5 L208.9 145.8 M191.3 134.5 L183.1 145.8 M188.4 125.5 L175.1 121.2" stroke-width="3"/>
 </svg>

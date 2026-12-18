@@ -7,9 +7,9 @@
 // y = share of the main category's weekly uploads that are seed videos (steps 0–3),
 //     or "× usual share" = share / baseline_share (step 4, CLAUDE.md §1.6).
 
-import { eventColor, eventSymbolPath, getColors } from "../theme.js?v=fun2c";
-import { fillLegend, hideTooltip, reducedMotion, showTooltip } from "../ui.js?v=fun2c";
-import { loadJSON } from "../data.js?v=fun2c";
+import { eventColor, eventSymbolPath, getColors } from "../theme.js?v=fun2d";
+import { fillLegend, hideTooltip, reducedMotion, showTooltip } from "../ui.js?v=fun2d";
+import { loadJSON } from "../data.js?v=fun2d";
 
 const d3 = window.d3;
 const parse = d3.utcParse("%Y-%m-%d");
