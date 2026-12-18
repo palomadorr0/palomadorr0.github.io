@@ -9,10 +9,10 @@
 // Band behind each row = [mde_pct_down, mde_pct_up] (power_mde.csv): 95% of the placebo
 // effects are smaller than this (in absolute value, on the log scale).
 
-import { eventColor, getColors } from "../theme.js?v=fun2a";
-import { eventChip, hideTooltip, onceVisible, redrawOnResize, reducedMotion, showTooltip } from "../ui.js?v=fun2a";
-import { WINDOW_LABEL, getWindow, onWindowChange } from "./window-toggle.js?v=fun2a";
-import { loadJSON } from "../data.js?v=fun2a";
+import { eventColor, getColors } from "../theme.js?v=fun2b";
+import { eventChip, hideTooltip, onceVisible, redrawOnResize, reducedMotion, showTooltip } from "../ui.js?v=fun2b";
+import { WINDOW_LABEL, getWindow, onWindowChange } from "./window-toggle.js?v=fun2b";
+import { loadJSON } from "../data.js?v=fun2b";
 
 const d3 = window.d3;
 const fmtPct = (v) => `${d3.format("+.1f")(v)}%`;

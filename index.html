@@ -36,7 +36,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5.3.2/500.css">
 
   <!-- Our stylesheet -->
-  <link rel="stylesheet" href="css/style.css?v=fun2a">
+  <link rel="stylesheet" href="css/style.css?v=fun2b">
 
   <!-- Libraries from the jsDelivr CDN, pinned to exact versions (CLAUDE.md §6).
        They are loaded as classic scripts, so they create the globals
@@ -50,7 +50,7 @@
 
   <!-- Our own code. Modules are deferred automatically and run
        after the deferred scripts above, so the libraries are ready. -->
-  <script type="module" src="js/main.js?v=fun2a"></script>
+  <script type="module" src="js/main.js?v=fun2b"></script>
 </head>
 <body>
 
@@ -164,9 +164,14 @@
           <div class="caption caption-full" id="cap-events" hidden></div>
         </figcaption>
       </figure>
-      <!-- One card per event: team photo (js/photos.js, PHOTOS.md) or original illustration;
-           built by js/event-media.js, hidden when a card has nothing to show -->
+      <!-- The three events as video tiles (js/event-media.js): team photo (js/photos.js, PHOTOS.md)
+           or original illustration; numbers rendered from events.json / stats.json -->
       <div class="event-media" id="event-media"></div>
+      <div class="caption-box event-media__caption">
+        <p class="caption-short">Each tile: the event's duration, its keyword-matched videos and the channels that covered it. Select a tile to go to the Content section.</p>
+        <button type="button" class="caption-toggle" aria-expanded="false" aria-controls="cap-tiles">ⓘ How to read these tiles</button>
+        <div class="caption caption-full" id="cap-tiles" hidden data-nocheck="window definitions (src/events.py)">Badge: duration of the event, from date_start to date_end, both days included (events.json, selected_events.csv). Videos: seed videos of the event, i.e. videos whose title or tags match a seed keyword, uploaded in the selection window [t0 − 2, t_end + 2] weeks, all categories (events.json n_seed_videos; keyword matches: upper estimates). Channels: covering channels, i.e. channels with at least one seed video during the event window D, all categories (stats.json cov_all_&lt;event&gt;, story_numbers.csv). Date: date_start (and date_end) of the event (events.json). Thumbnail: the event's original line illustration (or a team photo, credited under it); it carries no data.</div>
+      </div>
     </section>
 
     <!-- News-style ticker (js/ticker.js): factual items, every number from data/*.json (data-src) -->
