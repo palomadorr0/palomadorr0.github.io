@@ -36,7 +36,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5.3.2/500.css">
 
   <!-- Our stylesheet -->
-  <link rel="stylesheet" href="css/style.css?v=fun2b">
+  <link rel="stylesheet" href="css/style.css?v=fun2c">
 
   <!-- Libraries from the jsDelivr CDN, pinned to exact versions (CLAUDE.md §6).
        They are loaded as classic scripts, so they create the globals
@@ -47,10 +47,12 @@
   <script defer src="https://cdn.jsdelivr.net/npm/d3-cloud@1.2.9/build/d3.layout.cloud.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/scrollama@3.2.0/build/scrollama.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+  <!-- rough-notation (hand-drawn highlights on the numbers of the text): creates window.RoughNotation -->
+  <script defer src="https://cdn.jsdelivr.net/npm/rough-notation@0.5.1/lib/rough-notation.iife.js"></script>
 
   <!-- Our own code. Modules are deferred automatically and run
        after the deferred scripts above, so the libraries are ready. -->
-  <script type="module" src="js/main.js?v=fun2b"></script>
+  <script type="module" src="js/main.js?v=fun2c"></script>
 </head>
 <body>
 
@@ -571,6 +573,7 @@ For each event, guess how many times its usual share of weekly uploads was reach
           <h3>Libraries and fonts</h3>
           <ul class="lib-list">
             <li><a href="https://d3js.org">D3</a> 7.9.2 — ISC licence</li>
+            <li><a href="https://roughnotation.com">rough-notation</a> 0.5.1 — MIT licence</li>
             <li><a href="https://github.com/jasondavies/d3-cloud">d3-cloud</a> 1.2.9 — BSD-3-Clause licence</li>
             <li><a href="https://github.com/russellgoldenberg/scrollama">Scrollama</a> 3.2.0 — MIT licence</li>
             <li><a href="https://gsap.com">GSAP</a> 3.15.1 — Standard "no charge" licence (<a href="https://gsap.com/standard-license">gsap.com/standard-license</a>)</li>

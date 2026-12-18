@@ -2834,3 +2834,10 @@ main {
     transform: none;
   }
 }
+
+/* ---------- C. Hand-drawn highlights (js/highlights.js, rough-notation) ----------
+   The paragraph is the containing block of the marks, so they move with the text
+   when charts above are drawn. Nothing else about the paragraphs changes. */
+.story-text {
+  position: relative;
+}
