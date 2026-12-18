@@ -14,9 +14,9 @@
 //   control_pool: a separate set (main-category channels, complete weeks, ≥ 1 upload in D,
 //   no seed video in the seed window), shown as a count, not as a step of the funnel.
 
-import { eventColor, getColors } from "../theme.js?v=cl2";
-import { eventChip, onceVisible, redrawOnResize, reducedMotion } from "../ui.js?v=cl2";
-import { loadJSON } from "../data.js?v=cl2";
+import { eventColor, getColors } from "../theme.js?v=final1";
+import { eventChip, onceVisible, redrawOnResize, reducedMotion } from "../ui.js?v=final1";
+import { loadJSON } from "../data.js?v=final1";
 
 const d3 = window.d3;
 const fmtInt = d3.format(",");

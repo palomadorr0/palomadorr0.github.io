@@ -7,9 +7,9 @@
 // y = share of the main category's weekly uploads that are seed videos (steps 0–3),
 //     or "× usual share" = share / baseline_share (step 4, CLAUDE.md §1.6).
 
-import { eventColor, eventSymbolPath, getColors } from "../theme.js?v=cl2";
-import { fillLegend, hideTooltip, reducedMotion, showTooltip } from "../ui.js?v=cl2";
-import { loadJSON } from "../data.js?v=cl2";
+import { eventColor, eventSymbolPath, getColors } from "../theme.js?v=final1";
+import { fillLegend, hideTooltip, reducedMotion, showTooltip } from "../ui.js?v=final1";
+import { loadJSON } from "../data.js?v=final1";
 
 const d3 = window.d3;
 const parse = d3.utcParse("%Y-%m-%d");
@@ -43,7 +43,7 @@ export async function initContent(root) {
   const series = events.map((ev) => buildSeries(ev, content.find((c) => c.id === ev.id), stats.numbers));
 
   fillLegend(root.querySelector(".legend"), events, { shapes: true });
-  // the caption sits under the scrollytelling block (too long for the sticky chart)
+  // the caption sits in the sticky chart card, under the chart (its full text scrolls inside, CSS)
   document.getElementById("content-caption").textContent =
     "x: weeks relative to the event; week 0 is the upload week (Monday to Sunday) that contains the event's "
     + "start date (date_start), and each exported week is placed at (week − Monday of date_start) / 7 days. "

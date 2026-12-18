@@ -38,7 +38,7 @@
   /* Accent red: buttons, progress bar, live dot only (fills, not text) */
   --accent: #ff0f2e;
   --accent-bright: #ff0f2e;
-  --accent-ink: #d0001f;    /* red text (TODO markers), AA on white */
+  --accent-ink: #d0001f;    /* red text (missing-information markers), AA on white */
   --btn-top: #e0001f;       /* glossy button gradient (white text stays AA: 5.0:1 at the top) */
   --btn-bottom: #c8001e;
   --focus: #12132b;         /* keyboard focus ring on white (white on dark, set below) */
@@ -1069,11 +1069,11 @@ main {
   border-left-color: var(--accent);
 }
 
-.section > .scrolly-caption {
-  grid-column: 1 / -1;
-  width: 100%;
-  max-width: var(--chart-width);
-  margin: var(--space-4) auto 0;
+/* Content: the caption sits in the sticky chart card, under the chart; its full text scrolls
+   inside the card so the sticky card never grows taller than the screen */
+.scrolly__graphic .scrolly-caption__full {
+  max-height: 30vh;
+  overflow-y: auto;
 }
 
 @media (max-width: 800px) {
@@ -1914,16 +1914,11 @@ main {
   padding: 0 var(--space-4) var(--space-4);
 }
 
-.accordion__body h3,
-.ai-use__title {
+.accordion__body h3 {
   margin: var(--space-4) 0 var(--space-2);
   font-family: var(--font-body);
   font-size: var(--fs-base);
   font-weight: 600;
-}
-
-.ai-use__title {
-  margin-top: var(--space-6);
 }
 
 .lib-list {
@@ -3215,12 +3210,6 @@ main {
   .section--band .step .story-text {
     transition: none;
   }
-}
-
-/* fix 6: the "AI use" block is hidden while its paragraph is empty (the team writes it) */
-.ai-use__title:has(+ .story-text:empty),
-.ai-use__title + .story-text:empty {
-  display: none;
 }
 
 /* =========================================================

@@ -5,34 +5,34 @@
 //   3. turns on the fade-in of the section titles (.reveal),
 //   4. draws each chart (one module per chart in js/charts/) when it nears the viewport.
 
-import { initReveal } from "./ui.js?v=cl2";
-import { loadJSON } from "./data.js?v=cl2";
-import { initToc } from "./toc.js?v=cl2";
-import { initLimitComments } from "./limit-comments.js?v=cl2";
-import { initCaptions } from "./captions.js?v=cl2";
-import { initTickers } from "./ticker.js?v=cl2";
-import { initSearchDemo } from "./search-demo.js?v=cl2";
-import { REPO_URL } from "./config.js?v=cl2";
-import { initStepPhotos } from "./step-photos.js?v=cl2";
-import { initHighlights } from "./highlights.js?v=cl2";
-import { buildEventMedia } from "./event-media.js?v=cl2";
-import { initPhotos } from "./photos.js?v=cl2";
-import { initHero } from "./charts/hero.js?v=cl2";
-import { initStats } from "./charts/stats.js?v=cl2";
-import { initTimeline } from "./charts/timeline.js?v=cl2";
-import { initContent } from "./charts/content.js?v=cl2";
-import { initCategories } from "./charts/categories.js?v=cl2";
-import { initTopics } from "./charts/topics.js?v=cl2";
-import { initWords } from "./charts/words.js?v=cl2";
-import { initWindowToggle } from "./charts/window-toggle.js?v=cl2";
-import { initBeeswarm } from "./charts/beeswarm.js?v=cl2";
-import { initGauge } from "./charts/gauge.js?v=cl2";
-import { initFunnel } from "./charts/funnel.js?v=cl2";
-import { initCreators } from "./charts/creators.js?v=cl2";
-import { initGame } from "./charts/game.js?v=cl2";
-import { initProfiles } from "./charts/profiles.js?v=cl2";
-import { initMatrix } from "./charts/matrix.js?v=cl2";
-import { initValidation } from "./charts/validation.js?v=cl2";
+import { initReveal } from "./ui.js?v=final1";
+import { loadJSON } from "./data.js?v=final1";
+import { initToc } from "./toc.js?v=final1";
+import { initLimitComments } from "./limit-comments.js?v=final1";
+import { initCaptions } from "./captions.js?v=final1";
+import { initTickers } from "./ticker.js?v=final1";
+import { initSearchDemo } from "./search-demo.js?v=final1";
+import { REPO_URL } from "./config.js?v=final1";
+import { initStepPhotos } from "./step-photos.js?v=final1";
+import { initHighlights } from "./highlights.js?v=final1";
+import { buildEventMedia } from "./event-media.js?v=final1";
+import { initPhotos } from "./photos.js?v=final1";
+import { initHero } from "./charts/hero.js?v=final1";
+import { initStats } from "./charts/stats.js?v=final1";
+import { initTimeline } from "./charts/timeline.js?v=final1";
+import { initContent } from "./charts/content.js?v=final1";
+import { initCategories } from "./charts/categories.js?v=final1";
+import { initTopics } from "./charts/topics.js?v=final1";
+import { initWords } from "./charts/words.js?v=final1";
+import { initWindowToggle } from "./charts/window-toggle.js?v=final1";
+import { initBeeswarm } from "./charts/beeswarm.js?v=final1";
+import { initGauge } from "./charts/gauge.js?v=final1";
+import { initFunnel } from "./charts/funnel.js?v=final1";
+import { initCreators } from "./charts/creators.js?v=final1";
+import { initGame } from "./charts/game.js?v=final1";
+import { initProfiles } from "./charts/profiles.js?v=final1";
+import { initMatrix } from "./charts/matrix.js?v=final1";
+import { initValidation } from "./charts/validation.js?v=final1";
 
 // ---------- 1. Check the libraries ----------
 // The <script> tags in index.html put each library on `window`.
@@ -178,14 +178,16 @@ initToc(startChartsIn);
 // ---------- 5b. Limits shown as pinned comments (pure styling, js/limit-comments.js) ----------
 initLimitComments();
 
-// ---------- 6. Reproducibility line in the footer (data/meta.json) ----------
+// ---------- 6. Reproducibility line in the footer (date: data/meta.json, link: js/config.js) ----------
 loadJSON("meta").then((m) => {
   const el = document.getElementById("repro");
   if (!el) return;
-  el.textContent = `Reproducibility: data exported on ${m.exported} from the ADA analysis repository at commit ` +
-    `${m.ada_commit.slice(0, 7)} (${m.ada_commit_date})` +
-    (m.ada_dirty ? `, with ${m.ada_dirty_paths} uncommitted change(s)` : "") + ".";
-  el.title = `Full commit: ${m.ada_commit}`;
+  const a = document.createElement("a");
+  a.href = REPO_URL;
+  a.target = "_blank";
+  a.rel = "noopener";
+  a.textContent = "team repository";
+  el.replaceChildren(`Data exported on ${m.exported} from the results/ folder of the `, a, ".");
 }).catch((err) => console.error("meta.json", err));
 
 // ---------- 7. Event video tiles (photo or illustration), then team photos (assets/img/photos/photos.json, PHOTOS.md) ----------
@@ -194,16 +196,7 @@ Promise.all([loadJSON("events"), loadJSON("stats")]).then(([events, stats]) => P
   initPhotos(events),
 ])).catch((err) => console.error("event tiles / photos", err));
 
-// ---------- 8. Repository links (js/config.js REPO_URL; TODO stays visible while it is empty) ----------
-if (REPO_URL) {
-  document.querySelectorAll("[data-repo-link]").forEach((a) => {
-    a.href = REPO_URL;
-    a.classList.remove("todo-link");
-    a.removeAttribute("title");
-    a.querySelector(".todo")?.remove();
-    a.target = "_blank";
-    a.rel = "noopener";
-  });
-}
+// ---------- 8. Repository links (js/config.js REPO_URL, also written in the HTML) ----------
+document.querySelectorAll("[data-repo-link]").forEach((a) => { a.href = REPO_URL; });
 
 console.log("ready");

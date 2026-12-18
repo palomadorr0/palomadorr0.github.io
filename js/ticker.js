@@ -4,7 +4,7 @@
 // it pauses on hover, on keyboard focus and with the Pause button.
 // With prefers-reduced-motion: nothing moves, the items are shown as a static list.
 
-import { reducedMotion } from "./ui.js?v=cl2";
+import { reducedMotion } from "./ui.js?v=final1";
 
 const SPEED = 50;   // pixels per second
 

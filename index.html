@@ -38,7 +38,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5.3.2/500.css">
 
   <!-- Our stylesheet -->
-  <link rel="stylesheet" href="css/style.css?v=cl2">
+  <link rel="stylesheet" href="css/style.css?v=final1">
 
   <!-- Libraries from the jsDelivr CDN, pinned to exact versions (CLAUDE.md §6).
        They are loaded as classic scripts, so they create the globals
@@ -56,11 +56,11 @@
 
   <!-- Our own code. Modules are deferred automatically and run
        after the deferred scripts above, so the libraries are ready. -->
-  <script type="module" src="js/main.js?v=cl2"></script>
+  <script type="module" src="js/main.js?v=final1"></script>
 
   <!-- FUN TEXTURE: delete or comment these 2 lines to remove -->
-  <link rel="stylesheet" href="css/texture.css?v=cl2">
-  <script type="module" src="js/texture.js?v=cl2"></script>
+  <link rel="stylesheet" href="css/texture.css?v=final1">
+  <script type="module" src="js/texture.js?v=final1"></script>
 </head>
 <body>
 
@@ -71,7 +71,7 @@
     <nav class="topbar__links" aria-label="Resources">
       <span class="topbar__label">Resources</span>
       <a href="https://zenodo.org/records/4650046" target="_blank" rel="noopener">Dataset</a>
-      <a href="#" class="todo-link" data-repo-link title="TODO: GitHub repository link">GitHub <span class="todo">TODO</span></a>
+      <a href="https://github.com/epfl-ada/ada2026-ada-2026-project-group-32" data-repo-link target="_blank" rel="noopener">GitHub</a>
     </nav>
 
     <!-- Scroll progress drawn as a video scrubber: played part, one gap per chapter
@@ -285,12 +285,12 @@ For each event, guess how many times its usual share of weekly uploads was reach
           <h3 class="figure__title">Weekly share of event videos around each event</h3>
           <ul class="legend"></ul>
           <div class="figure__chart"></div>
+          <figcaption class="caption-box">
+            <p class="caption-short">Weekly share of event videos in each event's main category, before, during and after the event.</p>
+            <button type="button" class="caption-toggle" aria-expanded="false" aria-controls="content-caption">ⓘ How to read this chart</button>
+            <div class="caption caption-full scrolly-caption__full" id="content-caption" tabindex="0" hidden></div>
+          </figcaption>
         </figure>
-      </div>
-      <div class="caption-box scrolly-caption">
-        <p class="caption-short">Weekly share of event videos in each event's main category, before, during and after the event.</p>
-        <button type="button" class="caption-toggle" aria-expanded="false" aria-controls="content-caption">ⓘ How to read this chart</button>
-        <div class="caption caption-full" id="content-caption" hidden></div>
       </div>
 
       <!-- Categories (js/charts/categories.js) -->
@@ -610,7 +610,7 @@ For each event, guess how many times its usual share of weekly uploads was reach
           <p>YouNiverse (Ribeiro &amp; West, ICWSM 2021), Zenodo record
             <a href="https://zenodo.org/records/4650046">4650046</a>.</p>
           <h3>Analysis code</h3>
-          <p>Team repository: <a href="#" class="todo-link" data-repo-link title="TODO: team repository link">link <span class="todo">TODO: team repository URL (QUESTIONS.md #5)</span></a></p>
+          <p>Team repository: <a href="https://github.com/epfl-ada/ada2026-ada-2026-project-group-32" data-repo-link target="_blank" rel="noopener">github.com/epfl-ada/ada2026-ada-2026-project-group-32</a></p>
           <h3>Libraries and fonts</h3>
           <ul class="lib-list">
             <li><a href="https://d3js.org">D3</a> 7.9.2 — ISC licence</li>
@@ -626,10 +626,6 @@ For each event, guess how many times its usual share of weekly uploads was reach
           <p class="caption">Licences as declared in each package's package.json on jsDelivr. All libraries are loaded from cdn.jsdelivr.net with pinned versions.</p>
         </div>
       </details>
-
-      <h3 class="ai-use__title">AI use</h3>
-      <!-- TEXTE ÉQUIPE : the team's declaration of AI use, following the course policy -->
-      <p class="story-text"></p>
     </section>
 
   </main>
@@ -644,8 +640,8 @@ For each event, guess how many times its usual share of weekly uploads was reach
       <p class="photo-credits__title">Photo credits</p>
       <ul></ul>
     </div>
-    <!-- Filled by js/main.js from data/meta.json (written by tools/export_data.py). -->
-    <p class="repro" id="repro" data-nocheck="export date and commit hash"></p>
+    <!-- Filled by js/main.js: export date from data/meta.json, link from js/config.js REPO_URL. -->
+    <p class="repro" id="repro" data-nocheck="export date"></p>
   </footer>
 
 </body>
