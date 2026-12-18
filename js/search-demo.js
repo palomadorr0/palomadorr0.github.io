@@ -5,10 +5,10 @@
 // n_seed_videos, checked by tools/check_numbers.py); this module only reveals them.
 // Reduced motion: no typing, no dropdown, all result lines shown at once (final state).
 
-import { reducedMotion } from "./ui.js?v=colors1";
-import { loadJSON } from "./data.js?v=colors1";
-import { eventThumb, dateLabel } from "./event-media.js?v=colors1";
-import { creditLine } from "./photos.js?v=colors1";
+import { reducedMotion } from "./ui.js?v=fun5e";
+import { loadJSON } from "./data.js?v=fun5e";
+import { eventThumb, dateLabel } from "./event-media.js?v=fun5e";
+import { creditLine } from "./photos.js?v=fun5e";
 
 const TYPE_MS = 75;
 const PAUSE_MS = 1100;

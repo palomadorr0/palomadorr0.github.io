@@ -1,0 +1,117 @@
+/* =========================================================
+   texture.css — OPTIONAL "fun texture" layer (film grain, glow blobs, stickers, tilt).
+   Loaded by ONE block in index.html ("FUN TEXTURE"), together with js/texture.js.
+   Nothing else depends on this file: delete that block (see REMOVE_TEXTURE.md) and the site
+   looks exactly as before. Colors: only the CSS variables of css/style.css (:root).
+   Text contrast is unchanged: grain and blobs are drawn BEHIND the content of dark sections.
+   ========================================================= */
+
+/* ---------- dark sections: containers for grain and blobs ---------- */
+.section--hero,
+.section--dark {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;            /* blobs never cause horizontal scroll (clip keeps sticky elements working) */
+}
+
+/* subtle film grain (SVG noise, no image file), behind the content */
+.section--hero::before,
+.section--dark::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.09;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  background-size: 160px 160px;
+}
+
+/* large blurred glow blobs (added by js/texture.js), drifting slowly */
+.tx-blob {
+  position: absolute;
+  z-index: -2;
+  width: 46vmax;
+  height: 46vmax;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.32;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.tx-blob--1 { top: -18vmax; left: -14vmax; background: var(--accent); }
+.tx-blob--2 { bottom: -20vmax; right: -12vmax; background: var(--glow-purple); opacity: 0.6; }
+.tx-blob--3 { top: 35%; left: 45%; width: 30vmax; height: 30vmax; background: var(--c-gaming-bright); opacity: 0.18; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .tx-blob--1 { animation: tx-drift-1 38s ease-in-out infinite alternate; }
+  .tx-blob--2 { animation: tx-drift-2 46s ease-in-out infinite alternate; }
+  .tx-blob--3 { animation: tx-drift-3 52s ease-in-out infinite alternate; }
+}
+
+@keyframes tx-drift-1 { to { transform: translate(14vmax, 10vmax) scale(1.1); } }
+@keyframes tx-drift-2 { to { transform: translate(-12vmax, -8vmax) scale(0.92); } }
+@keyframes tx-drift-3 { to { transform: translate(-18vmax, 6vmax) scale(1.15); } }
+
+/* ---------- stickers: eyebrows, event chips, main buttons ---------- */
+.section-eyebrow {
+  border-width: 3px;
+  box-shadow: 4px 4px 0 var(--accent), 0 6px 14px rgba(10, 10, 40, 0.25);
+}
+
+.event-chip {
+  border-width: 2.5px;
+  box-shadow: 2px 2px 0 var(--text-dark), inset 0 1px 0 #ffffff;
+  transform: rotate(-1.5deg);
+}
+
+li:nth-child(even) > .event-chip {
+  transform: rotate(1.5deg);
+}
+
+.btn {
+  outline: 2.5px solid var(--text-dark);
+  outline-offset: 0;
+  box-shadow: 3px 3px 0 var(--text-dark), 0 4px 14px rgba(255, 15, 46, 0.4);
+  transform: rotate(-1deg);
+}
+
+.btn:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .section-eyebrow:hover,
+  .event-chip:hover,
+  .btn:hover:not(:disabled) {
+    animation: tx-wiggle 0.45s ease-in-out;
+  }
+}
+
+@keyframes tx-wiggle {
+  0%, 100% { rotate: 0deg; }
+  25% { rotate: -3deg; }
+  75% { rotate: 3deg; }
+}
+
+/* ---------- cards and video tiles tilt toward the cursor (js/texture.js sets the angles) ---------- */
+.tx-tilt {
+  transform: perspective(900px) rotateX(var(--tx-rx, 0deg)) rotateY(var(--tx-ry, 0deg));
+  transition: transform 0.15s ease-out;
+}
+
+.vtile.tx-tilt:hover,
+.vtile.tx-tilt:focus-within {
+  transform: perspective(900px) translateY(-4px) rotateX(var(--tx-rx, 0deg)) rotateY(var(--tx-ry, 0deg));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tx-tilt,
+  .vtile.tx-tilt:hover,
+  .vtile.tx-tilt:focus-within {
+    transform: none;
+  }
+}
