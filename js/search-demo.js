@@ -31,7 +31,7 @@ export async function initSearchDemo() {
       "Each result row: thumbnail = the event's photo (credited under the row) or its original illustration; "
       + "badge = duration of the event (date_start to date_end, both included); channels = covering channels "
       + "(at least one seed video during the event window D, all categories; stats.json cov_all_<event>). "
-      + "Videos = seed videos of each event: videos whose title or tags match one of the event's seed "
+      + "Videos = seed videos of each event: videos whose title, tags or description match one of the event's seed "
       + "keywords, uploaded in its selection window [t0 − 2, t_end + 2] weeks, all categories "
       + "(events.json n_seed_videos = selected_events.csv n_seed_videos_window). Keyword matches are upper "
       + "estimates (manual precision below 1, see Limits). The typed text is a label, not the exact query. "
