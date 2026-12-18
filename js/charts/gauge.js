@@ -6,10 +6,10 @@
 // Needle = observed_pct. Same scale for the 3 dials and both windows: symmetric around 0,
 // up to the largest exported |value| rounded up to a multiple of 5.
 
-import { eventColor, getColors } from "../theme.js?v=fun6j";
-import { eventChip, onceVisible, redrawOnResize, reducedMotion } from "../ui.js?v=fun6j";
-import { WINDOW_LABEL, getWindow, onWindowChange } from "./window-toggle.js?v=fun6j";
-import { loadJSON } from "../data.js?v=fun6j";
+import { eventColor, getColors } from "../theme.js?v=fun6l";
+import { eventChip, onceVisible, redrawOnResize, reducedMotion } from "../ui.js?v=fun6l";
+import { WINDOW_LABEL, getWindow, onWindowChange } from "./window-toggle.js?v=fun6l";
+import { loadJSON } from "../data.js?v=fun6l";
 
 const d3 = window.d3;
 const fmtPct = (v) => `${d3.format("+.1f")(v)}%`;

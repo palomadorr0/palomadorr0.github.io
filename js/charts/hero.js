@@ -2,9 +2,9 @@
 // that are seed videos of the event (data/content_weekly.json, set "seed").
 // One line per event, shared time axis and shared y axis starting at 0.
 
-import { eventColor, getColors, eventSymbolPath } from "../theme.js?v=fun6j";
-import { fillLegend, redrawOnResize, reducedMotion } from "../ui.js?v=fun6j";
-import { loadJSON } from "../data.js?v=fun6j";
+import { eventColor, getColors, eventSymbolPath } from "../theme.js?v=fun6l";
+import { fillLegend, redrawOnResize, reducedMotion } from "../ui.js?v=fun6l";
+import { loadJSON } from "../data.js?v=fun6l";
 
 const d3 = window.d3;
 const parseDate = d3.utcParse("%Y-%m-%d");
@@ -284,4 +284,12 @@ function showWeek(i) {
   if (player.fill) player.fill.style.transform = `scaleX(${f})`;
   if (player.knob) player.knob.style.left = `${f * 100}%`;
   if (player.time) player.time.textContent = fmtWeekOf(w);
+}
+
+// fun6 L: the end screen's "Replay the story" plays the hero chart again from the first week
+// (nothing in reduced motion: the button is hidden and the lines are already full).
+export function replayHero() {
+  if (!playback.btn) return;
+  stopPlayback("idle");
+  startPlayback(0);
 }

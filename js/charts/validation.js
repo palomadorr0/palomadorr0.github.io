@@ -5,9 +5,9 @@
 // x from 0 to 1. One row per stratum, one marker per event (event colour + event shape, so colour is
 // not the only cue), "n = labelled" per marker.
 
-import { eventColor, eventSymbolPath, getColors } from "../theme.js?v=fun6j";
-import { fillLegend, hideTooltip, redrawOnResize, showTooltip } from "../ui.js?v=fun6j";
-import { loadJSON } from "../data.js?v=fun6j";
+import { eventColor, eventSymbolPath, getColors } from "../theme.js?v=fun6l";
+import { fillLegend, hideTooltip, redrawOnResize, showTooltip } from "../ui.js?v=fun6l";
+import { loadJSON } from "../data.js?v=fun6l";
 
 const d3 = window.d3;
 const fmt2 = d3.format(".2f");

@@ -8,8 +8,8 @@
 // covering channels' views = family 2 (run_phase9.py, post-hoc); creator uploads in A = family 1
 // (run_phase5.py, pre-registered). Content is descriptive (no test, no marker).
 
-import { hideTooltip, onceVisible, reducedMotion, showTooltip } from "../ui.js?v=fun6j";
-import { loadJSON } from "../data.js?v=fun6j";
+import { hideTooltip, onceVisible, reducedMotion, showTooltip } from "../ui.js?v=fun6l";
+import { loadJSON } from "../data.js?v=fun6l";
 
 const d3 = window.d3;
 const ALPHA = 0.05;
