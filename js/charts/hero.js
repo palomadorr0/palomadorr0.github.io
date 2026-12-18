@@ -2,13 +2,14 @@
 // that are seed videos of the event (data/content_weekly.json, set "seed").
 // One line per event, shared time axis and shared y axis starting at 0.
 
-import { eventColor, getColors, eventSymbolPath } from "../theme.js?v=fun5f";
-import { fillLegend, redrawOnResize, reducedMotion } from "../ui.js?v=fun5f";
-import { loadJSON } from "../data.js?v=fun5f";
+import { eventColor, getColors, eventSymbolPath } from "../theme.js?v=fun6h";
+import { fillLegend, redrawOnResize, reducedMotion } from "../ui.js?v=fun6h";
+import { loadJSON } from "../data.js?v=fun6h";
 
 const d3 = window.d3;
 const parseDate = d3.utcParse("%Y-%m-%d");
 const DRAW_MS = 1500;          // duration of each line drawing
+const STEP_MS = 160;           // play button: time per week (one exported week per step, nothing in between)
 
 export async function initHero(figure) {
   const [content, events] = await Promise.all([
@@ -37,17 +38,25 @@ export async function initHero(figure) {
 
   const chart = figure.querySelector(".figure__chart");
   let animate = !reducedMotion;                 // animate only the first drawing
-  const draw = () => { render(chart, series, animate); animate = false; updatePlayer(); };
+  const draw = () => {
+    render(chart, series, animate && playback.state === "idle");
+    animate = false;
+    if (playback.state === "idle" || playback.state === "ended") updatePlayer();
+    else showWeek(playback.i);                  // resize while playing or paused: same week
+  };
+  playback.series = series;
   draw();
   redrawOnResize(chart, draw);
   initPlayer(figure);
+  initPlayButton(figure);
 }
 
 // ---------------------------------------------------------------- video-player frame
 // The time bar fills as the reader scrolls through #hero (0 at the top of the page, 1 when the
 // bottom of #hero reaches the bottom of the screen); the playhead is at the same fraction of
 // the chart's time axis. Reduced motion: final state (full bar, playhead at the last week).
-const player = { x: null, top: 0, bottom: 0, svg: null, fill: null, knob: null, time: null };
+const player = { x: null, top: 0, bottom: 0, svg: null, fill: null, knob: null, time: null,
+  line: null, paths: null, labels: null };
 const fmtWeek = d3.utcFormat("%b %Y");
 
 function initPlayer(figure) {
@@ -57,6 +66,9 @@ function initPlayer(figure) {
   if (reducedMotion) { updatePlayer(); return; }
   let ticking = false;
   const onScroll = () => {
+    // the play button drives the player while it plays; a scroll while paused gives it back to the scroll
+    if (playback.state === "playing") return;
+    if (playback.state === "paused") stopPlayback("idle");
     if (ticking) return;
     ticking = true;
     requestAnimationFrame(() => { ticking = false; updatePlayer(); });
@@ -158,8 +170,14 @@ function render(container, series, animate) {
   const ph = svg.append("g").attr("class", "hero-playhead").attr("aria-hidden", "true");
   ph.append("line").attr("y1", m.top - 6).attr("y2", height - m.bottom);
   ph.append("path").attr("d", `M-5 ${m.top - 12} L5 ${m.top - 12} L0 ${m.top - 4} Z`);
+  ph.append("text").attr("class", "hero-playhead__date").attr("y", m.top - 16).attr("text-anchor", "middle");
   player.x = x;
   player.svg = svg;
+  player.line = line;
+  player.paths = paths;
+  player.labels = labels;
+  player.left = m.left;
+  player.right = width - m.right;
 
   if (!animate) return;
 
@@ -175,4 +193,95 @@ function render(container, series, animate) {
       .on("end", function () { d3.select(this).attr("stroke-dasharray", null); });
   });
   labels.transition().delay(series.length * DRAW_MS).duration(400).attr("opacity", 1);
+}
+
+// ---------------------------------------------------------------- H. play button
+// ▶ draws the three lines week by week: at step i each line is drawn through the exported
+// weeks <= weeks[i] only (straight segments between exported points, nothing in between).
+// The playhead, its date label and the time bar follow the same week. ⏸ pauses, ↺ replays.
+// Reduced motion: the button stays hidden and the lines are shown in full.
+const playback = { state: "idle", i: 0, weeks: [], timer: null, btn: null, series: [] };
+const fmtWeekOf = d3.utcFormat("%b %-d, %Y");
+const ICON = {
+  play: '<path d="M4 2.5 L13 8 L4 13.5 Z" fill="currentColor"/>',
+  pause: '<path d="M3.5 2.5 h3 v11 h-3 Z M9.5 2.5 h3 v11 h-3 Z" fill="currentColor"/>',
+  replay: '<path d="M8 2.5 a5.5 5.5 0 1 1 -5.2 3.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M1.2 2.6 L3.4 6.9 L6.6 3.6 Z" fill="currentColor"/>',
+};
+const LABEL = {
+  play: "Play: draw the lines week by week",
+  pause: "Pause",
+  replay: "Replay: draw the lines again week by week",
+};
+
+function setButton(kind) {
+  if (!playback.btn) return;
+  playback.btn.querySelector("svg").innerHTML = ICON[kind];
+  playback.btn.setAttribute("aria-label", LABEL[kind]);
+}
+
+function initPlayButton(figure) {
+  const btn = figure.querySelector(".player__btn");
+  if (!btn || reducedMotion) return;           // reduced motion: no button, full lines
+  playback.btn = btn;
+  playback.weeks = [...new Set(playback.series.flatMap((s) => s.points.map((p) => +p.week)))]
+    .sort((a, b) => a - b).map((t) => new Date(t));
+  btn.hidden = false;
+  btn.addEventListener("click", () => {
+    if (playback.state === "playing") pausePlayback();
+    else startPlayback(playback.state === "paused" ? playback.i : 0);
+  });
+}
+
+function startPlayback(from) {
+  player.paths?.interrupt();                    // the first drawing may still be running
+  player.labels?.interrupt();
+  playback.state = "playing";
+  playback.i = from;
+  setButton("pause");
+  showWeek(playback.i);
+  playback.timer = d3.interval(() => {
+    if (playback.i >= playback.weeks.length - 1) { stopPlayback("ended"); return; }
+    playback.i += 1;
+    showWeek(playback.i);
+  }, STEP_MS);
+}
+
+function pausePlayback() {
+  playback.timer?.stop();
+  playback.state = "paused";
+  setButton("play");
+}
+
+// ended: full lines and the ↺ button; idle: full lines, ▶, the scroll drives the player again
+function stopPlayback(state) {
+  playback.timer?.stop();
+  playback.state = state;
+  setButton(state === "ended" ? "replay" : "play");
+  if (player.paths) {
+    player.paths.attr("stroke-dasharray", null).attr("stroke-dashoffset", null)
+      .attr("d", (s) => player.line(s.points));
+    player.labels.attr("opacity", 1);
+  }
+  player.svg?.select(".hero-playhead__date").text("");
+  if (state === "idle") updatePlayer();
+}
+
+function showWeek(i) {
+  const w = playback.weeks[i];
+  if (!w || !player.paths) return;
+  player.paths.attr("stroke-dasharray", null).attr("stroke-dashoffset", null)
+    .attr("d", (s) => {
+      const pts = s.points.filter((p) => p.week <= w);
+      return pts.length ? player.line(pts) : null;
+    });
+  player.labels.attr("opacity", (s) => (s.peak.week <= w ? 1 : 0));
+  const px = player.x(w);
+  const label = `Week of ${fmtWeekOf(w)}`;
+  player.svg.select(".hero-playhead__date").text(label)
+    .attr("text-anchor", px < player.left + 70 ? "start" : px > player.right - 70 ? "end" : "middle");
+  player.svg.select(".hero-playhead").attr("transform", `translate(${px},0)`);
+  const f = playback.weeks.length > 1 ? i / (playback.weeks.length - 1) : 1;
+  if (player.fill) player.fill.style.transform = `scaleX(${f})`;
+  if (player.knob) player.knob.style.left = `${f * 100}%`;
+  if (player.time) player.time.textContent = fmtWeekOf(w);
 }

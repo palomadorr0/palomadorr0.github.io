@@ -38,7 +38,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5.3.2/500.css">
 
   <!-- Our stylesheet -->
-  <link rel="stylesheet" href="css/style.css?v=fun5f">
+  <link rel="stylesheet" href="css/style.css?v=fun6h">
 
   <!-- Libraries from the jsDelivr CDN, pinned to exact versions (CLAUDE.md §6).
        They are loaded as classic scripts, so they create the globals
@@ -56,11 +56,11 @@
 
   <!-- Our own code. Modules are deferred automatically and run
        after the deferred scripts above, so the libraries are ready. -->
-  <script type="module" src="js/main.js?v=fun5f"></script>
+  <script type="module" src="js/main.js?v=fun6h"></script>
 
   <!-- FUN TEXTURE: delete or comment these 2 lines to remove -->
-  <link rel="stylesheet" href="css/texture.css?v=fun5f">
-  <script type="module" src="js/texture.js?v=fun5f"></script>
+  <link rel="stylesheet" href="css/texture.css?v=fun6h">
+  <script type="module" src="js/texture.js?v=fun6h"></script>
 </head>
 <body>
 
@@ -144,10 +144,13 @@
              and a playhead moves along the chart's time axis (js/charts/hero.js). No logo. -->
         <div class="player">
           <div class="figure__chart"></div>
-          <div class="player__controls" aria-hidden="true">
-            <svg class="player__play" viewBox="0 0 16 16" width="16" height="16"><path d="M4 2.5 L13 8 L4 13.5 Z" fill="currentColor"/></svg>
-            <div class="player__bar"><div class="player__fill"></div><div class="player__knob"></div></div>
-            <span class="player__time"></span>
+          <div class="player__controls">
+            <!-- H: plays the chart week by week (js/charts/hero.js); hidden in reduced motion -->
+            <button type="button" class="player__btn" aria-label="Play: draw the lines week by week" hidden>
+              <svg class="player__play" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 2.5 L13 8 L4 13.5 Z" fill="currentColor"/></svg>
+            </button>
+            <div class="player__bar" aria-hidden="true"><div class="player__fill"></div><div class="player__knob"></div></div>
+            <span class="player__time" aria-live="off"></span>
           </div>
         </div>
         <figcaption class="caption-box">

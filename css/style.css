@@ -3652,3 +3652,48 @@ main {
     transform: none;
   }
 }
+
+/* ---------- fun6 H. Hero player play button (js/charts/hero.js) ---------- */
+.player__btn {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  margin: -0.4rem 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--on-dark);
+  cursor: pointer;
+}
+
+.player__btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.player__btn:focus-visible {
+  outline: 2px solid var(--on-dark);
+  outline-offset: 2px;
+}
+
+.player__btn[hidden] {
+  display: none;
+}
+
+.hero-playhead__date {
+  fill: var(--text);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .player__btn {
+    display: none;
+  }
+}
