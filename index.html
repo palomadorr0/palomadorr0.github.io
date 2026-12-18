@@ -141,6 +141,21 @@
       <div class="event-media" id="event-media"></div>
     </section>
 
+    <!-- News-style ticker (js/ticker.js): factual items, every number from data/*.json (data-src) -->
+    <aside class="ticker" aria-label="Key figures: data and events">
+      <span class="ticker__label" aria-hidden="true">Data</span>
+      <div class="ticker__viewport">
+        <ul class="ticker__track">
+          <li class="ticker__item"><strong>Video metadata read</strong>: <span data-src="stats.json:metadata_lines_read">72,924,794</span> records</li>
+          <li class="ticker__item"><strong>Candidate events screened</strong>: <span data-src="stats.json:numbers.n_candidates">17</span></li>
+          <li class="ticker__item"><strong>Kavanaugh–Ford hearing</strong>: <span data-src="stats.json:numbers.seed_videos_kavanaugh_ford_hearing">9,180</span> keyword-matched videos (upper estimate)</li>
+          <li class="ticker__item"><strong>FIFA World Cup 2018</strong>: <span data-src="stats.json:numbers.seed_videos_fifa_world_cup_2018">19,409</span> keyword-matched videos (upper estimate)</li>
+          <li class="ticker__item"><strong>Red Dead Redemption 2</strong>: <span data-src="stats.json:numbers.seed_videos_red_dead_redemption_2">13,046</span> keyword-matched videos (upper estimate)</li>
+        </ul>
+      </div>
+      <button type="button" class="ticker__pause" aria-pressed="false">Pause</button>
+    </aside>
+
     <section id="game" class="section">
       <header class="section-head reveal">
         <span class="section-eyebrow">04 — Game</span>
@@ -217,6 +232,20 @@ For each event, guess how many times its usual share of weekly uploads was reach
         </figcaption>
       </figure>
     </section>
+
+    <!-- News-style ticker (js/ticker.js): factual items, every number from data/*.json (data-src) -->
+    <aside class="ticker" aria-label="Key figures: content">
+      <span class="ticker__label" aria-hidden="true">Data</span>
+      <div class="ticker__viewport">
+        <ul class="ticker__track">
+          <li class="ticker__item"><strong>Kavanaugh–Ford hearing</strong>: event videos peak at ×<span data-src="stats.json:numbers.content_ratio_kavanaugh_ford_hearing">17.4</span> their usual share, back to usual <span data-src="stats.json:numbers.content_back_kavanaugh_ford_hearing">3</span> weeks after the peak</li>
+          <li class="ticker__item"><strong>FIFA World Cup 2018</strong>: event videos peak at ×<span data-src="stats.json:numbers.content_ratio_fifa_world_cup_2018">6.9</span> their usual share (<span data-src="stats.json:numbers.content_peak_fifa_world_cup_2018">10.9</span>% of Sports uploads)</li>
+          <li class="ticker__item"><strong>Red Dead Redemption 2</strong>: event videos peak at ×<span data-src="stats.json:numbers.content_ratio_red_dead_redemption_2">19.6</span> their usual share</li>
+          <li class="ticker__item"><strong>Red Dead Redemption 2</strong>: still above its usual level <span data-src="stats.json:numbers.content_obs_red_dead_redemption_2">9</span> weeks after the peak (end of data)</li>
+        </ul>
+      </div>
+      <button type="button" class="ticker__pause" aria-pressed="false">Pause</button>
+    </aside>
 
     <section id="topics" class="section">
       <header class="section-head reveal">
@@ -327,6 +356,20 @@ For each event, guess how many times its usual share of weekly uploads was reach
       <!-- TEXTE ÉQUIPE : for each event: the smallest change that could be detected (MDE, both directions) next to the observed change, as shown under each dial, and what this means for reading a null result (category-level changes below the MDE cannot be seen) -->
       <p class="story-text">Our ability to detect changes in category-level attention is limited, with minimum detectable increases ranging from approximately <span data-src="stats.json:numbers.mde_min">11</span>% to <span data-src="stats.json:numbers.mde_max">19</span>%. Only the World Cup's during-event estimate exceeded its corresponding detection threshold. Consequently, the absence of a statistically significant result should not be interpreted as evidence that no change occurred.</p>
     </section>
+
+    <!-- News-style ticker (js/ticker.js): factual items, every number from data/*.json (data-src) -->
+    <aside class="ticker" aria-label="Key figures: attention">
+      <span class="ticker__label" aria-hidden="true">Data</span>
+      <div class="ticker__viewport">
+        <ul class="ticker__track">
+          <li class="ticker__item"><strong>FIFA World Cup 2018</strong>, view share of its category during the event: <span data-src="attention.json:E08.D.category.estimate_pct">+12.8%</span> [<span data-src="attention.json:E08.D.category.ci_lo_pct">2.1%</span>, <span data-src="attention.json:E08.D.category.ci_hi_pct">24.7%</span>], p = <span data-src="attention.json:E08.D.category.p_perm">0.012</span>, Holm p = <span data-src="attention.json:E08.D.category.p_holm">0.074</span></li>
+          <li class="ticker__item"><strong>Kavanaugh–Ford hearing</strong>, view share of its category during the event: <span data-src="attention.json:E02.D.category.estimate_pct">−4.6%</span> [<span data-src="attention.json:E02.D.category.ci_lo_pct">−19.5%</span>, <span data-src="attention.json:E02.D.category.ci_hi_pct">13.1%</span>], p = <span data-src="attention.json:E02.D.category.p_perm">0.527</span>, Holm p = <span data-src="attention.json:E02.D.category.p_holm">1.000</span></li>
+          <li class="ticker__item"><strong>Red Dead Redemption 2</strong>, view share of its category during the event: <span data-src="attention.json:E12.D.category.estimate_pct">−1.7%</span> [<span data-src="attention.json:E12.D.category.ci_lo_pct">−14.6%</span>, <span data-src="attention.json:E12.D.category.ci_hi_pct">13.2%</span>], p = <span data-src="attention.json:E12.D.category.p_perm">0.716</span>, Holm p = <span data-src="attention.json:E12.D.category.p_holm">1.000</span></li>
+          <li class="ticker__item"><strong>Smallest detectable increase</strong> of a category's view share: <span data-src="stats.json:numbers.mde_min">11</span>% to <span data-src="stats.json:numbers.mde_max">19</span>%</li>
+        </ul>
+      </div>
+      <button type="button" class="ticker__pause" aria-pressed="false">Pause</button>
+    </aside>
 
     <section id="creators" class="section">
       <header class="section-head reveal">

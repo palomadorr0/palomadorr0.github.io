@@ -9,6 +9,7 @@ import { initReveal } from "./ui.js";
 import { loadJSON } from "./data.js";
 import { initToc } from "./toc.js";
 import { initCaptions } from "./captions.js";
+import { initTickers } from "./ticker.js";
 import { buildEventMedia } from "./event-media.js";
 import { initPhotos } from "./photos.js";
 import { fillEventIllustrations } from "./illustrations.js";
@@ -94,6 +95,7 @@ if ("ResizeObserver" in window) {
 
 // ---------- 2b. Collapsible chart captions ("How to read this chart") ----------
 initCaptions();
+initTickers();
 
 // ---------- 3. Reveal on scroll (skipped if the reader prefers reduced motion) ----------
 initReveal();
