@@ -12,6 +12,8 @@ Each item: what is missing or ambiguous, what was done meanwhile, what to decide
    *Step 10:* received again as placeholders ("[URL]", "[names]"): still open. Places to
    fill once known: index.html top bar GitHub link, "Analysis code" link in Methods & data,
    footer "TODO: team names".
+   *Team names received (2026-12-18) and written in the footer:* Paloma Dorr, Jacques Fournier,
+   Imane Lahrichi, Ozven Fontani. Still open: the repository URL.
 
 ## Resolved
 
