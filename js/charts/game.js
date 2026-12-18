@@ -5,9 +5,9 @@
 // shown with the rounding of story_numbers.csv (stats.json numbers content_ratio_<slug>.shown).
 // Guesses stay in page memory only: nothing is stored or sent.
 
-import { eventColor, getColors, cssVar } from "../theme.js?v=fun6l";
-import { eventChip, redrawOnResize, reducedMotion } from "../ui.js?v=fun6l";
-import { loadJSON } from "../data.js?v=fun6l";
+import { eventColor, getColors, cssVar } from "../theme.js?v=fun6m";
+import { eventChip, redrawOnResize, reducedMotion } from "../ui.js?v=fun6m";
+import { loadJSON } from "../data.js?v=fun6m";
 
 const d3 = window.d3;
 const MIN = 1;

@@ -1,7 +1,7 @@
 // ui.js — small reusable helpers for the page components.
 // Uses the globals window.gsap and window.d3 (loaded in the HTML <head>).
 
-import { EVENT_KEY, eventSymbolPath } from "./theme.js?v=fun6l";
+import { EVENT_KEY, eventSymbolPath } from "./theme.js?v=fun6m";
 
 // true when the reader asked the system for less motion
 export const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

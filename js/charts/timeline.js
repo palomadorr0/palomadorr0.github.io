@@ -5,9 +5,9 @@
 //     ±10 weeks around the event (src/events.py), used to sample the category's other videos;
 //   - typology: timing (scheduled / short notice) × duration (one-off / long).
 
-import { eventColor, getColors } from "../theme.js?v=fun6l";
-import { hideTooltip, onceVisible, redrawOnResize, reducedMotion, showTooltip, eventChip } from "../ui.js?v=fun6l";
-import { loadJSON } from "../data.js?v=fun6l";
+import { eventColor, getColors } from "../theme.js?v=fun6m";
+import { hideTooltip, onceVisible, redrawOnResize, reducedMotion, showTooltip, eventChip } from "../ui.js?v=fun6m";
+import { loadJSON } from "../data.js?v=fun6m";
 
 const d3 = window.d3;
 const parseDate = d3.utcParse("%Y-%m-%d");

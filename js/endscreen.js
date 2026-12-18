@@ -4,9 +4,9 @@
 //   Methods & data: opens the accordion and moves to it;
 //   Code: the team repository (js/config.js REPO_URL); the tile stays hidden while it is empty.
 
-import { reducedMotion } from "./ui.js?v=fun6l";
-import { replayHero } from "./charts/hero.js?v=fun6l";
-import { REPO_URL } from "./config.js?v=fun6l";
+import { reducedMotion } from "./ui.js?v=fun6m";
+import { replayHero } from "./charts/hero.js?v=fun6m";
+import { REPO_URL } from "./config.js?v=fun6m";
 
 export function initEndScreen(onJump) {
   const root = document.querySelector(".endscreen");

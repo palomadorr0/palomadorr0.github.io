@@ -9,12 +9,13 @@
 // Band behind each row = [mde_pct_down, mde_pct_up] (power_mde.csv): 95% of the placebo
 // effects are smaller than this (in absolute value, on the log scale).
 
-import { eventColor, getColors } from "../theme.js?v=fun6l";
-import { eventChip, hideTooltip, onceVisible, redrawOnResize, reducedMotion, showTooltip } from "../ui.js?v=fun6l";
-import { WINDOW_LABEL, getWindow, onWindowChange } from "./window-toggle.js?v=fun6l";
-import { loadJSON } from "../data.js?v=fun6l";
+import { eventColor, getColors } from "../theme.js?v=fun6m";
+import { eventChip, hideTooltip, onceVisible, redrawOnResize, reducedMotion, showTooltip } from "../ui.js?v=fun6m";
+import { WINDOW_LABEL, getWindow, onWindowChange } from "./window-toggle.js?v=fun6m";
+import { loadJSON } from "../data.js?v=fun6m";
 
 const d3 = window.d3;
+const COUNT_MS = 600;   // fun6 M: time each countdown number stays on screen
 const fmtPct = (v) => `${d3.format("+.1f")(v)}%`;
 const fmtP = d3.format(".3f");
 const PCT = { D: "E_D_pct", A: "E_A_pct" };
@@ -69,12 +70,45 @@ export async function initBeeswarm(figure) {
   let view = null;
   const draw = () => { view = render(chart, rows, domain, state); };
 
+  // fun6 M: a 3-2-1 countdown over the chart (COUNT_MS per number) before the event dots appear.
+  // Reduced motion: no countdown. state.revealed is set at the first click, so a second click
+  // (or Enter / Space) during the countdown does nothing. The button keeps focus: aria-disabled
+  // instead of disabled.
+  const stage = document.createElement("div");
+  stage.className = "beeswarm-stage";
+  chart.before(stage);
+  stage.appendChild(chart);
+  const overlay = document.createElement("div");
+  overlay.className = "beeswarm-countdown";
+  overlay.setAttribute("aria-hidden", "true");
+  overlay.hidden = true;
+  stage.appendChild(overlay);
+
+  const finish = () => {
+    overlay.hidden = true;
+    button.textContent = "Events shown";
+    view.reveal(!reducedMotion);
+  };
   button.addEventListener("click", () => {
     if (state.revealed) return;
     state.revealed = true;
-    button.disabled = true;
-    button.textContent = "Events shown";
-    view.reveal(!reducedMotion);
+    button.setAttribute("aria-disabled", "true");
+    if (reducedMotion) { finish(); return; }
+    let n = 3;
+    const show = () => {
+      overlay.hidden = false;
+      overlay.innerHTML = "";
+      const num = document.createElement("span");
+      num.className = "beeswarm-countdown__num";
+      num.textContent = String(n);
+      overlay.appendChild(num);
+    };
+    show();
+    const timer = setInterval(() => {
+      n -= 1;
+      if (n === 0) { clearInterval(timer); finish(); return; }
+      show();
+    }, COUNT_MS);
   });
   onWindowChange((w) => { state.win = w; if (view) view.update(true); });
 

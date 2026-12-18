@@ -3961,3 +3961,55 @@ main {
     transform: none;
   }
 }
+
+/* ---------- fun6 M. Beeswarm countdown (js/charts/beeswarm.js) ---------- */
+.beeswarm-stage {
+  position: relative;
+}
+
+.beeswarm-countdown {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  background: rgba(20, 21, 58, 0.35);
+  border-radius: var(--radius);
+  pointer-events: none;
+}
+
+.beeswarm-countdown[hidden] {
+  display: none;
+}
+
+.beeswarm-countdown__num {
+  display: grid;
+  place-items: center;
+  width: 5.5rem;
+  height: 5.5rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 3rem;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 0 0 24px rgba(255, 15, 46, 0.6);
+  animation: beeswarm-pop 0.6s ease-out both;
+}
+
+@keyframes beeswarm-pop {
+  0% { transform: scale(0.4); opacity: 0; }
+  30% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* the reveal button keeps focus once used: aria-disabled looks like disabled */
+.btn[aria-disabled="true"] {
+  border-color: var(--border);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  box-shadow: none;
+  transform: none;
+  cursor: default;
+}
