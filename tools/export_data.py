@@ -4,6 +4,7 @@ files for the website charts.
 
 Usage (from the root of this website repo):
     python tools/export_data.py --ada ../../final
+    python tools/export_data.py --ada ../../final --only words   # words.json only (no ADA code needed)
 
 The ADA repo is only READ, never modified. Nothing is re-computed, except the
 placebo distribution (data/placebo.json) and the content profile of each event
@@ -102,6 +103,31 @@ def whole(x):
 def to_bool(s):
     """CSV booleans may be read as bool or as the strings 'True'/'False'."""
     return s.astype(str).str.strip().str.lower() == "true"
+
+
+# ---------------------------------------------------------------- words (word clouds)
+def export_words(res, summary, top=40):
+    """Word clouds of #topics: expansion_terms_<event>.csv (phase 4 co-occurrence expansion),
+    rows with kept == True and is_seed_term == False, the `top` largest z. No new statistic:
+    the rows and values are those of the CSV (z = weighted log-odds with an informative
+    Dirichlet prior, Monroe, Colaresi & Quinn 2008, src/text_expansion.py)."""
+    out = {}
+    p4 = pd.read_csv(res / "phase4_summary.csv").set_index("event_id")
+    for eid, (slug, _, _) in EVENTS.items():
+        t = pd.read_csv(res / f"expansion_terms_{eid}_{slug}.csv")
+        kept = t[to_bool(t.kept) & ~to_bool(t.is_seed_term)].sort_values("z", ascending=False, kind="stable")
+        rows = kept.head(top)
+        out[eid] = {
+            "text_run": str(p4.loc[eid, "text_run"]),
+            "kept_terms_total": int(p4.loc[eid, "kept_terms"]),
+            "n_rows": int(len(t)),
+            "n_kept": int(to_bool(t.kept).sum()),
+            "n_seed_terms_excluded": int((to_bool(t.kept) & to_bool(t.is_seed_term)).sum()),
+            "n_shown": int(len(rows)),
+            "terms": [{"term": str(r.term), "z": float(r.z), "seed_docs": int(r.seed_docs),
+                       "neg_docs": int(r.neg_docs)} for r in rows.itertuples()],
+        }
+    write_json("words.json", out, sum(v["n_shown"] for v in out.values()), summary)
 
 
 # ---------------------------------------------------------------- 1. events
@@ -559,6 +585,7 @@ Effects called `E_D` / `E_A` are log differences (D = during, A = after);
 | `profiles.json` | `profiles.csv` joined with `profiles_two_levels.csv`; rules quoted from `src/profiles.py` | Object: `events`: one object per event: `profile`, `profile_note`, `profile_stability`, `profile_configs`, `creator_result`, `creator_stability`, `creator_configs`, `creator_note`, `profile_category_level`, `profile_channel_level`, `channel_profile_holm`, `differs`, plus `id`, `slug`, `main_category`; `rules`: {`doc` (module docstring), `defaults` (alpha, min_placebo of classify()), `setup` (lines defining sD, sA, cp), `rules`: list of {`profile`, `code` (the if/return lines of classify(), verbatim, in order: first match wins)}, `source`}. |
 | `meta.json` | `git` in the ADA repo (read only), date of the export | `exported` (date this export ran, YYYY-MM-DD), `ada_commit` (`git rev-parse HEAD` of the ADA repo), `ada_commit_date` (commit date), `ada_dirty` (true if the ADA repo had uncommitted changes, `git status --porcelain`), `ada_dirty_paths` (how many). Shown in the page footer ("Reproducibility"). |
 | `validation.json` | `validation_precision.csv` (E02, E08, E12), `validation_agreement.csv`, stratum labels from `src/story_figures.py` STRATUM | `strata`: list of {`stratum`, `label`}; `precision`: list of {`id`, `stratum`, `labelled`, `unlabelled`, `precision` (0–1), `wilson_lo`, `wilson_hi` (Wilson 95% interval)}; `agreement`: list of {`scope`, `annotator_C_file`, `n_rows`, `measure`, `value`}. |
+| `words.json` | `expansion_terms_<event>.csv` (phase 4 co-occurrence expansion, `src/text_expansion.py`), `phase4_summary.csv` | Per event id: `text_run` (text used: `title+tags` or with description, phase4_summary.csv), `kept_terms_total` (all kept terms, phase4_summary.csv `kept_terms`; the CSV lists only the highest-z rows), `n_rows` (rows of the CSV), `n_kept` (rows of the CSV with `kept` == True), `n_seed_terms_excluded` (kept rows with `is_seed_term` == True, left out), `n_shown`; `terms`: the top 40 kept non-seed terms by `z`, list of {`term`, `z` (weighted log-odds score with an informative Dirichlet prior, Monroe, Colaresi & Quinn 2008: seed videos vs a sample of main-category videos of the same weeks), `seed_docs` (seed videos containing the term), `neg_docs` (sampled main-category videos containing the term)}. Word clouds of #topics. |
 """
 
 
@@ -566,6 +593,9 @@ Effects called `E_D` / `E_A` are log differences (D = during, A = after);
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--ada", required=True, help="path to the ADA analysis repo (read only)")
+    ap.add_argument("--only", choices=["words"],
+                    help="export only this file (words.json: a plain CSV reformatting, needs no ADA code) "
+                         "and data/README.md; the other files are left as they are")
     args = ap.parse_args()
     ada = Path(args.ada).expanduser().resolve()
     res = ada / "results" / "events"
@@ -574,6 +604,12 @@ def main():
     OUT.mkdir(exist_ok=True)
 
     summary = []
+    if args.only == "words":
+        export_words(res, summary)
+        (OUT / "README.md").write_text(README, encoding="utf-8")
+        for name, kb, n in summary:
+            print(f"{name:<22}{kb:>10.1f} KB{n:>10} records")
+        return
     # the recomputed parts run first: if a sanity check fails, nothing is written
     adac = load_ada(ada)
     profiles = recompute_content(adac, res)
@@ -587,11 +623,12 @@ def main():
     export_creators(res, summary)
     export_profiles(res, summary, ada)
     export_validation(res, ada, summary)
+    export_words(res, summary)
     export_meta(ada, summary)
     (OUT / "README.md").write_text(README, encoding="utf-8")
 
     order = ["events.json", "stats.json", "content_weekly.json", "categories.json", "topics.json",
-             "attention.json", "placebo.json", "creators.json", "profiles.json", "validation.json", "meta.json"]
+             "attention.json", "placebo.json", "creators.json", "profiles.json", "validation.json", "words.json", "meta.json"]
     summary.sort(key=lambda s: order.index(s[0]))
     print(f"\n{'file':<22}{'size (KB)':>10}{'records':>10}")
     print("-" * 42)

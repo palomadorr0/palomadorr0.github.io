@@ -53,6 +53,8 @@ Profiles, matrix, limits (step 9):
     the result files.
 The charts check the drawn positions against these values with console.assert.
 
+Word clouds: words.json == the top 40 kept, non-seed rows by z of expansion_terms_<event>.csv.
+
 Warnings (not failures): numbers written in the page's prose without a data-src (step 10).
 Every text block (p, li, h1–h6, figcaption, td, th, summary, label) is scanned, except
 "TEAM TEXT: …" placeholders, the text inside data-src elements, scripts / styles / SVG, the section
@@ -184,6 +186,35 @@ def check_topic_sums(ada):
               f"topics_weekly.csv sum = {csv_sum.get(ev['id'])}  summary n_videos = {ev['summary']['n_videos']}")
         if not ok:
             failures.append(ev["id"])
+    return failures
+
+
+def check_words(ada):
+    """Word clouds (#topics): words.json == expansion_terms_<event>.csv, rows with kept == True and
+    is_seed_term == False, top 40 by z, same term / z / seed_docs / neg_docs (z to 1e-4)."""
+    words = json.loads((DATA / "words.json").read_text(encoding="utf-8"))
+    events = json.loads((DATA / "events.json").read_text(encoding="utf-8"))
+    failures = []
+    for ev in events:
+        path = ada / "results" / "events" / f"expansion_terms_{ev['id']}_{ev['slug']}.csv"
+        if not path.exists():
+            print(f"FAIL words: {path} not found (use --ada)")
+            failures.append(f"words {ev['id']}")
+            continue
+        with path.open(encoding="utf-8") as f:
+            rows = [r for r in csv.DictReader(f)
+                    if r["kept"].strip().lower() == "true" and r["is_seed_term"].strip().lower() != "true"]
+        rows.sort(key=lambda r: -float(r["z"]))
+        want = rows[:40]
+        got = words[ev["id"]]["terms"]
+        ok = len(got) == len(want) == words[ev["id"]]["n_shown"] and all(
+            g["term"] == w["term"] and abs(g["z"] - float(w["z"])) < 1e-4
+            and g["seed_docs"] == int(w["seed_docs"]) and g["neg_docs"] == int(w["neg_docs"])
+            for g, w in zip(got, want))
+        print(f"{'OK  ' if ok else 'FAIL'} words.json:{ev['id']}  {len(got)} terms == top {len(want)} kept, "
+              f"non-seed rows of {path.name} by z")
+        if not ok:
+            failures.append(f"words {ev['id']}")
     return failures
 
 
@@ -487,7 +518,7 @@ def main():
     ada = Path(args.ada).resolve()
     ratio_failures = (check_content_ratios() + check_topic_sums(ada) + check_attention(ada)
                       + check_creators(ada) + check_game(ada) + check_profiles(ada) + check_matrix(ada)
-                      + check_validation(ada))
+                      + check_validation(ada) + check_words(ada))
     parser = DataSrcParser()
     parser.feed(PAGE.read_text(encoding="utf-8"))
     cache, failures = {}, []
@@ -506,7 +537,7 @@ def main():
 
     failures += ratio_failures
     warnings = prose_number_warnings()
-    print(f"\n{len(parser.found)} data-src value(s), content ratios, topic sums, attention, creators, game, profiles, matrix and validation checked, "
+    print(f"\n{len(parser.found)} data-src value(s), content ratios, topic sums, attention, creators, game, profiles, matrix, validation and words checked, "
           f"{len(failures)} failure(s), {len(warnings)} warning(s) (numbers in prose without data-src).")
     if failures:
         sys.exit(1)

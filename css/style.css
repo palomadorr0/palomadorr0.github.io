@@ -2266,3 +2266,56 @@ main {
     max-height: 40px;
   }
 }
+
+/* ---------- 17. Word clouds (#topics, js/charts/words.js) ---------- */
+.words-chart {
+  min-height: 0;
+}
+
+.words-chart svg {
+  display: block;
+  height: auto;
+}
+
+.words__word {
+  cursor: default;
+}
+
+.words__word:hover {
+  opacity: 0.7;
+}
+
+.words-table {
+  margin-top: var(--space-3);
+  font-size: var(--fs-sm);
+}
+
+.words-table summary {
+  cursor: pointer;
+  color: var(--text-muted);
+}
+
+.words-table summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.words-table table {
+  margin-top: var(--space-2);
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-xs);
+}
+
+.words-table th,
+.words-table td {
+  padding: var(--space-1) var(--space-3);
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+}
+
+.words-table th:first-child,
+.words-table td:first-child {
+  text-align: left;
+}

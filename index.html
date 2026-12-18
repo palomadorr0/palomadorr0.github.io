@@ -41,6 +41,8 @@
        window.d3, window.scrollama and window.gsap.
        "defer" means: download now, run after the HTML is parsed. -->
   <script defer src="https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js"></script>
+  <!-- d3-cloud (word clouds, #topics): attaches d3.layout.cloud to the d3 global loaded just above -->
+  <script defer src="https://cdn.jsdelivr.net/npm/d3-cloud@1.2.9/build/d3.layout.cloud.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/scrollama@3.2.0/build/scrollama.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
 
@@ -223,6 +225,27 @@ For each event, guess how many times its usual share of weekly uploads was reach
       </header>
       <!-- TEXTE ÉQUIPE : which topics and terms appear in event videos over the weeks (data/topics.json) -->
       <p class="story-text">Beyond the volume of uploads, we explore what creators actually discuss using topic modelling applied to video titles and tags. We identify six topics per event and track their evolution over time. These topics should be interpreted as exploratory patterns, as their composition depends on the modelling method.</p>
+      <!-- Word clouds (js/charts/words.js) -->
+      <figure class="figure" id="chart-words">
+        <h3 class="figure__title">Co-occurring words of each event's videos (weighted log-odds z)</h3>
+        <div class="figure__controls">
+          <div class="tabs" id="words-tabs" aria-label="Event"></div>
+        </div>
+        <div class="figure__chart words-chart" id="words-chart" role="tabpanel"></div>
+        <details class="words-table">
+          <summary>Show the words as a table</summary>
+          <table>
+            <thead><tr><th scope="col">word</th><th scope="col">z</th><th scope="col">seed_docs</th><th scope="col">neg_docs</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </details>
+        <figcaption class="caption-box">
+          <p class="caption-short">The words that appear most distinctively in each event's videos; bigger word = higher score. Seed keywords are left out.</p>
+          <button type="button" class="caption-toggle" aria-expanded="false" aria-controls="cap-words">ⓘ How to read this chart</button>
+          <div class="caption caption-full" id="cap-words" hidden></div>
+        </figcaption>
+      </figure>
+
       <!-- Topics (js/charts/topics.js) -->
       <figure class="figure" id="chart-topics-figure">
         <h3 class="figure__title">Topics of the event videos, week by week</h3>
@@ -472,6 +495,7 @@ For each event, guess how many times its usual share of weekly uploads was reach
           <h3>Libraries and fonts</h3>
           <ul class="lib-list">
             <li><a href="https://d3js.org">D3</a> 7.9.2 — ISC licence</li>
+            <li><a href="https://github.com/jasondavies/d3-cloud">d3-cloud</a> 1.2.9 — BSD-3-Clause licence</li>
             <li><a href="https://github.com/russellgoldenberg/scrollama">Scrollama</a> 3.2.0 — MIT licence</li>
             <li><a href="https://gsap.com">GSAP</a> 3.15.1 — Standard "no charge" licence (<a href="https://gsap.com/standard-license">gsap.com/standard-license</a>)</li>
             <li><a href="https://fontsource.org/fonts/archivo">Archivo</a>, <a href="https://fontsource.org/fonts/ibm-plex-sans">IBM Plex Sans</a>, <a href="https://fontsource.org/fonts/ibm-plex-mono">IBM Plex Mono</a> (Fontsource packages 5.3.1 / 5.3.1 / 5.3.2) — SIL Open Font License 1.1</li>

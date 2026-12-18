@@ -18,6 +18,7 @@ import { initTimeline } from "./charts/timeline.js";
 import { initContent } from "./charts/content.js";
 import { initCategories } from "./charts/categories.js";
 import { initTopics } from "./charts/topics.js";
+import { initWords } from "./charts/words.js";
 import { initWindowToggle } from "./charts/window-toggle.js";
 import { initBeeswarm } from "./charts/beeswarm.js";
 import { initGauge } from "./charts/gauge.js";
@@ -107,6 +108,7 @@ const charts = [
   ["chart-game", initGame],
   ["chart-content", initContent],
   ["chart-categories", initCategories],
+  ["chart-words", initWords],
   ["chart-topics-figure", initTopics],
   ["attention-controls", initWindowToggle],
   ["chart-beeswarm", initBeeswarm],
