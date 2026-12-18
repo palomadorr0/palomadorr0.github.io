@@ -2,8 +2,8 @@
 // Values from data/stats.json; the displayed text is the "shown" value of
 // story_numbers.csv when it exists (CLAUDE.md §1.6), otherwise d3.format(",").
 
-import { animateNumber, eventChip } from "../ui.js?v=fun6i";
-import { loadJSON } from "../data.js?v=fun6i";
+import { animateNumber, eventChip } from "../ui.js?v=fun6j";
+import { loadJSON } from "../data.js?v=fun6j";
 
 const d3 = window.d3;
 const fmt = d3.format(",");

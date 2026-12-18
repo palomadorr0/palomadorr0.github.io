@@ -5,8 +5,8 @@
 // Metadata: seed videos (events.json n_seed_videos) · covering channels (stats.json cov_all_<slug>)
 // · date. Numbers are rendered from the JSON and carry their data-src. The title links to #content.
 
-import { illustrationImg } from "./illustrations.js?v=fun6i";
-import { photoFor, creditLine, applyFocus } from "./photos.js?v=fun6i";
+import { illustrationImg } from "./illustrations.js?v=fun6j";
+import { photoFor, creditLine, applyFocus } from "./photos.js?v=fun6j";
 
 const d3 = window.d3;
 const DAY = 24 * 3600 * 1000;

@@ -3752,3 +3752,97 @@ main {
     overflow-y: auto;
   }
 }
+
+/* ---------- fun6 J. Limits as pinned comments (js/limit-comments.js) ---------- */
+.limits-list--comments {
+  padding-left: 0;
+  list-style: none;
+}
+
+.limit-comment {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 4px 14px rgba(10, 10, 40, 0.06);
+}
+
+.limit-comment > * {
+  grid-column: 2;
+}
+
+.limit-comment > .limit-comment__avatar {
+  grid-column: 1;
+  grid-row: 1 / span 4;
+  align-self: start;
+}
+
+.limit-comment__avatar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0.3rem;
+  border-radius: 50%;
+  background: var(--band-purple);
+  color: var(--on-dark);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.limit-comment__avatar[data-n="1"] {
+  grid-template-columns: 1fr;
+  font-size: var(--fs-sm);
+}
+
+.limit-comment__pinned {
+  margin: 0 0 var(--space-1);
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+}
+
+.limit-comment .limits-list__title {
+  margin-bottom: var(--space-1);
+  font-weight: 700;
+}
+
+.limit-comment .story-text {
+  margin: 0;
+}
+
+.limit-comment__reply {
+  justify-self: start;
+  margin-top: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: 999px;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.limit-comment__reply:hover,
+.limit-comment__reply:focus-visible {
+  background: var(--surface-2);
+  text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+  .limit-comment {
+    padding: var(--space-3);
+    column-gap: var(--space-2);
+  }
+
+  .limit-comment__avatar {
+    width: 2rem;
+    height: 2rem;
+    padding: 0.2rem;
+    font-size: 0.55rem;
+  }
+}
