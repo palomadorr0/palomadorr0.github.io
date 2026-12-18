@@ -1,13 +1,13 @@
 // highlights.js — hand-drawn highlighter marks (rough-notation) on the numbers of the team's
 // paragraphs: up to two [data-src] spans per .story-text paragraph (never p-values or interval
 // bounds) are highlighted when they enter
-// the viewport, in its event's color (from the data-src path), otherwise in the accent color;
+// the viewport, in its event's color (from the data-src path), otherwise in the neutral highlighter color (--marker);
 // on the dark opening and the color bands, a translucent dark marker.
 // No markup is added to the HTML: the library draws an SVG next to the span at runtime.
 // Reduced motion: all marks are drawn at once, without animation (final state).
 
-import { cssVar } from "./theme.js?v=fix3";
-import { reducedMotion } from "./ui.js?v=fix3";
+import { cssVar } from "./theme.js?v=colors1";
+import { reducedMotion } from "./ui.js?v=colors1";
 
 const MAX_PER_PARAGRAPH = 2;
 // p-values and confidence-interval bounds are never highlighted
@@ -24,7 +24,8 @@ function colorFor(el) {
   if (el.closest(".section--band, .section--hero") && !el.closest(".figure")) return "rgba(0, 0, 0, 0.18)";
   const src = el.dataset.src;
   const hit = EVENT_OF.find(([re]) => re.test(src));
-  const hex = cssVar(hit ? hit[1] : "--accent");
+  if (!hit) return cssVar("--marker");                           // neutral highlighter
+  const hex = cssVar(hit[1]);
   return /^#[0-9a-f]{6}$/i.test(hex) ? `${hex}38` : hex;        // ~22% opacity: text stays readable
 }
 

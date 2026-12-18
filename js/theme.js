@@ -2,11 +2,10 @@
 // Values are READ from the CSS variables in css/style.css (:root),
 // so the stylesheet stays the one source of truth.
 
-const rootStyle = () => getComputedStyle(document.documentElement);
-
-/** Value of a CSS variable, e.g. cssVar("--bg") -> "#ffffff". */
-export function cssVar(name) {
-  return rootStyle().getPropertyValue(name).trim();
+/** Value of a CSS variable, e.g. cssVar("--bg") -> "#ffffff". Read on `el` (default: :root),
+ *  so a chart drawn inside a dark area gets that area's values (e.g. the "bright" event colors). */
+export function cssVar(name, el = document.documentElement) {
+  return getComputedStyle(el).getPropertyValue(name).trim();
 }
 
 // Names of the CSS color variables (used by the style guide too)
@@ -14,23 +13,27 @@ export const COLOR_VARS = [
   "--bg", "--surface", "--surface-2", "--border",
   "--text", "--text-muted", "--accent", "--accent-bright",
   "--c-politics", "--c-sport", "--c-gaming", "--placebo",
+  "--bg-dark", "--bg-dark-2", "--band-red", "--band-purple",
+  "--c-politics-bright", "--c-sport-bright", "--c-gaming-bright", "--chart-signal",
 ];
 
 /** All colors as an object: { bg, surface, ..., politics, sport, gaming, placebo }. */
-export function getColors() {
+export function getColors(el = document.documentElement) {
+  const cssVar_ = (n) => cssVar(n, el);
   return {
-    bg: cssVar("--bg"),
-    surface: cssVar("--surface"),
-    surface2: cssVar("--surface-2"),
-    border: cssVar("--border"),
-    text: cssVar("--text"),
-    textMuted: cssVar("--text-muted"),
-    accent: cssVar("--accent"),
-    accentBright: cssVar("--accent-bright"),
-    politics: cssVar("--c-politics"),
-    sport: cssVar("--c-sport"),
-    gaming: cssVar("--c-gaming"),
-    placebo: cssVar("--placebo"),
+    bg: cssVar_("--bg"),
+    surface: cssVar_("--surface"),
+    surface2: cssVar_("--surface-2"),
+    border: cssVar_("--border"),
+    text: cssVar_("--text"),
+    textMuted: cssVar_("--text-muted"),
+    accent: cssVar_("--accent"),
+    accentBright: cssVar_("--accent-bright"),
+    politics: cssVar_("--c-politics"),
+    sport: cssVar_("--c-sport"),
+    gaming: cssVar_("--c-gaming"),
+    placebo: cssVar_("--placebo"),
+    chartSignal: cssVar_("--chart-signal"),
   };
 }
 
@@ -55,24 +58,25 @@ export function eventSymbolPath(id, size = 64) {
   return window.d3.symbol(window.d3[EVENT_SHAPE[id]], size)();
 }
 
-/** Color of an event: eventColor("E08") -> value of --c-sport. */
-export function eventColor(id) {
+/** Color of an event: eventColor("E08") -> value of --c-sport: the "ink" variant on white cards,
+ *  the "bright" variant when `el` is inside a dark area (css/style.css). */
+export function eventColor(id, el = document.documentElement) {
   const key = EVENT_KEY[id];
   if (!key) throw new Error(`eventColor: unknown event id "${id}"`);
-  return cssVar(`--c-${key}`);
+  return cssVar(`--c-${key}`, el);
 }
 
 /**
- * n shades of an event color, from light to dark, through the event color itself.
- * Light end = event color mixed 50% with the card colour --surface; dark end = event
- * color mixed 35% with the ink --text (d3.interpolateRgbBasis), so the layers stay
- * distinct on the paper background. Shades are fills only: text is never drawn in them.
+ * n shades of an event color, from light to dark: --c-<key>-light (lightest, >= 3:1 on white),
+ * the ink color, --c-<key>-dark (d3.interpolateRgbBasis). All shades stay >= 3:1 on the white
+ * cards (tools/contrast.py). Shades are fills only: text is never drawn in them.
  */
 export function eventShades(id, n = 6) {
   const d3 = window.d3;
+  const key = EVENT_KEY[id];
   const base = eventColor(id);
   if (n === 1) return [base];
-  const light = d3.interpolateRgb(base, cssVar("--surface"))(0.5);
-  const dark = d3.interpolateRgb(base, cssVar("--text"))(0.35);
+  const light = cssVar(`--c-${key}-light`) || base;
+  const dark = cssVar(`--c-${key}-dark`) || base;
   return d3.quantize(d3.interpolateRgbBasis([light, base, dark]), n);
 }

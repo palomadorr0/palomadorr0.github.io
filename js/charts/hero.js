@@ -2,9 +2,9 @@
 // that are seed videos of the event (data/content_weekly.json, set "seed").
 // One line per event, shared time axis and shared y axis starting at 0.
 
-import { eventColor, getColors, eventSymbolPath } from "../theme.js?v=fix3";
-import { fillLegend, redrawOnResize, reducedMotion } from "../ui.js?v=fix3";
-import { loadJSON } from "../data.js?v=fix3";
+import { eventColor, getColors, eventSymbolPath } from "../theme.js?v=colors1";
+import { fillLegend, redrawOnResize, reducedMotion } from "../ui.js?v=colors1";
+import { loadJSON } from "../data.js?v=colors1";
 
 const d3 = window.d3;
 const parseDate = d3.utcParse("%Y-%m-%d");
@@ -86,7 +86,7 @@ function updatePlayer() {
 }
 
 function render(container, series, animate) {
-  const colors = getColors();
+  const colors = getColors(container);          // dark chart area: its own background
   const width = container.clientWidth;
   // taller on narrow screens so the three peaks (and their labels) stay apart
   const height = width < 600 ? Math.round(width * 0.95) : Math.max(300, Math.min(440, width * 0.45));
@@ -133,7 +133,7 @@ function render(container, series, animate) {
   const line = d3.line().x((d) => x(d.week)).y((d) => y(d.share)).curve(d3.curveLinear);
   const paths = svg.append("g").selectAll("path").data(series).join("path")
     .attr("fill", "none")
-    .attr("stroke", (s) => eventColor(s.ev.id))
+    .attr("stroke", (s) => eventColor(s.ev.id, container))   // "bright" variants on the dark chart
     .attr("stroke-width", 2)
     .attr("stroke-linejoin", "round")
     .attr("d", (s) => line(s.points));
@@ -144,7 +144,7 @@ function render(container, series, animate) {
   const labels = svg.append("g").selectAll("g").data(labelled).join("g")
     .attr("class", "peak-label")
     .attr("transform", (s) => `translate(${x(s.peak.week)},${y(s.peak.share)})`);
-  labels.append("path").attr("d", (s) => eventSymbolPath(s.ev.id, 56)).attr("fill", (s) => eventColor(s.ev.id))
+  labels.append("path").attr("d", (s) => eventSymbolPath(s.ev.id, 56)).attr("fill", (s) => eventColor(s.ev.id, container))
     .attr("stroke", colors.bg).attr("stroke-width", 1.5);
   labels.filter(() => width >= 600).append("text")
     .attr("y", -10)

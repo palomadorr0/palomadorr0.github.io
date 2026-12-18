@@ -5,33 +5,33 @@
 //   3. turns on the fade-in of the section titles (.reveal),
 //   4. draws each chart (one module per chart in js/charts/) when it nears the viewport.
 
-import { initReveal } from "./ui.js?v=fix3";
-import { loadJSON } from "./data.js?v=fix3";
-import { initToc } from "./toc.js?v=fix3";
-import { initCaptions } from "./captions.js?v=fix3";
-import { initTickers } from "./ticker.js?v=fix3";
-import { initSearchDemo } from "./search-demo.js?v=fix3";
-import { REPO_URL } from "./config.js?v=fix3";
-import { initStepPhotos } from "./step-photos.js?v=fix3";
-import { initHighlights } from "./highlights.js?v=fix3";
-import { buildEventMedia } from "./event-media.js?v=fix3";
-import { initPhotos } from "./photos.js?v=fix3";
-import { initHero } from "./charts/hero.js?v=fix3";
-import { initStats } from "./charts/stats.js?v=fix3";
-import { initTimeline } from "./charts/timeline.js?v=fix3";
-import { initContent } from "./charts/content.js?v=fix3";
-import { initCategories } from "./charts/categories.js?v=fix3";
-import { initTopics } from "./charts/topics.js?v=fix3";
-import { initWords } from "./charts/words.js?v=fix3";
-import { initWindowToggle } from "./charts/window-toggle.js?v=fix3";
-import { initBeeswarm } from "./charts/beeswarm.js?v=fix3";
-import { initGauge } from "./charts/gauge.js?v=fix3";
-import { initFunnel } from "./charts/funnel.js?v=fix3";
-import { initCreators } from "./charts/creators.js?v=fix3";
-import { initGame } from "./charts/game.js?v=fix3";
-import { initProfiles } from "./charts/profiles.js?v=fix3";
-import { initMatrix } from "./charts/matrix.js?v=fix3";
-import { initValidation } from "./charts/validation.js?v=fix3";
+import { initReveal } from "./ui.js?v=colors1";
+import { loadJSON } from "./data.js?v=colors1";
+import { initToc } from "./toc.js?v=colors1";
+import { initCaptions } from "./captions.js?v=colors1";
+import { initTickers } from "./ticker.js?v=colors1";
+import { initSearchDemo } from "./search-demo.js?v=colors1";
+import { REPO_URL } from "./config.js?v=colors1";
+import { initStepPhotos } from "./step-photos.js?v=colors1";
+import { initHighlights } from "./highlights.js?v=colors1";
+import { buildEventMedia } from "./event-media.js?v=colors1";
+import { initPhotos } from "./photos.js?v=colors1";
+import { initHero } from "./charts/hero.js?v=colors1";
+import { initStats } from "./charts/stats.js?v=colors1";
+import { initTimeline } from "./charts/timeline.js?v=colors1";
+import { initContent } from "./charts/content.js?v=colors1";
+import { initCategories } from "./charts/categories.js?v=colors1";
+import { initTopics } from "./charts/topics.js?v=colors1";
+import { initWords } from "./charts/words.js?v=colors1";
+import { initWindowToggle } from "./charts/window-toggle.js?v=colors1";
+import { initBeeswarm } from "./charts/beeswarm.js?v=colors1";
+import { initGauge } from "./charts/gauge.js?v=colors1";
+import { initFunnel } from "./charts/funnel.js?v=colors1";
+import { initCreators } from "./charts/creators.js?v=colors1";
+import { initGame } from "./charts/game.js?v=colors1";
+import { initProfiles } from "./charts/profiles.js?v=colors1";
+import { initMatrix } from "./charts/matrix.js?v=colors1";
+import { initValidation } from "./charts/validation.js?v=colors1";
 
 // ---------- 1. Check the libraries ----------
 // The <script> tags in index.html put each library on `window`.

@@ -9,7 +9,8 @@ Reads the colour variables of css/style.css (:root) and prints:
     3 for large text and graphics);
   - for the three event colours, the CIELAB distance (ΔE76) between each pair, for normal vision and
     simulated protanopia, deuteranopia and tritanopia (Machado, Oliveira & Fernandes 2009, severity 1).
-Exit code 1 if a required pair fails. Standard library only.
+Exit code 1 if a required pair fails, or if two event colours are closer than ΔE 20 under
+protanopia or deuteranopia. Standard library only.
 """
 
 import re
@@ -21,11 +22,27 @@ ROOT = Path(__file__).resolve().parent.parent
 CSS = (ROOT / "css" / "style.css").read_text(encoding="utf-8")
 
 
-def var(name):
-    m = re.search(rf"{re.escape(name)}:\s*(#[0-9a-fA-F]{{6}})", CSS)
+ROOT_BLOCK = CSS[CSS.index(":root {"):CSS.index("\n}", CSS.index(":root {"))]
+
+
+def var(name, depth=0):
+    """#rrggbb value of a :root variable, following var(--other) references."""
+    m = re.search(rf"\n\s*{re.escape(name)}:\s*([^;]+);", ROOT_BLOCK)
     if not m:
-        sys.exit(f"ERROR: {name} not found as a #rrggbb value in css/style.css")
-    return m.group(1)
+        sys.exit(f"ERROR: {name} not found in :root of css/style.css")
+    v = m.group(1).strip()
+    ref = re.fullmatch(r"var\((--[\w-]+)\)", v)
+    if ref and depth < 5:
+        return var(ref.group(1), depth + 1)
+    if not re.fullmatch(r"#[0-9a-fA-F]{6}", v):
+        sys.exit(f"ERROR: {name} = {v} is not a #rrggbb value")
+    return v
+
+
+def blend(fg, bg, alpha):
+    """fg drawn at `alpha` opacity over bg, as #rrggbb."""
+    f, b = rgb(fg), rgb(bg)
+    return "#" + "".join(f"{round((alpha * x + (1 - alpha) * y) * 255):02x}" for x, y in zip(f, b))
 
 
 def rgb(h):
@@ -77,26 +94,34 @@ def de(a, b):
 
 def main():
     white = "#ffffff"
+    W = var("--bg")
+    dark, plum, red, purple = var("--bg-dark"), var("--bg-dark-2"), var("--band-red"), var("--band-purple")
     pairs = [  # (label, foreground, background, minimum)
-        ("body text on page", var("--text"), var("--bg"), 4.5),
-        ("muted text on page", var("--text-muted"), var("--bg"), 4.5),
-        ("accent text on page", var("--accent"), var("--bg"), 4.5),
-        ("hero text on hero", var("--hero-text"), var("--hero-bg"), 4.5),
-        ("hero muted text on hero", var("--hero-muted"), var("--hero-bg"), 4.5),
-        ("hero accent on hero (large / graphics)", var("--hero-accent"), var("--hero-bg"), 3),
-        ("band text on politics band", var("--band-text"), var("--band-politics"), 4.5),
-        ("band text on sport band", var("--band-text"), var("--band-sport"), 4.5),
-        ("band text on gaming band", var("--band-text"), var("--band-gaming"), 4.5),
-        ("band muted text on politics band", var("--band-muted"), var("--band-politics"), 4.5),
-        ("band muted text on sport band", var("--band-muted"), var("--band-sport"), 4.5),
-        ("band muted text on gaming band", var("--band-muted"), var("--band-gaming"), 4.5),
-        ("E02 colour on white card (graphics)", var("--c-politics"), white, 3),
-        ("E08 colour on white card (graphics)", var("--c-sport"), white, 3),
-        ("E12 colour on white card (graphics)", var("--c-gaming"), white, 3),
-        ("white text on E02 colour (chips, badges)", white, var("--c-politics"), 4.5),
-        ("white text on E08 colour", white, var("--c-sport"), 4.5),
-        ("white text on E12 colour", white, var("--c-gaming"), 4.5),
+        ("text on white sections / cards", var("--text"), W, 4.5),
+        ("muted text on white", var("--text-muted"), W, 4.5),
+        ("red text (TODO) on white", var("--accent-ink"), W, 4.5),
     ]
+    for bg_name, bg in [("navy (dark sections)", dark), ("plum (dark gradient end)", plum),
+                        ("red band", red), ("purple band", purple)]:
+        pairs += [(f"white text on {bg_name}", var("--on-dark"), bg, 4.5),
+                  (f"muted text on {bg_name}", var("--on-dark-muted"), bg, 4.5)]
+    pairs += [
+        ("inactive scrolly step (80% white) on red band", blend(white, red, 0.8), red, 4.5),
+        ("search text on search field", var("--hero-text"), var("--hero-field"), 4.5),
+        ("white text on button (top of gradient)", white, var("--btn-top"), 4.5),
+        ("white text on button (bottom of gradient)", white, var("--btn-bottom"), 4.5),
+        ("white text on ticker label", white, var("--btn-top"), 4.5),
+        ("hero chart axis text on chart area", var("--on-dark-muted"), var("--chart-dark"), 4.5),
+        ("placebo grey on white (graphics)", var("--placebo"), W, 3),
+    ]
+    for key, ev in [("politics", "E02"), ("sport", "E08"), ("gaming", "E12")]:
+        pairs += [
+            (f"{ev} ink on white (text / marks)", var(f"--c-{key}-ink"), W, 4.5),
+            (f"{ev} lightest shade on white (fills)", var(f"--c-{key}-light"), W, 3),
+            (f"{ev} darkest shade on white (fills)", var(f"--c-{key}-dark"), W, 3),
+            (f"{ev} bright on navy (marks)", var(f"--c-{key}-bright"), dark, 3),
+            (f"{ev} bright on hero chart area (lines)", var(f"--c-{key}-bright"), var("--chart-dark"), 3),
+        ]
     fails = 0
     print("WCAG 2.1 contrast ratios")
     for label, fg, bg, need in pairs:
@@ -105,15 +130,17 @@ def main():
         fails += not ok
         print(f"  {'OK  ' if ok else 'FAIL'} {r:5.2f}:1  (min {need})  {label}  [{fg} on {bg}]")
 
-    ev = {"E02": var("--c-politics"), "E08": var("--c-sport"), "E12": var("--c-gaming")}
-    print("\nEvent colours: ΔE76 between pairs (≥ 20 = clearly distinct)")
-    for kind in ["normal", "protan", "deutan", "tritan"]:
-        cells = []
-        for a, b in combinations(ev, 2):
-            d = de(lab(simulate(ev[a], kind)), lab(simulate(ev[b], kind)))
-            cells.append(f"{a}-{b} {d:5.1f}")
-        print(f"  {kind:<7} " + "   ".join(cells))
-    print(f"\n{fails} contrast failure(s)")
+    for name, suffix in [("ink (on white)", "-ink"), ("bright (on dark)", "-bright")]:
+        ev = {"E02": var(f"--c-politics{suffix}"), "E08": var(f"--c-sport{suffix}"), "E12": var(f"--c-gaming{suffix}")}
+        print(f"\nEvent colours, {name}: ΔE76 between pairs (≥ 20 = clearly distinct)")
+        for kind in ["normal", "protan", "deutan", "tritan"]:
+            cells = []
+            for a, b in combinations(ev, 2):
+                d = de(lab(simulate(ev[a], kind)), lab(simulate(ev[b], kind)))
+                fails += d < 20 and kind in ("protan", "deutan")
+                cells.append(f"{a}-{b} {d:5.1f}")
+            print(f"  {kind:<7} " + "   ".join(cells))
+    print(f"\n{fails} failure(s)")
     sys.exit(1 if fails else 0)
 
 

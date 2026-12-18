@@ -6,10 +6,10 @@
 // Needle = observed_pct. Same scale for the 3 dials and both windows: symmetric around 0,
 // up to the largest exported |value| rounded up to a multiple of 5.
 
-import { eventColor, getColors } from "../theme.js?v=fix3";
-import { eventChip, onceVisible, redrawOnResize, reducedMotion } from "../ui.js?v=fix3";
-import { WINDOW_LABEL, getWindow, onWindowChange } from "./window-toggle.js?v=fix3";
-import { loadJSON } from "../data.js?v=fix3";
+import { eventColor, getColors } from "../theme.js?v=colors1";
+import { eventChip, onceVisible, redrawOnResize, reducedMotion } from "../ui.js?v=colors1";
+import { WINDOW_LABEL, getWindow, onWindowChange } from "./window-toggle.js?v=colors1";
+import { loadJSON } from "../data.js?v=colors1";
 
 const d3 = window.d3;
 const fmtPct = (v) => `${d3.format("+.1f")(v)}%`;
@@ -72,9 +72,9 @@ function render(container, rows, M, state) {
   const g = svg.append("g").attr("transform", `translate(${cx},${cy})`);
 
   // arcs: detectable (left), undetectable (centre), detectable (right)
-  g.append("path").attr("class", "gauge-arc gauge-arc--down").attr("fill", colors.accent).attr("opacity", 0.35);
+  g.append("path").attr("class", "gauge-arc gauge-arc--down").attr("fill", colors.chartSignal).attr("opacity", 0.35);
   g.append("path").attr("class", "gauge-arc gauge-arc--zone").attr("fill", colors.placebo);
-  g.append("path").attr("class", "gauge-arc gauge-arc--up").attr("fill", colors.accent).attr("opacity", 0.35);
+  g.append("path").attr("class", "gauge-arc gauge-arc--up").attr("fill", colors.chartSignal).attr("opacity", 0.35);
 
   // ticks
   const ticks = d3.range(-M, M + 1e-9, M / 2);

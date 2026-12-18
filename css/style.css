@@ -7,49 +7,82 @@
 
 /* ---------- 1. Design tokens (the ONE place to change colors, fonts, sizes) ---------- */
 :root {
-  /* ===== Colors: the ONE place to tweak them. Check with: python tools/contrast.py ===== */
+  /* ===== Colors: the ONE place to tweak them. Check with: python tools/contrast.py =====
+     "Neon" look: deep navy / plum dark sections with soft glows, white and color-band
+     sections, white chart cards with a deep shadow. */
 
-  /* Surfaces: clean white page, white chart cards with a strong shadow */
-  --bg: #ffffff;            /* page background */
-  --surface: #ffffff;       /* top bar, tiles, figures (cards) */
-  --surface-2: #f4f4f4;     /* tooltips, hovered / selected elements */
-  --border: #e0e0e0;        /* thin lines */
-  --card-shadow: 0 18px 48px rgba(15, 15, 15, 0.16), 0 2px 6px rgba(15, 15, 15, 0.08);
+  /* Dark backgrounds (opening, Attention, Conclusion) */
+  --bg-dark: #14153a;       /* deep navy */
+  --bg-dark-2: #2a1c4f;     /* plum */
+  --glow-red: rgba(255, 15, 46, 0.22);
+  --glow-purple: rgba(140, 70, 255, 0.28);
 
-  /* Text (contrast on --bg: see tools/contrast.py) */
-  --text: #0f0f0f;
-  --text-muted: #5c5c5c;
+  /* Full-width color bands */
+  --band-red: #9b0829;
+  --band-purple: #3a1f6b;
 
-  /* Accent: one strong red. --accent is safe for text on white;
-     --accent-bright is for fills only (scrubber, play marks) */
-  --accent: #d0021b;
-  --accent-bright: #ff1f3d;
+  /* Light surfaces */
+  --bg: #ffffff;            /* white sections */
+  --surface: #ffffff;       /* chart cards, top bar */
+  --surface-2: #f2f2fb;     /* tooltips, hovered / selected elements */
+  --border: #d9d9ec;        /* thin lines on white */
+  --card-shadow: 0 22px 50px rgba(10, 10, 40, 0.28), 0 3px 8px rgba(10, 10, 40, 0.14);
 
-  /* One fixed color per event: saturated, white text on them passes AA (4.5:1), and every pair
-     stays apart for protan / deutan / tritan vision (tools/contrast.py, ΔE76 >= 20);
-     charts also use one marker shape per event (js/theme.js EVENT_SHAPE). */
-  --c-politics: #1d4ed8;    /* E02 Kavanaugh–Ford hearing (vivid blue) */
-  --c-sport: #047857;       /* E08 FIFA World Cup 2018 (pitch green) */
-  --c-gaming: #c2410c;      /* E12 Red Dead Redemption 2 (orange-red) */
+  /* Text */
+  --text-dark: #12132b;
+  --text: #12132b;          /* text on white */
+  --text-muted: #4c4d6e;    /* secondary text on white */
+  --on-dark: #ffffff;       /* text on dark sections and bands */
+  --on-dark-muted: #d9d8f0; /* secondary text on dark sections and bands */
+
+  /* Accent red: buttons, progress bar, live dot only (fills, not text) */
+  --accent: #ff0f2e;
+  --accent-bright: #ff0f2e;
+  --accent-ink: #d0001f;    /* red text (TODO markers), AA on white */
+  --btn-top: #e0001f;       /* glossy button gradient (white text stays AA: 5.0:1 at the top) */
+  --btn-bottom: #c8001e;
+  --focus: #12132b;         /* keyboard focus ring on white (white on dark, set below) */
+  --marker: rgba(255, 214, 0, 0.45);   /* neutral highlighter (numbers not tied to an event) */
+  --chart-signal: #6a3fd1;  /* "detectable" zone of the gauges (not an event color) */
+
+  /* Event colors: "ink" on white (AA 4.5:1 as text, >= 3:1 as marks), "bright" on dark.
+     Red is never an event color. Shapes (circle, square, triangle) are a second cue.
+     Colour-blind check (protan / deutan / tritan): tools/contrast.py. */
+  --c-politics-ink: #046aff;     /* E02 electric blue */
+  --c-politics-bright: #3d8cff;
+  --c-politics-light: #428fff;   /* lightest streamgraph shade (>= 3:1 on white) */
+  --c-politics-dark: #0a43a0;    /* darkest streamgraph shade */
+  --c-sport-ink: #3b7a17;        /* E08 grass green */
+  --c-sport-bright: #5fbf2a;
+  --c-sport-light: #51a324;
+  --c-sport-dark: #294c20;
+  --c-sport-outline: #2e5e12;    /* thin "grass block" outline on E08 chips and markers */
+  --c-gaming-ink: #d7248a;       /* E12 magenta */
+  --c-gaming-bright: #e0479e;
+  --c-gaming-light: #e561ac;
+  --c-gaming-dark: #7e1c5f;
+  /* the variables the charts read (js/theme.js): ink by default, bright inside dark areas */
+  --c-politics: var(--c-politics-ink);
+  --c-sport: var(--c-sport-ink);
+  --c-gaming: var(--c-gaming-ink);
 
   /* Grey for placebo / control data (graphics only, not for text) */
-  --placebo: #8c8c8c;
+  --placebo: #8b8ba3;
 
-  /* Opening (#hero): dark mode */
-  --hero-bg: #0f0f0f;
-  --hero-text: #ffffff;
-  --hero-muted: #aaaaaa;
-  --hero-accent: #ff3344;
-  --hero-border: #3a3a3a;
-  --hero-field: #121212;    /* search field */
-  --hero-button: #272727;   /* search / mic buttons */
+  /* Opening (#hero) */
+  --hero-bg: var(--bg-dark);
+  --hero-text: var(--on-dark);
+  --hero-muted: var(--on-dark-muted);
+  --hero-accent: var(--accent);
+  --hero-border: #3b3d78;
+  --hero-field: #0c0d29;    /* search field */
+  --hero-button: #2c2d63;   /* mic button */
+  --player-bg: #0b0c24;     /* video-player frame */
+  --chart-dark: #101133;    /* hero chart area */
 
-  /* Full-width color bands (Pudding-style color blocking), deeper variants of the event colors */
-  --band-politics: #1a44c2;
-  --band-sport: #046c4e;
-  --band-gaming: #b13a0a;
-  --band-text: #ffffff;
-  --band-muted: #eeeeee;
+  /* Color bands: text */
+  --band-text: var(--on-dark);
+  --band-muted: var(--on-dark-muted);
 
   /* Fonts */
   --font-title: "Archivo Variable", "Archivo", "Arial Narrow", system-ui, sans-serif;
@@ -132,22 +165,22 @@ h2 { font-size: var(--fs-2xl); font-weight: 800; font-stretch: 80%; line-height:
 h3 { font-size: var(--fs-lg); }
 
 ::selection {
-  background: var(--accent);
+  background: var(--bg-dark-2);
   color: var(--surface-2);
 }
 
 a {
   color: var(--text);
-  text-decoration-color: var(--accent);
+  text-decoration-color: currentColor;
   text-underline-offset: 0.2em;
 }
 
 a:hover {
-  color: var(--accent);
+  text-decoration-thickness: 2px;
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -372,7 +405,7 @@ main {
 
 /* Missing information: small red label */
 .todo {
-  color: var(--accent);
+  color: var(--accent-ink);
   font-family: var(--font-mono);
   font-size: 0.75em;
   font-weight: 500;
@@ -451,11 +484,11 @@ main {
 .caption-toggle:hover,
 .caption-toggle[aria-expanded="true"] {
   background: var(--surface-2);
-  border-color: var(--accent);
+  border-color: var(--focus);
 }
 
 .caption-toggle:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -669,7 +702,7 @@ main {
 }
 
 .timeline-label:hover {
-  fill: var(--accent);
+  fill: var(--focus);
 }
 
 /* Timeline next to the typology grid; stacked on small screens */
@@ -1152,7 +1185,7 @@ main {
 }
 
 .chart-key__band--accent {
-  background: var(--accent);
+  background: var(--chart-signal);
   opacity: 0.35;
 }
 
@@ -1227,7 +1260,7 @@ main {
 }
 
 .event-mark:focus-visible .event-dot {
-  stroke: var(--accent);
+  stroke: var(--focus);
   stroke-width: 3;
 }
 
@@ -1449,7 +1482,7 @@ main {
 }
 
 .forest__mark:focus-visible .forest__dot {
-  stroke: var(--accent);
+  stroke: var(--focus);
 }
 
 .forest__text {
@@ -1585,7 +1618,7 @@ main {
 }
 
 .profile-card:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
 
@@ -1785,7 +1818,7 @@ main {
 }
 
 .matrix__cell:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus);
   outline-offset: -2px;
 }
 
@@ -1835,7 +1868,7 @@ main {
 }
 
 .val-point:focus-visible .val-mark {
-  stroke: var(--accent);
+  stroke: var(--focus);
   stroke-width: 2;
 }
 
@@ -2308,7 +2341,7 @@ main {
 }
 
 .words-table summary:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -2341,7 +2374,7 @@ main {
   padding: var(--space-2) var(--gutter);
   background: var(--surface);
   border-top: 1px solid var(--border);
-  border-bottom: 2px solid var(--accent);
+  border-bottom: 2px solid var(--bg-dark-2);
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-size: var(--fs-sm);
@@ -2352,7 +2385,7 @@ main {
   flex: none;
   padding: 0.2em 0.6em;
   border-radius: var(--radius);
-  background: var(--accent);
+  background: var(--btn-top);        /* white text 5.0:1 */
   color: #fff;
   font-size: var(--fs-xs);
   font-weight: 500;
@@ -2382,7 +2415,7 @@ main {
 .ticker__item::before {
   content: "▶";
   margin-right: var(--space-2);
-  color: var(--accent);
+  color: var(--text-muted);
   font-size: 0.7em;
   vertical-align: 0.1em;
 }
@@ -2422,12 +2455,12 @@ main {
 }
 
 .ticker__pause:hover {
-  border-color: var(--accent);
+  border-color: var(--focus);
 }
 
 .ticker__pause:focus-visible,
 .ticker__viewport:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -2564,9 +2597,9 @@ main {
 /* ---------- A3. Video-player frame around the hero chart ---------- */
 .player {
   padding: var(--space-3) var(--space-3) 0;
-  background: #1c1512;
+  background: var(--player-bg);
   border-radius: var(--radius-lg);
-  box-shadow: 0 14px 40px rgba(31, 23, 18, 0.22);
+  box-shadow: 0 14px 40px rgba(10, 10, 40, 0.22);
 }
 
 .player > .figure__chart {
@@ -2580,7 +2613,7 @@ main {
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-2);
-  color: #f4ece0;
+  color: var(--on-dark);
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-size: var(--fs-xs);
@@ -2615,7 +2648,7 @@ main {
   height: 12px;
   margin: -6px 0 0 -6px;
   border-radius: 50%;
-  background: #f4ece0;
+  background: var(--on-dark);
 }
 
 .player__time {
@@ -2715,7 +2748,7 @@ main {
   height: 52px;
   margin: -26px 0 0 -26px;
   border-radius: 50%;
-  background: rgba(28, 21, 18, 0.78);
+  background: rgba(12, 12, 36, 0.78);
   color: #fff;
   opacity: 0;
   transform: scale(0.85);
@@ -2732,7 +2765,7 @@ main {
   bottom: var(--space-2);
   padding: 0.1em 0.45em;
   border-radius: 4px;
-  background: rgba(28, 21, 18, 0.85);
+  background: rgba(12, 12, 36, 0.85);
   color: #fff;
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -2766,7 +2799,7 @@ main {
 }
 
 .vtile:has(.vtile__link:focus-visible) {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus);
   outline-offset: 4px;
 }
 
@@ -2800,7 +2833,7 @@ main {
 
 .vtile:hover .vtile__thumb,
 .vtile:focus-within .vtile__thumb {
-  box-shadow: 0 12px 28px rgba(31, 23, 18, 0.18);
+  box-shadow: 0 12px 28px rgba(10, 10, 40, 0.18);
 }
 
 .vtile:hover .vtile__play,
@@ -2849,6 +2882,10 @@ main {
 
 /* ---------- 1b. Dark opening (#hero) ---------- */
 .section--hero {
+  --focus: var(--on-dark);
+  --c-politics: var(--c-politics-bright);
+  --c-sport: var(--c-sport-bright);
+  --c-gaming: var(--c-gaming-bright);
   --text: var(--hero-text);
   --text-muted: var(--hero-muted);
   --accent: var(--hero-accent);
@@ -2870,21 +2907,21 @@ main {
 .section--band {
   --text: var(--band-text);
   --text-muted: var(--band-muted);
-  --accent: var(--band-text);          /* focus rings, active step bar: white on the band */
+  --accent: var(--band-text);          /* active step bar: white on the band */
+  --focus: var(--on-dark);
   --border: rgba(255, 255, 255, 0.35);
   color: var(--band-text);
   border-top: 0;
 }
 
-.section--band-politics { background: var(--band-politics); }
-.section--band-sport { background: var(--band-sport); }
-.section--band-gaming { background: var(--band-gaming); }
+.section--band-red { background: var(--band-red); }
+.section--band-purple { background: var(--band-purple); }
 
 /* chapter pill: white on dark areas */
 .section--hero .section-eyebrow,
 .section--band .section-eyebrow {
   background: #ffffff;
-  color: #0f0f0f;
+  color: var(--text-dark);
 }
 
 .section--hero .section-eyebrow::before,
@@ -2899,12 +2936,15 @@ main {
 .section--band .accordion,
 .section--band .team-text,
 .section--band .event-chip,
-.section--hero .event-chip,
-.section--hero .player > .figure__chart {
-  --text: #0f0f0f;
-  --text-muted: #5c5c5c;
-  --accent: #d0021b;
-  --border: #e0e0e0;
+.section--hero .event-chip {
+  --focus: var(--text-dark);
+  --c-politics: var(--c-politics-ink);
+  --c-sport: var(--c-sport-ink);
+  --c-gaming: var(--c-gaming-ink);
+  --text: var(--text-dark);
+  --text-muted: #4c4d6e;
+  --accent: var(--accent-ink);
+  --border: #d9d9ec;
   color: var(--text);
 }
 
@@ -2918,13 +2958,13 @@ main {
 @media (max-width: 800px) {
   /* scrolly steps sit on a white box on phones: give them light-mode colors */
   .section--band .step .story-text {
-    --text: #0f0f0f;
-    color: #0f0f0f;
+    --text: var(--text-dark);
+    color: var(--text-dark);
   }
 }
 
 .section--hero .player {
-  background: #1f1f1f;
+  background: var(--player-bg);
   box-shadow: 0 18px 60px rgba(0, 0, 0, 0.6);
 }
 
@@ -3016,7 +3056,7 @@ main {
   margin: 0;
   padding: var(--space-3) 0;
   list-style: none;
-  background: #212121;
+  background: var(--bg-dark-2);
   border-radius: 12px;
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
   font-size: 1rem;
@@ -3041,7 +3081,7 @@ main {
 }
 
 .yt-search__suggest li:first-child {
-  background: #3a3a3a;
+  background: #4a3a85;
 }
 
 .yt-search__suggest svg {
@@ -3121,7 +3161,7 @@ main {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom, rgba(15, 15, 15, 0.62) 0%, rgba(15, 15, 15, 0.78) 60%, var(--hero-bg) 100%);
+  background: linear-gradient(to bottom, rgba(12, 12, 36, 0.62) 0%, rgba(12, 12, 36, 0.78) 60%, var(--hero-bg) 100%);
   pointer-events: none;
 }
 
@@ -3167,7 +3207,7 @@ main {
   }
 
   .section--band .step.is-active .story-text {
-    color: #0f0f0f;
+    color: var(--text-dark);
   }
 }
 
@@ -3223,7 +3263,7 @@ main {
   height: 52px;
   margin: -26px 0 0 -26px;
   border-radius: 50%;
-  background: rgba(15, 15, 15, 0.78);
+  background: rgba(12, 12, 36, 0.78);
   color: #fff;
   opacity: 0;
   transform: scale(0.85);
@@ -3240,7 +3280,7 @@ main {
   bottom: var(--space-2);
   padding: 0.1em 0.45em;
   border-radius: 4px;
-  background: rgba(15, 15, 15, 0.85);
+  background: rgba(12, 12, 36, 0.85);
   color: #fff;
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
@@ -3367,14 +3407,14 @@ main {
 
 .step-photo .photo-credit.step-photo__credit {
   margin: var(--space-1) var(--space-1) 0;
-  color: #5c5c5c;
+  color: #4c4d6e;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .step-photo .photo-credit a {
-  color: #0f0f0f;
+  color: var(--text-dark);
 }
 
 @media (max-width: 800px) {
@@ -3417,7 +3457,7 @@ main {
   position: absolute;
   inset: 40% 0 0;
   z-index: 2;
-  background: linear-gradient(to bottom, rgba(15, 15, 15, 0), rgba(15, 15, 15, 0.78));
+  background: linear-gradient(to bottom, rgba(12, 12, 36, 0), rgba(12, 12, 36, 0.78));
   pointer-events: none;
 }
 
@@ -3472,6 +3512,143 @@ main {
   /* final state: every step's photo card is visible */
   .step-photo {
     opacity: 1;
+    transform: none;
+  }
+}
+
+
+/* =========================================================
+   colors — "neon" look (all values in :root)
+   ========================================================= */
+
+/* ---------- dark sections (opening, Attention, Conclusion): navy with soft glows ---------- */
+.section--hero,
+.section--dark {
+  background-color: var(--bg-dark);
+  background-image:
+    radial-gradient(ellipse 60% 50% at 0% 0%, var(--glow-red), transparent 70%),
+    radial-gradient(ellipse 60% 55% at 100% 100%, var(--glow-purple), transparent 70%),
+    linear-gradient(160deg, var(--bg-dark) 40%, var(--bg-dark-2) 100%);
+}
+
+.section--dark {
+  --c-politics: var(--c-politics-bright);
+  --c-sport: var(--c-sport-bright);
+  --c-gaming: var(--c-gaming-bright);
+}
+
+/* light islands in dark sections get the ink event colors back */
+.section--band .figure,
+.section--band .attention-controls,
+.section--band .accordion,
+.section--band .team-text,
+.section--band .event-chip {
+  --focus: var(--text-dark);
+  --c-politics: var(--c-politics-ink);
+  --c-sport: var(--c-sport-ink);
+  --c-gaming: var(--c-gaming-ink);
+}
+
+/* thin glowing underline under the section title on dark sections */
+.section--dark .section-head h2::after {
+  content: "";
+  display: block;
+  width: 3.2em;
+  height: 3px;
+  margin-top: 0.3em;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--c-gaming-bright));
+  box-shadow: 0 0 10px rgba(255, 15, 46, 0.75), 0 0 22px rgba(224, 71, 158, 0.45);
+}
+
+/* ---------- hero chart: dark screen inside the player, bright event colors ---------- */
+.player {
+  background: var(--player-bg);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--hero-border);
+}
+
+.section--hero .player > .figure__chart {
+  --text: var(--on-dark);
+  --text-muted: var(--on-dark-muted);
+  --border: rgba(255, 255, 255, 0.14);
+  --bg: var(--chart-dark);
+  --surface: var(--chart-dark);       /* halo behind the peak labels */
+  background: var(--chart-dark);
+  color: var(--on-dark);
+}
+
+/* ---------- section eyebrows: bright stickers ---------- */
+.section-eyebrow,
+.section--hero .section-eyebrow,
+.section--band .section-eyebrow {
+  background: #ffffff;
+  color: var(--text-dark);
+  border: 2px solid var(--text-dark);
+  box-shadow: 3px 3px 0 var(--accent);
+  transform: rotate(-1.5deg);
+}
+
+.section-eyebrow::before,
+.section--hero .section-eyebrow::before,
+.section--band .section-eyebrow::before {
+  background: var(--accent);
+}
+
+/* ---------- glossy buttons (primary buttons, search button) ---------- */
+.btn {
+  border: 0;
+  background: linear-gradient(180deg, var(--btn-top), var(--btn-bottom));
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 14px rgba(255, 15, 46, 0.4);
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, var(--btn-top), var(--btn-bottom));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 22px rgba(255, 15, 46, 0.6);
+  transform: translateY(-1px);
+}
+
+.btn:disabled {
+  background: var(--surface-2);
+  color: var(--text-muted);
+  box-shadow: none;
+}
+
+.yt-search__btn {
+  background: linear-gradient(180deg, #3b3d7a, #24255a);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 0 18px rgba(255, 15, 46, 0.35);
+}
+
+.yt-search__mic {
+  background: linear-gradient(180deg, #3b3d7a, var(--hero-button));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.yt-search__field {
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+/* ---------- glossy event chips (E08 with a thin "grass block" outline) ---------- */
+.event-chip {
+  background: linear-gradient(180deg, #ffffff 0%, #eef0fb 100%);
+  border: 1.5px solid var(--chip-color);
+  box-shadow: inset 0 1px 0 #ffffff, 0 2px 6px rgba(10, 10, 40, 0.16);
+  color: var(--text-dark);
+}
+
+.event-chip--sport {
+  border-color: var(--c-sport-outline);
+}
+
+.tabs__tab[aria-selected="true"] {
+  box-shadow: 0 0 0 1px var(--tab-color), 0 3px 12px color-mix(in srgb, var(--tab-color) 45%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .btn:hover:not(:disabled) {
+    transition: none;
     transform: none;
   }
 }

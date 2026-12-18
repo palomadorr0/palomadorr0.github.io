@@ -10,9 +10,9 @@
 // The README ("Key limits" §5) presents the first as the initial comparison and the second as an
 // additional check. Values are in % ((exp(x) − 1) × 100), already converted in the JSON.
 
-import { eventColor, getColors } from "../theme.js?v=fix3";
-import { hideTooltip, makeTabs, onceVisible, redrawOnResize, reducedMotion, showTooltip } from "../ui.js?v=fix3";
-import { loadJSON } from "../data.js?v=fix3";
+import { eventColor, getColors } from "../theme.js?v=colors1";
+import { hideTooltip, makeTabs, onceVisible, redrawOnResize, reducedMotion, showTooltip } from "../ui.js?v=colors1";
+import { loadJSON } from "../data.js?v=colors1";
 
 const d3 = window.d3;
 const fmtPct = (v) => `${d3.format("+.1f")(v)}%`;
