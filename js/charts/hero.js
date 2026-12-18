@@ -2,9 +2,9 @@
 // that are seed videos of the event (data/content_weekly.json, set "seed").
 // One line per event, shared time axis and shared y axis starting at 0.
 
-import { eventColor, getColors, eventSymbolPath } from "../theme.js";
-import { fillLegend, redrawOnResize, reducedMotion } from "../ui.js";
-import { loadJSON } from "../data.js";
+import { eventColor, getColors, eventSymbolPath } from "../theme.js?v=fun2a";
+import { fillLegend, redrawOnResize, reducedMotion } from "../ui.js?v=fun2a";
+import { loadJSON } from "../data.js?v=fun2a";
 
 const d3 = window.d3;
 const parseDate = d3.utcParse("%Y-%m-%d");
@@ -37,9 +37,52 @@ export async function initHero(figure) {
 
   const chart = figure.querySelector(".figure__chart");
   let animate = !reducedMotion;                 // animate only the first drawing
-  const draw = () => { render(chart, series, animate); animate = false; };
+  const draw = () => { render(chart, series, animate); animate = false; updatePlayer(); };
   draw();
   redrawOnResize(chart, draw);
+  initPlayer(figure);
+}
+
+// ---------------------------------------------------------------- video-player frame
+// The time bar fills as the reader scrolls through #hero (0 at the top of the page, 1 when the
+// bottom of #hero reaches the bottom of the screen); the playhead is at the same fraction of
+// the chart's time axis. Reduced motion: final state (full bar, playhead at the last week).
+const player = { x: null, top: 0, bottom: 0, svg: null, fill: null, knob: null, time: null };
+const fmtWeek = d3.utcFormat("%b %Y");
+
+function initPlayer(figure) {
+  player.fill = figure.querySelector(".player__fill");
+  player.knob = figure.querySelector(".player__knob");
+  player.time = figure.querySelector(".player__time");
+  if (reducedMotion) { updatePlayer(); return; }
+  let ticking = false;
+  const onScroll = () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => { ticking = false; updatePlayer(); });
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
+  updatePlayer();
+}
+
+function scrollFraction() {
+  if (reducedMotion) return 1;
+  const hero = document.getElementById("hero");
+  if (!hero) return 1;
+  const end = hero.offsetTop + hero.offsetHeight - window.innerHeight;
+  return end <= 0 ? 1 : Math.max(0, Math.min(1, window.scrollY / end));
+}
+
+function updatePlayer() {
+  const f = scrollFraction();
+  if (player.fill) player.fill.style.transform = `scaleX(${f})`;
+  if (player.knob) player.knob.style.left = `${f * 100}%`;
+  if (!player.x || !player.svg) return;
+  const [x0, x1] = player.x.range();
+  const px = x0 + f * (x1 - x0);
+  player.svg.select(".hero-playhead").attr("transform", `translate(${px},0)`);
+  if (player.time) player.time.textContent = fmtWeek(player.x.invert(px));
 }
 
 function render(container, series, animate) {
@@ -110,6 +153,13 @@ function render(container, series, animate) {
       return px < m.left + 80 ? "start" : px > width - m.right - 80 ? "end" : "middle";
     })
     .text((s) => s.ev.name);
+
+  // playhead: a vertical line moved by updatePlayer()
+  const ph = svg.append("g").attr("class", "hero-playhead").attr("aria-hidden", "true");
+  ph.append("line").attr("y1", m.top - 6).attr("y2", height - m.bottom);
+  ph.append("path").attr("d", `M-5 ${m.top - 12} L5 ${m.top - 12} L0 ${m.top - 4} Z`);
+  player.x = x;
+  player.svg = svg;
 
   if (!animate) return;
 

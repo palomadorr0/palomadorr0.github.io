@@ -2,8 +2,8 @@
 // event chip + a visual slot. The slot is filled by js/photos.js (team photo) and, when there is
 // no photo, by the event's original illustration. A card with an empty slot is hidden (CSS).
 
-import { eventChip } from "./ui.js";
-import { chipIcon } from "./illustrations.js";
+import { eventChip } from "./ui.js?v=fun2a";
+import { chipIcon } from "./illustrations.js?v=fun2a";
 
 export function buildEventMedia(events) {
   const root = document.getElementById("event-media");

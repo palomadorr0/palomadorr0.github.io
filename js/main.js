@@ -5,30 +5,31 @@
 //   3. turns on the fade-in of the section titles (.reveal),
 //   4. draws each chart (one module per chart in js/charts/) when it nears the viewport.
 
-import { initReveal } from "./ui.js";
-import { loadJSON } from "./data.js";
-import { initToc } from "./toc.js";
-import { initCaptions } from "./captions.js";
-import { initTickers } from "./ticker.js";
-import { buildEventMedia } from "./event-media.js";
-import { initPhotos } from "./photos.js";
-import { fillEventIllustrations } from "./illustrations.js";
-import { initHero } from "./charts/hero.js";
-import { initStats } from "./charts/stats.js";
-import { initTimeline } from "./charts/timeline.js";
-import { initContent } from "./charts/content.js";
-import { initCategories } from "./charts/categories.js";
-import { initTopics } from "./charts/topics.js";
-import { initWords } from "./charts/words.js";
-import { initWindowToggle } from "./charts/window-toggle.js";
-import { initBeeswarm } from "./charts/beeswarm.js";
-import { initGauge } from "./charts/gauge.js";
-import { initFunnel } from "./charts/funnel.js";
-import { initCreators } from "./charts/creators.js";
-import { initGame } from "./charts/game.js";
-import { initProfiles } from "./charts/profiles.js";
-import { initMatrix } from "./charts/matrix.js";
-import { initValidation } from "./charts/validation.js";
+import { initReveal } from "./ui.js?v=fun2a";
+import { loadJSON } from "./data.js?v=fun2a";
+import { initToc } from "./toc.js?v=fun2a";
+import { initCaptions } from "./captions.js?v=fun2a";
+import { initTickers } from "./ticker.js?v=fun2a";
+import { initSearchDemo } from "./search-demo.js?v=fun2a";
+import { buildEventMedia } from "./event-media.js?v=fun2a";
+import { initPhotos } from "./photos.js?v=fun2a";
+import { fillEventIllustrations } from "./illustrations.js?v=fun2a";
+import { initHero } from "./charts/hero.js?v=fun2a";
+import { initStats } from "./charts/stats.js?v=fun2a";
+import { initTimeline } from "./charts/timeline.js?v=fun2a";
+import { initContent } from "./charts/content.js?v=fun2a";
+import { initCategories } from "./charts/categories.js?v=fun2a";
+import { initTopics } from "./charts/topics.js?v=fun2a";
+import { initWords } from "./charts/words.js?v=fun2a";
+import { initWindowToggle } from "./charts/window-toggle.js?v=fun2a";
+import { initBeeswarm } from "./charts/beeswarm.js?v=fun2a";
+import { initGauge } from "./charts/gauge.js?v=fun2a";
+import { initFunnel } from "./charts/funnel.js?v=fun2a";
+import { initCreators } from "./charts/creators.js?v=fun2a";
+import { initGame } from "./charts/game.js?v=fun2a";
+import { initProfiles } from "./charts/profiles.js?v=fun2a";
+import { initMatrix } from "./charts/matrix.js?v=fun2a";
+import { initValidation } from "./charts/validation.js?v=fun2a";
 
 // ---------- 1. Check the libraries ----------
 // The <script> tags in index.html put each library on `window`.
@@ -96,6 +97,7 @@ if ("ResizeObserver" in window) {
 // ---------- 2b. Collapsible chart captions ("How to read this chart") ----------
 initCaptions();
 initTickers();
+initSearchDemo();
 
 // ---------- 3. Reveal on scroll (skipped if the reader prefers reduced motion) ----------
 initReveal();

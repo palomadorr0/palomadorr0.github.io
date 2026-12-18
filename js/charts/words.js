@@ -8,9 +8,9 @@
 // uses a fixed random seed, so it is the same on every load for a given layout size.
 // If a word does not fit, the whole cloud is laid out again smaller: no word is ever dropped.
 
-import { eventColor, cssVar } from "../theme.js";
-import { makeTabs, showTooltip, hideTooltip, redrawOnResize, reducedMotion } from "../ui.js";
-import { loadJSON } from "../data.js";
+import { eventColor, cssVar } from "../theme.js?v=fun2a";
+import { makeTabs, showTooltip, hideTooltip, redrawOnResize, reducedMotion } from "../ui.js?v=fun2a";
+import { loadJSON } from "../data.js?v=fun2a";
 
 const d3 = window.d3;
 const fmtZ = d3.format(".2f");
