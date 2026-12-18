@@ -9,10 +9,10 @@
 // Band behind each row = [mde_pct_down, mde_pct_up] (power_mde.csv): 95% of the placebo
 // effects are smaller than this (in absolute value, on the log scale).
 
-import { eventColor, getColors } from "../theme.js?v=fun6n";
-import { eventChip, hideTooltip, onceVisible, redrawOnResize, reducedMotion, showTooltip } from "../ui.js?v=fun6n";
-import { WINDOW_LABEL, getWindow, onWindowChange } from "./window-toggle.js?v=fun6n";
-import { loadJSON } from "../data.js?v=fun6n";
+import { eventColor, getColors } from "../theme.js?v=cl2";
+import { eventChip, hideTooltip, onceVisible, redrawOnResize, reducedMotion, showTooltip } from "../ui.js?v=cl2";
+import { WINDOW_LABEL, getWindow, onWindowChange } from "./window-toggle.js?v=cl2";
+import { loadJSON } from "../data.js?v=cl2";
 
 const d3 = window.d3;
 const COUNT_MS = 600;   // fun6 M: time each countdown number stays on screen

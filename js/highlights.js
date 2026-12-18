@@ -6,8 +6,8 @@
 // No markup is added to the HTML: the library draws an SVG next to the span at runtime.
 // Reduced motion: all marks are drawn at once, without animation (final state).
 
-import { cssVar } from "./theme.js?v=fun6n";
-import { reducedMotion } from "./ui.js?v=fun6n";
+import { cssVar } from "./theme.js?v=cl2";
+import { reducedMotion } from "./ui.js?v=cl2";
 
 const MAX_PER_PARAGRAPH = 2;
 // p-values and confidence-interval bounds are never highlighted

@@ -3424,6 +3424,29 @@ main {
   }
 }
 
+/* photo card ABOVE the step text (never beside it): the step stacks its children, the text keeps
+   the full width of the steps column; vertical placement unchanged (centred, bottom on phones) */
+.step:has(.step-photo) {
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+}
+
+.step .step-photo {
+  order: -1;
+  margin: 0 0 var(--space-3) var(--space-5);
+}
+
+@media (max-width: 800px) {
+  .step:has(.step-photo) {
+    justify-content: flex-end;
+  }
+
+  .step .step-photo {
+    margin-left: 0;
+  }
+}
+
 /* ---------- 3.4 Profile cards: 16:9 photo header in duotone, true color on hover / focus ---------- */
 .profile-card__header {
   margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) 0;

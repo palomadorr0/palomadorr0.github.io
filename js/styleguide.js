@@ -1,10 +1,10 @@
 // styleguide.js — fills styleguide.html. Numbers come from data/events.json
 // (stat tiles) or are computed here from the CSS variables (contrast ratios).
 
-import { COLOR_VARS, cssVar } from "./theme.js?v=fun6n";
+import { COLOR_VARS, cssVar } from "./theme.js?v=cl2";
 import {
   animateNumber, eventChip, fillLegend, hideTooltip, initReveal, makeTabs, showTooltip,
-} from "./ui.js?v=fun6n";
+} from "./ui.js?v=cl2";
 
 // ---------- 1. Color swatches with WCAG contrast ----------
 function luminance(hex) {

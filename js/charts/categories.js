@@ -3,9 +3,9 @@
 // (top 6 categories + "Other"). The event's main category is in the event color,
 // the other categories in greys. Percent = n_videos / total of the event.
 
-import { eventColor, getColors } from "../theme.js?v=fun6n";
-import { hideTooltip, onceVisible, redrawOnResize, reducedMotion, showTooltip } from "../ui.js?v=fun6n";
-import { loadJSON } from "../data.js?v=fun6n";
+import { eventColor, getColors } from "../theme.js?v=cl2";
+import { hideTooltip, onceVisible, redrawOnResize, reducedMotion, showTooltip } from "../ui.js?v=cl2";
+import { loadJSON } from "../data.js?v=cl2";
 
 const d3 = window.d3;
 const fmtInt = d3.format(",");

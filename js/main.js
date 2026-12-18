@@ -5,34 +5,34 @@
 //   3. turns on the fade-in of the section titles (.reveal),
 //   4. draws each chart (one module per chart in js/charts/) when it nears the viewport.
 
-import { initReveal } from "./ui.js?v=fun6n";
-import { loadJSON } from "./data.js?v=fun6n";
-import { initToc } from "./toc.js?v=fun6n";
-import { initLimitComments } from "./limit-comments.js?v=fun6n";
-import { initCaptions } from "./captions.js?v=fun6n";
-import { initTickers } from "./ticker.js?v=fun6n";
-import { initSearchDemo } from "./search-demo.js?v=fun6n";
-import { REPO_URL } from "./config.js?v=fun6n";
-import { initStepPhotos } from "./step-photos.js?v=fun6n";
-import { initHighlights } from "./highlights.js?v=fun6n";
-import { buildEventMedia } from "./event-media.js?v=fun6n";
-import { initPhotos } from "./photos.js?v=fun6n";
-import { initHero } from "./charts/hero.js?v=fun6n";
-import { initStats } from "./charts/stats.js?v=fun6n";
-import { initTimeline } from "./charts/timeline.js?v=fun6n";
-import { initContent } from "./charts/content.js?v=fun6n";
-import { initCategories } from "./charts/categories.js?v=fun6n";
-import { initTopics } from "./charts/topics.js?v=fun6n";
-import { initWords } from "./charts/words.js?v=fun6n";
-import { initWindowToggle } from "./charts/window-toggle.js?v=fun6n";
-import { initBeeswarm } from "./charts/beeswarm.js?v=fun6n";
-import { initGauge } from "./charts/gauge.js?v=fun6n";
-import { initFunnel } from "./charts/funnel.js?v=fun6n";
-import { initCreators } from "./charts/creators.js?v=fun6n";
-import { initGame } from "./charts/game.js?v=fun6n";
-import { initProfiles } from "./charts/profiles.js?v=fun6n";
-import { initMatrix } from "./charts/matrix.js?v=fun6n";
-import { initValidation } from "./charts/validation.js?v=fun6n";
+import { initReveal } from "./ui.js?v=cl2";
+import { loadJSON } from "./data.js?v=cl2";
+import { initToc } from "./toc.js?v=cl2";
+import { initLimitComments } from "./limit-comments.js?v=cl2";
+import { initCaptions } from "./captions.js?v=cl2";
+import { initTickers } from "./ticker.js?v=cl2";
+import { initSearchDemo } from "./search-demo.js?v=cl2";
+import { REPO_URL } from "./config.js?v=cl2";
+import { initStepPhotos } from "./step-photos.js?v=cl2";
+import { initHighlights } from "./highlights.js?v=cl2";
+import { buildEventMedia } from "./event-media.js?v=cl2";
+import { initPhotos } from "./photos.js?v=cl2";
+import { initHero } from "./charts/hero.js?v=cl2";
+import { initStats } from "./charts/stats.js?v=cl2";
+import { initTimeline } from "./charts/timeline.js?v=cl2";
+import { initContent } from "./charts/content.js?v=cl2";
+import { initCategories } from "./charts/categories.js?v=cl2";
+import { initTopics } from "./charts/topics.js?v=cl2";
+import { initWords } from "./charts/words.js?v=cl2";
+import { initWindowToggle } from "./charts/window-toggle.js?v=cl2";
+import { initBeeswarm } from "./charts/beeswarm.js?v=cl2";
+import { initGauge } from "./charts/gauge.js?v=cl2";
+import { initFunnel } from "./charts/funnel.js?v=cl2";
+import { initCreators } from "./charts/creators.js?v=cl2";
+import { initGame } from "./charts/game.js?v=cl2";
+import { initProfiles } from "./charts/profiles.js?v=cl2";
+import { initMatrix } from "./charts/matrix.js?v=cl2";
+import { initValidation } from "./charts/validation.js?v=cl2";
 
 // ---------- 1. Check the libraries ----------
 // The <script> tags in index.html put each library on `window`.
