@@ -38,7 +38,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5.3.2/500.css">
 
   <!-- Our stylesheet -->
-  <link rel="stylesheet" href="css/style.css?v=fix2">
+  <link rel="stylesheet" href="css/style.css?v=fix3">
 
   <!-- Libraries from the jsDelivr CDN, pinned to exact versions (CLAUDE.md §6).
        They are loaded as classic scripts, so they create the globals
@@ -54,7 +54,7 @@
 
   <!-- Our own code. Modules are deferred automatically and run
        after the deferred scripts above, so the libraries are ready. -->
-  <script type="module" src="js/main.js?v=fix2"></script>
+  <script type="module" src="js/main.js?v=fix3"></script>
 </head>
 <body>
 
@@ -96,10 +96,30 @@
             <span class="yt-search__btn"><svg viewBox="0 0 24 24" width="24" height="24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
             <span class="yt-search__mic"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11 a6.5 6.5 0 0 0 13 0 M12 17.5 V21 M8.5 21 H15.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
           </div>
-          <ol class="search-demo__results" aria-label="Keyword-matched videos per event">
-            <li data-event="E02"><span class="search-demo__q" data-nocheck="search label (text, not a number)">kavanaugh hearing</span> <span class="search-demo__n"><span data-src="events.json:E02.n_seed_videos">9,180</span> videos found</span></li>
-            <li data-event="E08"><span class="search-demo__q" data-nocheck="search label (text, not a number)">world cup 2018</span> <span class="search-demo__n"><span data-src="events.json:E08.n_seed_videos">19,409</span> videos found</span></li>
-            <li data-event="E12"><span class="search-demo__q" data-nocheck="search label (text, not a number)">red dead redemption 2</span> <span class="search-demo__n"><span data-src="events.json:E12.n_seed_videos">13,046</span> videos found</span></li>
+          <!-- Result rows: one per typed query (thumbnail = event photo or illustration, js/search-demo.js);
+               the numbers are static with data-src (events.json n_seed_videos, stats.json cov_all_*). -->
+          <ol class="search-demo__results" aria-label="Keyword-matched videos and covering channels per event">
+            <li class="yt-row" data-event="E02" data-query="kavanaugh hearing">
+              <div class="yt-row__thumb"></div>
+              <div class="yt-row__body">
+                <p class="yt-row__title">Kavanaugh–Ford hearing</p>
+                <p class="yt-row__meta"><span data-src="events.json:E02.n_seed_videos">9,180</span> videos · <span data-src="stats.json:numbers.cov_all_kavanaugh_ford_hearing">899</span> channels<span class="yt-row__date"></span></p>
+              </div>
+            </li>
+            <li class="yt-row" data-event="E08" data-query="world cup 2018">
+              <div class="yt-row__thumb"></div>
+              <div class="yt-row__body">
+                <p class="yt-row__title">FIFA World Cup 2018</p>
+                <p class="yt-row__meta"><span data-src="events.json:E08.n_seed_videos">19,409</span> videos · <span data-src="stats.json:numbers.cov_all_fifa_world_cup_2018">2,693</span> channels<span class="yt-row__date"></span></p>
+              </div>
+            </li>
+            <li class="yt-row" data-event="E12" data-query="red dead redemption 2">
+              <div class="yt-row__thumb"></div>
+              <div class="yt-row__body">
+                <p class="yt-row__title">Red Dead Redemption 2</p>
+                <p class="yt-row__meta"><span data-src="events.json:E12.n_seed_videos">13,046</span> videos · <span data-src="stats.json:numbers.cov_all_red_dead_redemption_2">1,372</span> channels<span class="yt-row__date"></span></p>
+              </div>
+            </li>
           </ol>
           <div class="caption-box search-demo__caption">
             <button type="button" class="caption-toggle" aria-expanded="false" aria-controls="cap-search">ⓘ What is counted</button>
@@ -235,15 +255,15 @@ For each event, guess how many times its usual share of weekly uploads was reach
             <!-- TEXTE ÉQUIPE : step 0: how to read the chart: weeks relative to the event on the x axis, share of the main category's weekly uploads that are seed videos of the event on the y axis -->
             <p class="story-text">The horizontal axis represents weeks relative to the start of each event (week <span data-nocheck="definition of week 0">0</span>, when it began). The vertical axis shows the proportion of newly published videos in the corresponding category identified as event-related.</p>
           </div>
-          <div class="step" data-step="1">
+          <div class="step" data-step="1" data-event="E02">
             <!-- TEXTE ÉQUIPE : step 1: Kavanaugh–Ford hearing: its usual level before the window, its peak (share and × usual share) and the number of weeks after the peak until it is back, using the values shown in the chart -->
             <p class="story-text">The hearing coincided with a sharp increase in related uploads, reaching <span data-src="stats.json:numbers.content_peak_kavanaugh_ford_hearing">5.8</span>% of weekly “News & Politics” videos (×<span data-src="stats.json:numbers.content_ratio_kavanaugh_ford_hearing">17.4</span> its usual share). This peak occurred during the week of the hearing, and the share returned to its baseline three weeks later.</p>
           </div>
-          <div class="step" data-step="2">
+          <div class="step" data-step="2" data-event="E08">
             <!-- TEXTE ÉQUIPE : step 2: FIFA World Cup 2018: the same three facts; the shaded band is the tournament period -->
             <p class="story-text">The World Cup reached its peak two weeks after the tournament began, accounting for <span data-src="stats.json:numbers.content_peak_fifa_world_cup_2018">10.9</span>% of weekly “Sports” uploads (×<span data-src="stats.json:numbers.content_ratio_fifa_world_cup_2018">6.9</span> its usual share), and returned to its usual level three weeks after the peak. The shaded area represents the tournament period.</p>
           </div>
-          <div class="step" data-step="3">
+          <div class="step" data-step="3" data-event="E12">
             <!-- TEXTE ÉQUIPE : step 3: Red Dead Redemption 2: the same facts, except that the share had not returned to its usual level by the end of the data window (censored) -->
             <p class="story-text">Red Dead Redemption 2 reached its peak one week after release, accounting for <span data-src="stats.json:numbers.content_peak_red_dead_redemption_2">8.3</span>% of “Gaming” uploads (×<span data-src="stats.json:numbers.content_ratio_red_dead_redemption_2">19.6</span> its usual share). Unlike the other two events, its share had not returned to baseline by the end of the observation period, but nine weeks after the peak.</p>
           </div>

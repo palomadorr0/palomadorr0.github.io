@@ -3182,3 +3182,296 @@ main {
 .ai-use__title + .story-text:empty {
   display: none;
 }
+
+/* =========================================================
+   fix-photos part 3 — event photos in context (js/event-media.js eventThumb)
+   ========================================================= */
+
+/* ---------- generic 16:9 event thumbnail: photo, or illustration on a gradient ---------- */
+.vthumb {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--card-color) 10%, #ffffff) 0%,
+    color-mix(in srgb, var(--card-color) 32%, #ffffff) 100%);
+}
+
+.vthumb__photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.vthumb__illus {
+  position: absolute;
+  inset: 12% 14% 14%;
+  width: 72%;
+  height: 74%;
+  object-fit: contain;
+}
+
+.vthumb__play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin: -26px 0 0 -26px;
+  border-radius: 50%;
+  background: rgba(15, 15, 15, 0.78);
+  color: #fff;
+  opacity: 0;
+  transform: scale(0.85);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.vthumb__play svg {
+  margin-left: 3px;
+}
+
+.vthumb__badge {
+  position: absolute;
+  right: var(--space-2);
+  bottom: var(--space-2);
+  padding: 0.1em 0.45em;
+  border-radius: 4px;
+  background: rgba(15, 15, 15, 0.85);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+}
+
+/* ---------- 3.2 Event tiles: slow zoom + play triangle on hover / focus ---------- */
+.vtile__thumb {
+  box-shadow: 0 1px 0 var(--border);
+  transition: box-shadow 0.25s ease;
+}
+
+.vtile .vthumb__photo,
+.vtile .vthumb__illus {
+  transition: transform 1.6s cubic-bezier(0.2, 0.6, 0.2, 1);
+}
+
+.vtile:hover .vthumb__photo,
+.vtile:focus-within .vthumb__photo,
+.vtile:hover .vthumb__illus,
+.vtile:focus-within .vthumb__illus {
+  transform: scale(1.07);
+}
+
+.vtile:hover .vthumb__play,
+.vtile:focus-within .vthumb__play {
+  opacity: 1;
+  transform: none;
+}
+
+/* credit lines on the color bands: readable on the band */
+.section--band .vtile__credit,
+.section--band .step-photo__credit {
+  color: var(--band-muted);
+}
+
+/* ---------- 3.1 Hero search results as YouTube-style rows ---------- */
+.search-demo .search-demo__results {
+  padding: 0;
+  margin-top: var(--space-5);
+}
+
+.search-demo .search-demo__results li.yt-row {
+  display: grid;
+  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+  padding: var(--space-2) 0;
+  border-bottom: 0;
+}
+
+.search-demo .search-demo__results li.yt-row::before {
+  content: none;
+}
+
+.yt-row__thumb {
+  border-radius: 10px;
+}
+
+.yt-row__body {
+  min-width: 0;
+}
+
+.yt-row__title {
+  margin: 0 0 var(--space-1);
+  font-size: var(--fs-lg);
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--hero-text);
+}
+
+.yt-row__meta {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--hero-muted);
+}
+
+.yt-row__meta [data-src] {
+  color: var(--hero-text);
+}
+
+.yt-row__credit {
+  margin-top: var(--space-2);
+  color: var(--hero-muted);
+}
+
+@media (max-width: 600px) {
+  .search-demo .search-demo__results li.yt-row {
+    grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  .yt-row__title {
+    font-size: var(--fs-base);
+  }
+
+  .yt-row__meta {
+    font-size: var(--fs-xs);
+  }
+}
+
+/* ---------- 3.3 Scrollytelling: event photo card next to the active step ---------- */
+.step-photo {
+  max-width: 16rem;
+  margin: var(--space-3) 0 0 var(--space-5);
+  padding: var(--space-2);
+  background: #ffffff;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--card-shadow);
+  opacity: 0;
+  transform: translateY(10px) scale(0.97);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.step.is-active .step-photo {
+  opacity: 1;
+  transform: none;
+}
+
+.step-photo__thumb {
+  border-radius: var(--radius);
+}
+
+.step-photo .photo-credit.step-photo__credit {
+  margin: var(--space-1) var(--space-1) 0;
+  color: #5c5c5c;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.step-photo .photo-credit a {
+  color: #0f0f0f;
+}
+
+@media (max-width: 800px) {
+  .step-photo {
+    max-width: 12rem;
+    margin-left: 0;
+  }
+}
+
+/* ---------- 3.4 Profile cards: 16:9 photo header in duotone, true color on hover / focus ---------- */
+.profile-card__header {
+  margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) 0;
+}
+
+.profile-card__media {
+  border-radius: 0;
+  isolation: isolate;
+}
+
+.profile-card__media.has-photo .vthumb__photo {
+  filter: grayscale(1) contrast(1.1);
+  transition: filter 0.4s ease;
+}
+
+/* duotone: the event color over the grey photo */
+.profile-card__media.has-photo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--card-color);
+  mix-blend-mode: color;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+/* dark gradient at the bottom so the title stays readable */
+.profile-card__media::after {
+  content: "";
+  position: absolute;
+  inset: 40% 0 0;
+  z-index: 2;
+  background: linear-gradient(to bottom, rgba(15, 15, 15, 0), rgba(15, 15, 15, 0.78));
+  pointer-events: none;
+}
+
+.profile-card__overlay-title {
+  position: absolute;
+  left: var(--space-3);
+  right: var(--space-3);
+  bottom: var(--space-2);
+  z-index: 3;
+  color: #ffffff;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: var(--fs-base);
+  line-height: 1.2;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+}
+
+.profile-card:hover .profile-card__media.has-photo .vthumb__photo,
+.profile-card:focus-visible .profile-card__media.has-photo .vthumb__photo {
+  filter: none;
+}
+
+.profile-card:hover .profile-card__media.has-photo::before,
+.profile-card:focus-visible .profile-card__media.has-photo::before {
+  opacity: 0;
+}
+
+.profile-card__credit {
+  margin: var(--space-1) var(--space-4) 0;
+}
+
+/* ---------- reduced motion: no zoom, no transitions (final states) ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .vtile .vthumb__photo,
+  .vtile .vthumb__illus,
+  .vthumb__play,
+  .step-photo,
+  .profile-card__media.has-photo .vthumb__photo,
+  .profile-card__media.has-photo::before {
+    transition: none;
+  }
+
+  .vtile:hover .vthumb__photo,
+  .vtile:focus-within .vthumb__photo,
+  .vtile:hover .vthumb__illus,
+  .vtile:focus-within .vthumb__illus {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* final state: every step's photo card is visible */
+  .step-photo {
+    opacity: 1;
+    transform: none;
+  }
+}

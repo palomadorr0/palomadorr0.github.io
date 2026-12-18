@@ -5,8 +5,8 @@
 // Metadata: seed videos (events.json n_seed_videos) · covering channels (stats.json cov_all_<slug>)
 // · date. Numbers are rendered from the JSON and carry their data-src. The title links to #content.
 
-import { illustrationImg } from "./illustrations.js?v=fix2";
-import { photoFor, creditLine } from "./photos.js?v=fix2";
+import { illustrationImg } from "./illustrations.js?v=fix3";
+import { photoFor, creditLine, applyFocus } from "./photos.js?v=fix3";
 
 const d3 = window.d3;
 const DAY = 24 * 3600 * 1000;
@@ -34,6 +34,75 @@ function dateLabel(ev) {
   return +a === +b ? fmtDay(a) : `${fmtDayNoYear(a)} – ${fmtDay(b)}`;
 }
 
+/** Event's photo entry (complete slot "event-<id>" only) or null. */
+export function eventPhoto(ev) {
+  return photoFor(`event-${ev.id}`).catch(() => null);
+}
+
+/**
+ * 16:9 thumbnail of an event: its team photo (with "focus") if the slot is complete, else its
+ * original illustration on a soft gradient of the event color. Options: play (hover triangle),
+ * badge (duration). Returns { thumb, photo }.
+ */
+export async function eventThumb(ev, { play = false, badge = false, className = "vthumb" } = {}) {
+  const thumb = document.createElement("div");
+  thumb.className = className;
+  thumb.style.setProperty("--card-color", `var(--c-${ev.color_key})`);
+  const photo = await eventPhoto(ev);
+  if (photo) {
+    thumb.classList.add("has-photo");
+    const img = document.createElement("img");
+    img.src = `assets/img/photos/${photo.file}`;
+    img.alt = photo.alt;                                // the team's alt text, as is
+    img.width = 1600;
+    img.height = 900;
+    img.loading = "lazy";
+    img.decoding = "async";
+    img.className = "vthumb__photo";
+    applyFocus(img, photo);
+    img.addEventListener("error", () => {               // broken file: illustration instead
+      img.remove();
+      const ill = illustrationImg(ev.id, "vthumb__illus");
+      if (ill) thumb.prepend(ill);
+      thumb.classList.remove("has-photo");
+    });
+    thumb.appendChild(img);
+  } else {
+    const ill = illustrationImg(ev.id, "vthumb__illus");
+    if (ill) thumb.appendChild(ill);
+  }
+  if (play) {
+    const p = document.createElement("span");
+    p.className = "vthumb__play";
+    p.setAttribute("aria-hidden", "true");
+    p.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5 L19 12 L8 19 Z" fill="currentColor"/></svg>';
+    thumb.appendChild(p);
+  }
+  if (badge) {
+    const b = document.createElement("span");
+    b.className = "vthumb__badge";
+    b.textContent = durationLabel(ev);
+    b.title = "Duration of the event (date_start to date_end, both included)";
+    thumb.appendChild(b);
+  }
+  return { thumb, photo };
+}
+
+/** "9,180 videos · 899 channels · Sep 27, 2018" with data-src on each number. */
+export function metaLine(ev, stats, className) {
+  const meta = document.createElement("p");
+  meta.className = className;
+  const cov = stats.numbers[`cov_all_${ev.slug}`];
+  meta.append(
+    span(fmtInt(ev.n_seed_videos), `events.json:${ev.id}.n_seed_videos`), " videos · ",
+    span(cov.shown, `stats.json:numbers.cov_all_${ev.slug}`), " channels · ",
+    dateLabel(ev),
+  );
+  return meta;
+}
+
+export { dateLabel };
+
 export async function buildEventMedia(events, stats) {
   const root = document.getElementById("event-media");
   if (!root) return;
@@ -47,33 +116,7 @@ async function tile(ev, stats) {
   card.dataset.event = ev.id;
   card.style.setProperty("--card-color", `var(--c-${ev.color_key})`);
 
-  // thumbnail
-  const thumb = document.createElement("div");
-  thumb.className = "vtile__thumb";
-  const photo = await photoFor(`event-${ev.id}`).catch(() => null);
-  if (photo) {
-    const img = document.createElement("img");
-    img.src = `assets/img/photos/${photo.file}`;
-    img.alt = photo.alt;
-    img.width = 1600;
-    img.height = 900;
-    img.loading = "lazy";
-    img.decoding = "async";
-    img.className = "vtile__photo";
-    thumb.appendChild(img);
-  } else {
-    const ill = illustrationImg(ev.id, "vtile__illus");
-    if (ill) thumb.appendChild(ill);
-  }
-  const play = document.createElement("span");
-  play.className = "vtile__play";
-  play.setAttribute("aria-hidden", "true");
-  play.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5 L19 12 L8 19 Z" fill="currentColor"/></svg>';
-  const badge = document.createElement("span");
-  badge.className = "vtile__badge";
-  badge.textContent = durationLabel(ev);
-  badge.title = "Duration of the event (date_start to date_end, both included)";
-  thumb.append(play, badge);
+  const { thumb, photo } = await eventThumb(ev, { play: true, badge: true, className: "vtile__thumb vthumb" });
   card.appendChild(thumb);
 
   // title (the link covers the whole tile) + metadata
@@ -86,16 +129,7 @@ async function tile(ev, stats) {
   a.setAttribute("aria-label", `${ev.name}: go to the Content section`);
   h.appendChild(a);
   card.appendChild(h);
-
-  const meta = document.createElement("p");
-  meta.className = "vtile__meta";
-  const cov = stats.numbers[`cov_all_${ev.slug}`];
-  meta.append(
-    span(fmtInt(ev.n_seed_videos), `events.json:${ev.id}.n_seed_videos`), " videos · ",
-    span(cov.shown, `stats.json:numbers.cov_all_${ev.slug}`), " channels · ",
-    dateLabel(ev),
-  );
-  card.appendChild(meta);
+  card.appendChild(metaLine(ev, stats, "vtile__meta"));
 
   if (photo) {
     const credit = creditLine(photo);

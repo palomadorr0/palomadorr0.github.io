@@ -5,11 +5,12 @@
 // "same profile in X of N configurations": X = profile_stability × profile_configs, because
 // profile_stability = agreeing configurations / configurations (run_phase5.py); X must be a whole number.
 
-import { eventColor } from "../theme.js?v=fix2";
-import { eventChip, reducedMotion } from "../ui.js?v=fix2";
-import { loadJSON } from "../data.js?v=fix2";
-import { photoFor, photoFigure } from "../photos.js?v=fix2";
-import { chipIcon } from "../illustrations.js?v=fix2";
+import { eventColor } from "../theme.js?v=fix3";
+import { eventChip, reducedMotion } from "../ui.js?v=fix3";
+import { loadJSON } from "../data.js?v=fix3";
+import { creditLine } from "../photos.js?v=fix3";
+import { eventThumb } from "../event-media.js?v=fix3";
+import { chipIcon } from "../illustrations.js?v=fix3";
 
 const d3 = window.d3;
 const fmtDate = d3.utcFormat("%-d %B %Y");
@@ -92,15 +93,27 @@ function card(root, ev, p, c, rule, rules) {
   flipHint.textContent = "rule & stability →";
   front.appendChild(flipHint);
   inner.appendChild(front);
-  // team photo of the event as card header, only if its slot is complete (js/photos.js)
-  photoFor(`event-${ev.id}`).then((e) => {
-    if (!e) return;
-    const fig = photoFigure(e, "event");
-    fig.classList.add("profile-card__photo");
-    // the credit link must not flip the card
-    fig.querySelector("a")?.addEventListener("click", (ev2) => ev2.stopPropagation());
-    fig.querySelector("a")?.addEventListener("keydown", (ev2) => ev2.stopPropagation());
-    front.prepend(fig);
+  // 16:9 header: the event's photo in duotone of its color (true color on hover / focus), or its
+  // original illustration if the photo slot is incomplete; the event name is written over it.
+  eventThumb(ev, { className: "profile-card__media vthumb" }).then(({ thumb, photo }) => {
+    const header = document.createElement("div");
+    header.className = "profile-card__header";
+    const title = document.createElement("span");
+    title.className = "profile-card__overlay-title";
+    title.setAttribute("aria-hidden", "true");                 // the card's aria-label names the event
+    title.textContent = ev.name;
+    thumb.appendChild(title);
+    header.appendChild(thumb);
+    if (photo) {
+      const c = creditLine(photo);
+      c.classList.add("profile-card__credit");
+      const link = c.querySelector("a");
+      // the credit link must not flip the card
+      link.addEventListener("click", (e2) => e2.stopPropagation());
+      link.addEventListener("keydown", (e2) => e2.stopPropagation());
+      header.appendChild(c);
+    }
+    front.prepend(header);
   });
 
   // ---- back

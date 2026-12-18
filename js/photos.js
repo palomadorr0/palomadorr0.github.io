@@ -8,7 +8,7 @@
 //         event-E02 / -E08 / -E12    one image per event (4:3): Events section + Profiles cards
 //         section-content / -topics / -attention / -creators   wide banner under the section title (3:1)
 
-import { reducedMotion } from "./ui.js?v=fix2";
+import { reducedMotion } from "./ui.js?v=fix3";
 
 const DIR = "assets/img/photos/";
 const SIZE = { wide: [1600, 533], event: [1600, 1200] };   // width / height attributes (3:1 and 4:3)
@@ -59,16 +59,18 @@ export async function photoFor(slot) {
   return (await loadManifest()).get(slot) ?? null;
 }
 
-/** "Photo: <author>, <licence>, <source link>" (built with textContent: no HTML from the manifest). */
+/** "Photo: <author>, <licence>", the author and licence linked to source_url
+ *  (built with textContent: no HTML from the manifest). */
 export function creditLine(e, tag = "p") {
   const p = document.createElement(tag);
   p.className = "photo-credit";
-  p.append(`Photo: ${e.author}, ${e.licence}, `);
+  p.append("Photo: ");
   const a = document.createElement("a");
   a.href = e.source_url;
-  a.textContent = "source";
+  a.textContent = `${e.author}, ${e.licence}`;
   a.target = "_blank";
   a.rel = "noopener";
+  a.title = "Source of the photo (opens a new tab)";
   p.append(a);
   return p;
 }

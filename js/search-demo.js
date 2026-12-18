@@ -1,12 +1,14 @@
 // search-demo.js — opening sequence of #hero: a generic YouTube-style search bar (no logo) types
 // each label; while it types, a dropdown lists the event's SEED KEYWORDS (events.json, the real
 // keywords used to find the videos, not YouTube suggestions); then the result line
-// ("9,180 videos found") appears. The result lines are static HTML with data-src (events.json
+// (a YouTube-style row: thumbnail, event name, "9,180 videos · 899 channels · date") appears. The result lines are static HTML with data-src (events.json
 // n_seed_videos, checked by tools/check_numbers.py); this module only reveals them.
 // Reduced motion: no typing, no dropdown, all result lines shown at once (final state).
 
-import { reducedMotion } from "./ui.js?v=fix2";
-import { loadJSON } from "./data.js?v=fix2";
+import { reducedMotion } from "./ui.js?v=fix3";
+import { loadJSON } from "./data.js?v=fix3";
+import { eventThumb, dateLabel } from "./event-media.js?v=fix3";
+import { creditLine } from "./photos.js?v=fix3";
 
 const TYPE_MS = 75;
 const PAUSE_MS = 1100;
@@ -24,8 +26,12 @@ export async function initSearchDemo() {
   let events = [];
   try {
     events = await loadJSON("events");
+    await fillRows(items, events);
     root.querySelector("#cap-search").textContent =
-      "Videos found = seed videos of each event: videos whose title or tags match one of the event's seed "
+      "Each result row: thumbnail = the event's photo (credited under the row) or its original illustration; "
+      + "badge = duration of the event (date_start to date_end, both included); channels = covering channels "
+      + "(at least one seed video during the event window D, all categories; stats.json cov_all_<event>). "
+      + "Videos = seed videos of each event: videos whose title or tags match one of the event's seed "
       + "keywords, uploaded in its selection window [t0 − 2, t_end + 2] weeks, all categories "
       + "(events.json n_seed_videos = selected_events.csv n_seed_videos_window). Keyword matches are upper "
       + "estimates (manual precision below 1, see Limits). The typed text is a label, not the exact query. "
@@ -38,14 +44,14 @@ export async function initSearchDemo() {
 
   if (reducedMotion) {
     root.classList.add("search-demo--static");
-    query.textContent = items.at(-1).querySelector(".search-demo__q").textContent;
+    query.textContent = items.at(-1).dataset.query;
     return;
   }
   root.classList.add("search-demo--animated");
   await sleep(600);
   for (const li of items) {
     const ev = events.find((e) => e.id === li.dataset.event);
-    const text = li.querySelector(".search-demo__q").textContent;
+    const text = li.dataset.query;
     query.textContent = "";
     fillSuggest(suggest, ev ? ev.seed_keywords.slice(0, MAX_SUGGEST) : []);
     for (const ch of text) {
@@ -59,6 +65,22 @@ export async function initSearchDemo() {
     await sleep(PAUSE_MS);
   }
   root.classList.add("is-done");
+}
+
+/** Thumbnail (photo or illustration, duration badge), date and photo credit of each result row. */
+async function fillRows(items, events) {
+  await Promise.all(items.map(async (li) => {
+    const ev = events.find((e) => e.id === li.dataset.event);
+    if (!ev) return;
+    const { thumb, photo } = await eventThumb(ev, { badge: true, className: "yt-row__thumb vthumb" });
+    li.querySelector(".yt-row__thumb").replaceWith(thumb);
+    li.querySelector(".yt-row__date").textContent = ` · ${dateLabel(ev)}`;
+    if (photo) {
+      const c = creditLine(photo);
+      c.classList.add("yt-row__credit");
+      li.querySelector(".yt-row__body").appendChild(c);
+    }
+  }));
 }
 
 function fillSuggest(ul, keywords) {
