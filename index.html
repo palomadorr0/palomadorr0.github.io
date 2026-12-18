@@ -195,7 +195,7 @@ For each event, guess how many times its usual share of weekly uploads was reach
         <h2>Topics</h2>
       </header>
       <!-- TEXTE ÉQUIPE : which topics and terms appear in event videos over the weeks (data/topics.json) -->
-      <p class="story-text"></p>
+      <p class="story-text">Beyond the volume of uploads, we explore what creators actually discuss using topic modelling applied to video titles and tags. We identify six topics per event and track their evolution over time. These topics should be interpreted as exploratory patterns, as their composition depends on the modelling method.</p>
       <!-- Topics (js/charts/topics.js) -->
       <figure class="figure" id="chart-topics-figure">
         <h3 class="figure__title">Topics of the event videos, week by week</h3>
@@ -213,11 +213,11 @@ For each event, guess how many times its usual share of weekly uploads was reach
         <figcaption class="caption"></figcaption>
       </figure>
       <!-- TEXTE ÉQUIPE : Kavanaugh–Ford hearing: which topics appear and in which weeks, using the topic labels and counts shown in the chart -->
-      <p class="story-text"></p>
+      <p class="story-text">Discussions were dominated by topics associated with the Supreme Court, the Senate and the hearing itself, representing 4,877 videos, followed by topics involving Donald Trump and the presidency. All those topics peaked either during the week of the hearing or the following week, revealing a highly concentrated period of discussion.</p>
       <!-- TEXTE ÉQUIPE : FIFA World Cup 2018: which topics appear and in which weeks, relative to the tournament period, using the labels and counts shown -->
-      <p class="story-text"></p>
+      <p class="story-text">Football-related discussions overwhelmingly dominated the World Cup, with the largest topic accounting for 19,139 videos.</p>
       <!-- TEXTE ÉQUIPE : Red Dead Redemption 2: which topics appear and in which weeks, using the labels and counts shown -->
-      <p class="story-text"></p>
+      <p class="story-text">Reviews, walkthroughs and gameplay videos dominated discussions around the game's release. While most topics peaked within the first week after release, the topic associated with funny moments, Fortnite and GTA peaked five weeks later, illustrating how the composition of content evolved over time.</p>
     </section>
 
     <section id="attention" class="section">
@@ -226,7 +226,7 @@ For each event, guess how many times its usual share of weekly uploads was reach
         <h2>Attention</h2>
       </header>
       <!-- TEXTE ÉQUIPE : category-level and channel-level view changes during (D) and after (A) each event, with their uncertainty (data/attention.json, data/placebo.json) -->
-      <p class="story-text"></p>
+      <p class="story-text">An increase in uploads does not necessarily imply an increase in audience attention. We therefore examine changes in views at both the category and creator levels, comparing the periods during and after each event with their respective baselines. Placebo dates (reference dates without the studied event) and control channels (comparable channels that did not cover the event) help us assess whether the observed changes stand out from ordinary fluctuations.</p>
 
       <!-- Shared control: window D / A for both figures (js/charts/window-toggle.js) -->
       <div class="attention-controls" id="attention-controls">
@@ -249,7 +249,7 @@ For each event, guess how many times its usual share of weekly uploads was reach
         <figcaption class="caption"></figcaption>
       </figure>
       <!-- TEXTE ÉQUIPE : for each event and the selected window: where the event's dot falls relative to its placebo dates and to the chance zone, with its estimate, 95% interval, p and Holm p as shown (the World Cup "during" value has p &lt; 0.05 but Holm p ≥ 0.05: say both) -->
-      <p class="story-text"></p>
+      <p class="story-text">The World Cup coincided with a 12.8% increase in the Sports category's share of views (95% CI: [2.1%, 24.7%]), which was significant before correction (p = 0.012) but not after Holm correction (p = 0.074). Neither the Kavanaugh–Ford hearing nor Red Dead Redemption 2 showed statistically significant changes during or after the event. Ultimately, none of the category-level results remained significant after correcting for multiple testing.</p>
 
       <!-- Figure 2: detectability dials (js/charts/gauge.js) -->
       <figure class="figure" id="chart-gauge">
@@ -263,7 +263,7 @@ For each event, guess how many times its usual share of weekly uploads was reach
         <figcaption class="caption"></figcaption>
       </figure>
       <!-- TEXTE ÉQUIPE : for each event: the smallest change that could be detected (MDE, both directions) next to the observed change, as shown under each dial, and what this means for reading a null result (category-level changes below the MDE cannot be seen) -->
-      <p class="story-text"></p>
+      <p class="story-text">Our ability to detect changes in category-level attention is limited, with minimum detectable increases ranging from approximately 11% to 19%. Only the World Cup's during-event estimate exceeded its corresponding detection threshold. Consequently, the absence of a statistically significant result should not be interpreted as evidence that no change occurred.</p>
     </section>
 
     <section id="creators" class="section">
@@ -272,7 +272,7 @@ For each event, guess how many times its usual share of weekly uploads was reach
         <h2>Creators</h2>
       </header>
       <!-- TEXTE ÉQUIPE : how channels covering each event compare with control channels (data/creators.json) -->
-      <p class="story-text"></p>
+      <p class="story-text">Looking beyond overall category trends, we investigate whether creators who covered an event experienced different patterns in views and uploads. We therefore compare their weekly views and uploads evolution, and compare them to control channels. Above all, higher channel-level views do not necessarily indicate greater audience interest in the event itself.</p>
 
       <!-- A. Which covering channels enter the comparison (js/charts/funnel.js) -->
       <figure class="figure" id="chart-funnel">
@@ -281,7 +281,7 @@ For each event, guess how many times its usual share of weekly uploads was reach
         <figcaption class="caption"></figcaption>
       </figure>
       <!-- TEXTE ÉQUIPE : for each event: how many channels posted a seed video during the event, how many were kept for the comparison and why the others were left out, using the counts shown -->
-      <p class="story-text"></p>
+      <p class="story-text">After filtering channels by their main category, panel availability and data completeness, we retained 445 channels for the Kavanaugh–Ford hearing, 419 for the World Cup and 1,066 for Red Dead Redemption 2. The World Cup experienced the largest reduction, as 82% of its covering channels were classified outside the Sports category. This illustrates how widely the tournament was discussed across YouTube's content categories.</p>
 
       <!-- B. Covering channels vs controls (js/charts/creators.js) -->
       <figure class="figure" id="chart-creators">
@@ -299,7 +299,7 @@ For each event, guess how many times its usual share of weekly uploads was reach
         <figcaption class="caption"></figcaption>
       </figure>
       <!-- TEXTE ÉQUIPE : for each event and window: the change in views and uploads of covering channels vs controls, main and matched estimates with their intervals, p and Holm p as shown; recall that more uploads by these channels means higher views are not evidence of a larger audience for the event -->
-      <p class="story-text"></p>
+      <p class="story-text">Channels covering the World Cup experienced a statistically significant increase in views during the tournament compared with control channels (+27.2%, 95% CI: [8.0%, 51.4%], p = 0.002, Holm-adjusted p = 0.012). A similar increase was observed for channels covering Red Dead Redemption 2 after its release (+12.5%, 95% CI: [4.8%, 21.0%], p = 0.002, Holm-adjusted p = 0.012). Both events were also associated with increased publishing activity, while the Kavanaugh–Ford hearing showed no statistically significant change in views, and its upload results varied depending on the comparison method.</p>
     </section>
 
     <section id="profiles" class="section">
@@ -308,7 +308,7 @@ For each event, guess how many times its usual share of weekly uploads was reach
         <h2>Profiles</h2>
       </header>
       <!-- TEXTE ÉQUIPE : the profile assigned to each event, as in profiles.csv (data/profiles.json) -->
-      <p class="story-text"></p>
+      <p class="story-text">Based on their category-level attention patterns, we classify the World Cup as a « short spike », while the Kavanaugh–Ford hearing and Red Dead Redemption 2 both fall into the « no detectable footprint » category. However, the World Cup classification remains exploratory because its result does not survive Holm correction.</p>
 
       <!-- A. Profile cards (js/charts/profiles.js) -->
       <figure class="figure" id="chart-profiles">
@@ -318,7 +318,7 @@ For each event, guess how many times its usual share of weekly uploads was reach
         <figcaption class="caption"></figcaption>
       </figure>
       <!-- TEXTE ÉQUIPE : what each profile means for its event, using the rule and the stability shown on the cards -->
-      <p class="story-text"></p>
+      <p class="story-text">A short spike describes a statistically significant increase during an event, followed by no significant change afterwards, using unadjusted p-values. A no detectable footprint indicates that the analysis did not identify a sufficiently strong change in category-level attention, rather than proving its absence. These classifications remained unchanged in 9 out of 9 alternative configurations for the hearing and 6 out of 8 for both the World Cup and Red Dead Redemption 2.</p>
 
       <!-- B. Footprint matrix (js/charts/matrix.js) -->
       <figure class="figure" id="chart-matrix">
@@ -332,7 +332,7 @@ For each event, guess how many times its usual share of weekly uploads was reach
         <figcaption class="caption"></figcaption>
       </figure>
       <!-- TEXTE ÉQUIPE : comparison of the three events across the columns of the matrix, with association language only and the uncertainty shown -->
-      <p class="story-text"></p>
+      <p class="story-text">The three events reveal that content production, category-level attention and creator-level performance do not necessarily follow the same patterns. Red Dead Redemption 2 provides a particularly striking example: despite having no detectable category-level footprint, it exhibits a lasting shift in views among covering channels under the profile classification rules. The level at which we measure attention therefore plays a central role in interpreting an event's online footprint.</p>
     </section>
 
     <section id="limits" class="section">
@@ -341,7 +341,7 @@ For each event, guess how many times its usual share of weekly uploads was reach
         <h2>Limits</h2>
       </header>
       <!-- TEXTE ÉQUIPE : introduction to the project's stated limits -->
-      <p class="story-text"></p>
+      <p class="story-text">Although our analysis reveals distinct patterns across the three events, several methodological limitations must be considered. From identifying relevant videos to detecting changes in audience attention, these limitations define the scope of our findings and guide their interpretation.</p>
 
       <!-- C. Keyword precision (js/charts/validation.js) -->
       <figure class="figure" id="chart-validation">
@@ -356,37 +356,37 @@ For each event, guess how many times its usual share of weekly uploads was reach
         <li>
           <h3 class="limits-list__title">Limited ability to detect changes at category level</h3>
           <!-- TEXTE ÉQUIPE : limit 1, README "Key limits" 1 (power_mde.csv) -->
-          <p class="story-text"></p>
+          <p class="story-text">Our category-level analysis can only reliably detect relatively large changes in audience attention, with minimum detectable increases ranging from approximately 11% to 19%. Smaller but potentially meaningful changes may therefore remain undetected.</p>
           <a class="limits-list__link" href="#chart-gauge">see chart ↑</a>
         </li>
         <li>
           <h3 class="limits-list__title">Channel-level results only concern creators who covered the event</h3>
           <!-- TEXTE ÉQUIPE : limit 2, README "Key limits" 2 -->
-          <p class="story-text"></p>
+          <p class="story-text">Our creator-level findings apply only to the selected channels that published event-related videos, rather than to the entire YouTube ecosystem. Moreover, an increase in their total views may reflect additional uploads or interest in unrelated content, rather than increased attention towards the event itself.</p>
           <a class="limits-list__link" href="#chart-creators">see chart ↑</a>
         </li>
         <li>
           <h3 class="limits-list__title">Event videos are identified using the original keywords</h3>
           <!-- TEXTE ÉQUIPE : limit 3, README "Key limits" 3 (validation_precision.csv) -->
-          <p class="story-text"></p>
+          <p class="story-text">Manual validation revealed varying levels of keyword precision: 90% for the Kavanaugh–Ford hearing (95% CI: [76%, 96%]), 74% for the World Cup ([58%, 85%]) and 90% for Red Dead Redemption 2 ([77%, 96%]). Consequently, the identified video counts may overestimate the number of genuinely event-related videos among those selected.</p>
           <a class="limits-list__link" href="#chart-validation">see chart ↑</a>
         </li>
         <li>
           <h3 class="limits-list__title">Manual validation involved some disagreement</h3>
           <!-- TEXTE ÉQUIPE : limit 4, README "Key limits" 4 (validation_agreement.csv, validation_disagreements.csv) -->
-          <p class="story-text"></p>
+          <p class="story-text">Although annotators agreed on 75% of their assessments, the low Fleiss' kappa score (0.074) suggests that much of this agreement could be explained by chance. This highlights the difficulty of determining whether a video is truly related to an event.</p>
           <a class="limits-list__link" href="#chart-validation">see chart ↑</a>
         </li>
         <li>
           <h3 class="limits-list__title">Creator comparisons have some limitations</h3>
           <!-- TEXTE ÉQUIPE : limit 5, README "Key limits" 5 (creator_matching.csv) -->
-          <p class="story-text"></p>
+          <p class="story-text">Although we use both reweighted control groups and propensity score matching, four of the twelve creator-level results were not confirmed by the matching procedure. Several findings also vary across alternative analytical configurations, highlighting their sensitivity to methodological choices.</p>
           <a class="limits-list__link" href="#chart-creators">see chart ↑</a>
         </li>
         <li>
           <h3 class="limits-list__title">Only three events were studied</h3>
           <!-- TEXTE ÉQUIPE : limit 6, README "Key limits" 6 -->
-          <p class="story-text"></p>
+          <p class="story-text">Our analysis focuses on only three events, each representing a different combination of predictability and duration. Although this enables a meaningful descriptive comparison, the sample is too limited to draw general conclusions about how YouTube responds to different types of events.</p>
         </li>
       </ol>
     </section>
@@ -397,9 +397,9 @@ For each event, guess how many times its usual share of weekly uploads was reach
         <h2>Conclusion</h2>
       </header>
       <!-- TEXTE ÉQUIPE : the team's conclusion: what the three events show, in association language -->
-      <p class="story-text"></p>
+      <p class="story-text">So, when the world happens, does YouTube notice? All three events coincided with substantial increases in event-related uploads, yet none showed a statistically significant change in category-level attention after correcting for multiple testing. Our findings suggest that what creators publish and what audiences watch represent distinct dimensions of YouTube's response to real-world events.</p>
       <!-- TEXTE ÉQUIPE : what remains open / what further work could look at -->
-      <p class="story-text"></p>
+      <p class="story-text">Future research could expand the analysis to a broader range of events, improve the identification of relevant videos and increase statistical power. Longer observation periods and more robust creator comparisons could also provide a deeper understanding of how online attention evolves beyond the immediate aftermath of an event.</p>
 
       <!-- D. End matter -->
       <details class="accordion" id="methods">
