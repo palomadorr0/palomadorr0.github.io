@@ -82,6 +82,10 @@ stop and say so instead of guessing.
 - No copyrighted images: no YouTube logos, game cover art, FIFA logos, photos of real people,
   screenshots of videos. Use original shapes, icons from an open-licence set (cite the
   licence), or nothing.
+- Photos are allowed ONLY if added by the team in assets/img/photos/, under a free licence
+  (public domain, CC0, CC BY, CC BY-SA, Unsplash/Pexels licence) and credited. Claude never
+  downloads, searches or adds images itself. Still forbidden: logos (FIFA, YouTube),
+  game art/screenshots, press photos.
 - Libraries only from cdn.jsdelivr.net with pinned versions.
 
 ## 7. Working method
