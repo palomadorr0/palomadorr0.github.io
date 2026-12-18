@@ -8,7 +8,7 @@
 //         event-E02 / -E08 / -E12    one image per event (4:3): Events section + Profiles cards
 //         section-content / -topics / -attention / -creators   wide banner under the section title (3:1)
 
-import { reducedMotion } from "./ui.js?v=fix1";
+import { reducedMotion } from "./ui.js?v=fix2";
 
 const DIR = "assets/img/photos/";
 const SIZE = { wide: [1600, 533], event: [1600, 1200] };   // width / height attributes (3:1 and 4:3)
@@ -36,12 +36,22 @@ function loadManifest() {
   return manifest;
 }
 
+// same rules as tools/audit.py: allowed free licences, an explanation in brackets is allowed
+const LICENCE = /^(public domain|cc0( 1\.0)?|cc by(-sa)?( \d\.\d)?|unsplash licen[cs]e|pexels licen[cs]e)( \(.*\))?$/i;
+const FOCUS = /^\d{1,3}% \d{1,3}%$/;
+
 function complete(e) {
   const filled = (k) => typeof e?.[k] === "string" && e[k].trim() !== "";
   return filled("slot") && filled("file") && filled("alt") && filled("author") && filled("licence")
     && filled("source_url")
     && /^https?:\/\//.test(e.source_url)
+    && LICENCE.test(e.licence.trim())
     && /^[\w.-]+\.(jpe?g|webp|png)$/i.test(e.file);          // a plain file name in assets/img/photos/
+}
+
+/** object-position from the slot's "focus" ("50% 20%"), so faces are not cut by object-fit: cover. */
+export function applyFocus(img, e) {
+  if (typeof e?.focus === "string" && FOCUS.test(e.focus.trim())) img.style.objectPosition = e.focus.trim();
 }
 
 /** Promise of the entry of a slot, or null if the slot must stay empty. */
@@ -75,6 +85,7 @@ export function photoFigure(e, kind, { eager = false } = {}) {
   [img.width, img.height] = SIZE[kind === "event" ? "event" : "wide"];
   img.loading = eager ? "eager" : "lazy";
   img.decoding = "async";
+  applyFocus(img, e);
   img.addEventListener("error", () => fig.remove());          // broken file: show nothing
   frame.appendChild(img);
   fig.appendChild(frame);

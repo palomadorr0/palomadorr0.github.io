@@ -1,1 +1,4 @@
 __pycache__/
+
+# original (unresized) photos, kept locally only (PHOTOS.md)
+*.orig.*

@@ -53,7 +53,9 @@ PHOTO_SLOTS = ["hero", "event-E02", "event-E08", "event-E12",
                "section-content", "section-topics", "section-attention", "section-creators"]
 PHOTO_MAX_KB = 500
 # free licences allowed by CLAUDE.md §6 (matched case-insensitively)
-PHOTO_LICENCES = re.compile(r"^(public domain|cc0( 1\.0)?|cc by(-sa)?( \d\.\d)?|unsplash licen[cs]e|pexels licen[cs]e)$", re.I)
+# (an explanation in brackets is allowed: "Public domain (work of the U.S. federal government)")
+PHOTO_LICENCES = re.compile(r"^(public domain|cc0( 1\.0)?|cc by(-sa)?( \d\.\d)?|unsplash licen[cs]e|pexels licen[cs]e)( \(.*\))?$", re.I)
+PHOTO_FOCUS = re.compile(r"^\d{1,3}% \d{1,3}%$")
 
 
 def check_photos(check, notes):
@@ -69,9 +71,29 @@ def check_photos(check, notes):
         return
     names = [e.get("slot") for e in slots]
     check(sorted(names) == sorted(PHOTO_SLOTS), f"photos.json has the {len(PHOTO_SLOTS)} slots, once each")
+    # A slot is SHOWN only when it is complete: file, alt, author, an allowed licence and a web
+    # source_url (same rule as js/photos.js). Incomplete slots (empty field or placeholder) are
+    # listed as notes: they are not shown, so they are not errors. Shown slots must have an
+    # existing file under the size limit.
+    def problems(e):
+        out = [k for k in ("file", "alt", "author", "licence", "source_url") if not (e.get(k) or "").strip()]
+        lic = (e.get("licence") or "").strip()
+        if lic and not PHOTO_LICENCES.match(lic):
+            out.append(f"licence '{lic}' not an allowed free licence")
+        url = (e.get("source_url") or "").strip()
+        if url and not url.startswith(("https://", "http://")):
+            out.append(f"source_url '{url}' is not a web link")
+        return out
+
     filled = [e for e in slots if (e.get("file") or "").strip()]
+    shown = []
     for e in filled:
         slot, name = e.get("slot"), e["file"].strip()
+        bad = problems(e)
+        if bad:
+            notes.append(f"NOTE photo {slot}: NOT SHOWN (incomplete: {'; '.join(bad)})")
+            continue
+        shown.append(e)
         img = PHOTO_DIR / name
         ok_name = re.fullmatch(r"[\w.-]+\.(jpe?g|webp|png)", name, re.I) is not None
         check(ok_name, f"photo {slot}: file name '{name}' is a plain .jpg/.webp/.png name")
@@ -79,21 +101,16 @@ def check_photos(check, notes):
         if img.is_file():
             kb = img.stat().st_size / 1024
             check(kb <= PHOTO_MAX_KB, f"photo {slot}: {kb:.0f} KB (max {PHOTO_MAX_KB} KB)")
-        for k in ("alt", "author", "licence", "source_url"):
-            check(bool((e.get(k) or "").strip()), f"photo {slot}: {k} filled")
-        lic = (e.get("licence") or "").strip()
-        if lic:
-            check(PHOTO_LICENCES.match(lic) is not None,
-                  f"photo {slot}: licence '{lic}' is allowed (public domain, CC0, CC BY, CC BY-SA, Unsplash/Pexels licence)")
-        url = (e.get("source_url") or "").strip()
-        if url:
-            check(url.startswith(("https://", "http://")), f"photo {slot}: source_url is a web link")
+        focus = (e.get("focus") or "").strip()
+        if focus:
+            check(PHOTO_FOCUS.match(focus) is not None, f"photo {slot}: focus '{focus}' is 'X% Y%'")
+        check(True, f"photo {slot}: complete (alt, author, licence '{e['licence']}', source_url)")
     extra = sorted(p.name for p in PHOTO_DIR.iterdir()
-                   if p.suffix.lower() in (".jpg", ".jpeg", ".webp", ".png")
+                   if p.suffix.lower() in (".jpg", ".jpeg", ".webp", ".png") and ".orig." not in p.name
                    and p.name not in {e["file"].strip() for e in filled})
     if extra:
         notes.append(f"NOTE image file(s) in assets/img/photos/ not used by photos.json: {extra}")
-    notes.append(f"OK   photos: {len(filled)} of {len(slots)} slot(s) filled (empty slots are not shown)")
+    notes.append(f"OK   photos: {len(shown)} of {len(slots)} slot(s) shown (empty or incomplete slots are not shown)")
 
 
 def main():

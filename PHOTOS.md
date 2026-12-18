@@ -48,6 +48,7 @@ on grass, a desert landscape, a horse, a newsroom desk), never a specific copyri
 - Format: **JPG or WebP**. Width: about **1600 px**. Size: **under 400 KB**
   (the audit fails above 500 KB).
 - Wide slots: crop to about 3:1 (e.g. 1600 × 533). Event slots: about 4:3 (e.g. 1600 × 1200).
+- Keep the original as `<name>.orig.jpg` (ignored by git, `.gitignore`) and publish a resized copy.
 - On a Mac: `sips -Z 1600 original.jpg --out hero.jpg`, then if it is still too big:
   `sips -s formatOptions 70 hero.jpg --out hero.jpg`. Or use squoosh.app in the browser.
 - File name: the slot name, lowercase, no spaces: `hero.jpg`, `event-e08.webp`,
@@ -72,11 +73,14 @@ Open `assets/img/photos/photos.json` and fill **all six fields** of the slot:
 - `file`: only the file name (no folder).
 - `alt`: what the image shows, for screen readers (one short sentence, no "image of").
 - `author`: as written on the source page.
-- `licence`: one of `Public domain`, `CC0`, `CC BY 4.0`, `CC BY-SA 4.0` (other version numbers are fine),
+- `licence`: one of `Public domain` (an explanation in brackets is fine), `CC0`, `CC BY 4.0`, `CC BY-SA 4.0` (other version numbers are fine),
   `Unsplash licence`, `Pexels licence`.
 - `source_url`: the page of the image (not the direct file link).
+- `focus` (optional): which part of the photo stays visible when it is cropped to fit, as a CSS
+  `object-position`, e.g. `"50% 20%"` (centre, near the top: keeps a face). Default: the centre.
 
-Do not rename or delete slots. Leave a slot's fields as `""` to keep it hidden.
+Do not rename or delete slots. Leave a slot's fields as `""` to keep it hidden. A slot with an
+empty field or a placeholder ("À COPIER…") is not shown; `tools/audit.py` lists it as a NOTE.
 The credit line ("Photo: author, licence, source") is added under the image and in the
 footer's "Photo credits" list automatically.
 
