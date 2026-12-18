@@ -32,7 +32,7 @@ export async function initGame(figure) {
     return { ev, real: c.peak_ratio, shown, guess: MIN, revealed: false };
   });
 
-  figure.querySelector(".caption").innerHTML =
+  figure.querySelector(".caption-full").innerHTML =
     "Real value: the event's peak weekly share of seed (keyword-matched) videos among its main category's uploads, "
     + "divided by its usual share (mean of the baseline weeks, 10 to 3 weeks before the event). "
     + "Bars start at ×0; slider from ×1 to ×25. Your guesses stay in this page only (nothing is stored or sent). "

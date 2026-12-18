@@ -29,7 +29,7 @@ export async function initTimeline(figure) {
   }));
 
   buildTypology(figure.querySelector(".typology"), events);
-  figure.querySelector(".caption").textContent =
+  figure.querySelector(".caption-full").textContent =
     "Timeline: event date (point) or period (bar), from date_start to date_end; faint band: "
     + "collection window (±10 weeks): period used to sample the category's other videos, from collect_start to collect_end. Grid: timing × duration fields. "
     + "Hover or focus an event for details; its name links to the source of the date. "

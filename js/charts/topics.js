@@ -36,7 +36,7 @@ export async function initTopics(figure) {
 
   const chartEl = figure.querySelector(".topics-chart");
   const panel = figure.querySelector(".topics-panel");
-  const caption = figure.querySelector(".caption");
+  const caption = figure.querySelector(".caption-full");
   const chart = createChart(chartEl, state, (key) => showPanel(panel, state.d, key));
 
   // tabs: one per event (with its color dot)

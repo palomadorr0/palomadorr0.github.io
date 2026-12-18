@@ -30,7 +30,7 @@ export async function initValidation(figure) {
   const shown = ag.filter((a) => a.annotator_C_file === files[0]);
 
   const labelOf = Object.fromEntries(val.strata.map((s) => [s.stratum, s.label]));
-  figure.querySelector("figcaption").textContent =
+  figure.querySelector("figcaption .caption-full").textContent =
     "Precision = share of the manually labelled videos of each stratum judged to be about the event; "
     + "lines: Wilson 95% intervals; n = videos labelled (unlabelled rows left out). Strata: "
     + val.strata.map((s) => `${s.label} (${s.stratum})`).join(", ") + ". "

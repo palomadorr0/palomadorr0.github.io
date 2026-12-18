@@ -84,7 +84,11 @@
         <h2 class="figure__title">Weekly share of event videos in each event's main category</h2>
         <ul class="legend legend--narrow-only"></ul>
         <div class="figure__chart"></div>
-        <figcaption class="caption"></figcaption>
+        <figcaption class="caption-box">
+          <p class="caption-short">Each line shows, week by week, the share of uploads in an event's main YouTube category that are videos about the event.</p>
+          <button type="button" class="caption-toggle" aria-expanded="false" aria-controls="cap-hero">ⓘ How to read this chart</button>
+          <div class="caption caption-full" id="cap-hero" hidden></div>
+        </figcaption>
       </figure>
     </section>
 
@@ -100,7 +104,11 @@
         <h3 class="figure__title">Data used: metadata read, seed videos and covering channels</h3>
         <div class="stat-row stat-row--dataset"></div>
         <div class="stat-groups"></div>
-        <figcaption class="caption"></figcaption>
+        <figcaption class="caption-box">
+          <p class="caption-short">How much video metadata was read, and how many keyword-matched videos and covering channels each event has.</p>
+          <button type="button" class="caption-toggle" aria-expanded="false" aria-controls="cap-data">ⓘ How to read this chart</button>
+          <div class="caption caption-full" id="cap-data" hidden></div>
+        </figcaption>
       </figure>
     </section>
 
@@ -120,7 +128,11 @@
           <div class="timeline"></div>
           <div class="typology"></div>
         </div>
-        <figcaption class="caption"></figcaption>
+        <figcaption class="caption-box">
+          <p class="caption-short">When each event happened, the period of data collected around it, and its type (timing and duration).</p>
+          <button type="button" class="caption-toggle" aria-expanded="false" aria-controls="cap-events">ⓘ How to read this chart</button>
+          <div class="caption caption-full" id="cap-events" hidden></div>
+        </figcaption>
       </figure>
     </section>
 
@@ -136,7 +148,11 @@ For each event, guess how many times its usual share of weekly uploads was reach
       <figure class="figure" id="chart-game">
         <h3 class="figure__title">Guess the spike</h3>
         <div class="game"></div>
-        <figcaption class="caption"></figcaption>
+        <figcaption class="caption-box">
+          <p class="caption-short">Your guess for each event's peak next to the real value, in multiples of its usual share.</p>
+          <button type="button" class="caption-toggle" aria-expanded="false" aria-controls="cap-game">ⓘ How to read this chart</button>
+          <div class="caption caption-full" id="cap-game" hidden></div>
+        </figcaption>
       </figure>
       <!-- TEXTE ÉQUIPE : optional commentary on the guesses vs the real values -->
       <p class="story-text">The World Cup recorded the highest absolute share of event-related uploads (<span data-src="stats.json:numbers.content_peak_fifa_world_cup_2018">10.9</span>%), but the smallest relative increase (<span data-src="stats.json:numbers.content_ratio_fifa_world_cup_2018">6.9</span>×). Red Dead Redemption 2, by contrast, reached <span data-src="stats.json:numbers.content_ratio_red_dead_redemption_2">19.6</span> times its usual share. The distinction shows why the baseline matters when comparing events.</p>
@@ -179,13 +195,21 @@ For each event, guess how many times its usual share of weekly uploads was reach
           <div class="figure__chart"></div>
         </figure>
       </div>
-      <p class="caption scrolly-caption" id="content-caption"></p>
+      <div class="caption-box scrolly-caption">
+        <p class="caption-short">Weekly share of event videos in each event's main category, before, during and after the event.</p>
+        <button type="button" class="caption-toggle" aria-expanded="false" aria-controls="content-caption">ⓘ How to read this chart</button>
+        <div class="caption caption-full" id="content-caption" hidden></div>
+      </div>
 
       <!-- Categories (js/charts/categories.js) -->
       <figure class="figure" id="chart-categories">
         <h3 class="figure__title">In which YouTube categories are event videos posted?</h3>
         <div class="figure__chart"></div>
-        <figcaption class="caption"></figcaption>
+        <figcaption class="caption-box">
+          <p class="caption-short">How each event's videos are spread across YouTube categories, as a share of the event's total.</p>
+          <button type="button" class="caption-toggle" aria-expanded="false" aria-controls="cap-categories">ⓘ How to read this chart</button>
+          <div class="caption caption-full" id="cap-categories" hidden></div>
+        </figcaption>
       </figure>
     </section>
 
@@ -210,7 +234,11 @@ For each event, guess how many times its usual share of weekly uploads was reach
           <div class="topics-chart" id="topics-chart" role="tabpanel"></div>
           <aside class="topics-panel" aria-live="polite"></aside>
         </div>
-        <figcaption class="caption"></figcaption>
+        <figcaption class="caption-box">
+          <p class="caption-short">Number of event videos per week, split by the topics found in their titles and tags.</p>
+          <button type="button" class="caption-toggle" aria-expanded="false" aria-controls="cap-topics-figure">ⓘ How to read this chart</button>
+          <div class="caption caption-full" id="cap-topics-figure" hidden></div>
+        </figcaption>
       </figure>
       <!-- TEXTE ÉQUIPE : Kavanaugh–Ford hearing: which topics appear and in which weeks, using the topic labels and counts shown in the chart -->
       <p class="story-text">Discussions were dominated by topics associated with the Supreme Court, the Senate and the hearing itself, representing <span data-src="topics.json:E02.topics.0.n_videos_dominant">4,877</span> videos, followed by topics involving Donald Trump and the presidency. All those topics peaked either during the week of the hearing or the following week, revealing a highly concentrated period of discussion.</p>
@@ -246,7 +274,11 @@ For each event, guess how many times its usual share of weekly uploads was reach
           <button type="button" class="btn beeswarm-reveal">Reveal the events</button>
         </div>
         <div class="figure__chart"></div>
-        <figcaption class="caption"></figcaption>
+        <figcaption class="caption-box">
+          <p class="caption-short">Change in the main category's share of views at each event, next to the same change at dates without an event.</p>
+          <button type="button" class="caption-toggle" aria-expanded="false" aria-controls="cap-beeswarm">ⓘ How to read this chart</button>
+          <div class="caption caption-full" id="cap-beeswarm" hidden></div>
+        </figcaption>
       </figure>
       <!-- TEXTE ÉQUIPE : for each event and the selected window: where the event's dot falls relative to its placebo dates and to the chance zone, with its estimate, 95% interval, p and Holm p as shown (the World Cup "during" value has p &lt; 0.05 but Holm p ≥ 0.05: say both) -->
       <p class="story-text">The World Cup coincided with a <span data-src="attention.json:E08.D.category.estimate_pct">12.8%</span> increase in the Sports category's share of views (<span data-nocheck="confidence level">95%</span> CI: [<span data-src="attention.json:E08.D.category.ci_lo_pct">2.1%</span>, <span data-src="attention.json:E08.D.category.ci_hi_pct">24.7%</span>]), which was significant before correction (p = <span data-src="attention.json:E08.D.category.p_perm">0.012</span>) but not after Holm correction (p = <span data-src="attention.json:E08.D.category.p_holm">0.074</span>). Neither the Kavanaugh–Ford hearing nor Red Dead Redemption 2 showed statistically significant changes during or after the event. Ultimately, none of the category-level results remained significant after correcting for multiple testing.</p>
@@ -260,7 +292,11 @@ For each event, guess how many times its usual share of weekly uploads was reach
           <li><span class="chart-key__needle" aria-hidden="true"></span>observed change</li>
         </ul>
         <div class="figure__chart"></div>
-        <figcaption class="caption"></figcaption>
+        <figcaption class="caption-box">
+          <p class="caption-short">For each event: the smallest change the test could detect, and the change actually observed.</p>
+          <button type="button" class="caption-toggle" aria-expanded="false" aria-controls="cap-gauge">ⓘ How to read this chart</button>
+          <div class="caption caption-full" id="cap-gauge" hidden></div>
+        </figcaption>
       </figure>
       <!-- TEXTE ÉQUIPE : for each event: the smallest change that could be detected (MDE, both directions) next to the observed change, as shown under each dial, and what this means for reading a null result (category-level changes below the MDE cannot be seen) -->
       <p class="story-text">Our ability to detect changes in category-level attention is limited, with minimum detectable increases ranging from approximately <span data-src="stats.json:numbers.mde_min">11</span>% to <span data-src="stats.json:numbers.mde_max">19</span>%. Only the World Cup's during-event estimate exceeded its corresponding detection threshold. Consequently, the absence of a statistically significant result should not be interpreted as evidence that no change occurred.</p>
@@ -278,7 +314,11 @@ For each event, guess how many times its usual share of weekly uploads was reach
       <figure class="figure" id="chart-funnel">
         <h3 class="figure__title">From channels that posted an event video to channels in the comparison</h3>
         <div class="figure__chart"></div>
-        <figcaption class="caption"></figcaption>
+        <figcaption class="caption-box">
+          <p class="caption-short">How many channels posted an event video, and how many remained in the comparison after filtering.</p>
+          <button type="button" class="caption-toggle" aria-expanded="false" aria-controls="cap-funnel">ⓘ How to read this chart</button>
+          <div class="caption caption-full" id="cap-funnel" hidden></div>
+        </figcaption>
       </figure>
       <!-- TEXTE ÉQUIPE : for each event: how many channels posted a seed video during the event, how many were kept for the comparison and why the others were left out, using the counts shown -->
       <p class="story-text">After filtering channels by their main category, panel availability and data completeness, we retained <span data-src="creators.json:E02.funnel.covering_used">445</span> channels for the Kavanaugh–Ford hearing, <span data-src="creators.json:E08.funnel.covering_used">419</span> for the World Cup and <span data-src="creators.json:E12.funnel.covering_used">1,066</span> for Red Dead Redemption 2. The World Cup experienced the largest reduction, as <span data-src="stats.json:numbers.cov_other_share_fifa_world_cup_2018">82</span>% of its covering channels were classified outside the Sports category. This illustrates how widely the tournament was discussed across YouTube's content categories.</p>
@@ -296,7 +336,11 @@ For each event, guess how many times its usual share of weekly uploads was reach
         </ul>
         <p class="caption forest-families"></p>
         <div class="figure__chart" id="creators-plot" role="tabpanel"></div>
-        <figcaption class="caption"></figcaption>
+        <figcaption class="caption-box">
+          <p class="caption-short">Change in weekly views or uploads of channels that covered the event, compared with control channels that did not.</p>
+          <button type="button" class="caption-toggle" aria-expanded="false" aria-controls="cap-creators">ⓘ How to read this chart</button>
+          <div class="caption caption-full" id="cap-creators" hidden></div>
+        </figcaption>
       </figure>
       <!-- TEXTE ÉQUIPE : for each event and window: the change in views and uploads of covering channels vs controls, main and matched estimates with their intervals, p and Holm p as shown; recall that more uploads by these channels means higher views are not evidence of a larger audience for the event -->
       <p class="story-text">Channels covering the World Cup experienced a statistically significant increase in views during the tournament compared with control channels (<span data-src="attention.json:E08.D.channel.estimate_pct">+27.2%</span>, <span data-nocheck="confidence level">95%</span> CI: [<span data-src="attention.json:E08.D.channel.ci_lo_pct">8.0%</span>, <span data-src="attention.json:E08.D.channel.ci_hi_pct">51.4%</span>], p = <span data-src="attention.json:E08.D.channel.p_perm">0.002</span>, Holm-adjusted p = <span data-src="attention.json:E08.D.channel.p_holm">0.012</span>). A similar increase was observed for channels covering Red Dead Redemption 2 after its release (<span data-src="attention.json:E12.A.channel.estimate_pct">+12.5%</span>, <span data-nocheck="confidence level">95%</span> CI: [<span data-src="attention.json:E12.A.channel.ci_lo_pct">4.8%</span>, <span data-src="attention.json:E12.A.channel.ci_hi_pct">21.0%</span>], p = <span data-src="attention.json:E12.A.channel.p_perm">0.002</span>, Holm-adjusted p = <span data-src="attention.json:E12.A.channel.p_holm">0.012</span>). Both events were also associated with increased publishing activity, while the Kavanaugh–Ford hearing showed no statistically significant change in views, and its upload results varied depending on the comparison method.</p>
@@ -315,7 +359,11 @@ For each event, guess how many times its usual share of weekly uploads was reach
         <h3 class="figure__title">Footprint profile of each event</h3>
         <p class="caption profile-hint">Select a card (click, Enter or Space) to see the rule and its stability.</p>
         <div class="profile-cards"></div>
-        <figcaption class="caption"></figcaption>
+        <figcaption class="caption-box">
+          <p class="caption-short">The footprint profile assigned to each event, with the rule used and its stability.</p>
+          <button type="button" class="caption-toggle" aria-expanded="false" aria-controls="cap-profiles">ⓘ How to read this chart</button>
+          <div class="caption caption-full" id="cap-profiles" hidden></div>
+        </figcaption>
       </figure>
       <!-- TEXTE ÉQUIPE : what each profile means for its event, using the rule and the stability shown on the cards -->
       <p class="story-text">A short spike describes a statistically significant increase during an event, followed by no significant change afterwards, using unadjusted p-values. A no detectable footprint indicates that the analysis did not identify a sufficiently strong change in category-level attention, rather than proving its absence. These classifications remained unchanged in <span data-nocheck="profile_stability × profile_configs of E02 (profiles.json), checked by check_profiles">9</span> out of <span data-src="profiles.json:events.E02.profile_configs">9</span> alternative configurations for the hearing and <span data-nocheck="profile_stability × profile_configs of E08 and E12 (profiles.json), checked by check_profiles">6</span> out of <span data-src="profiles.json:events.E08.profile_configs">8</span> for both the World Cup and Red Dead Redemption 2.</p>
@@ -329,7 +377,11 @@ For each event, guess how many times its usual share of weekly uploads was reach
           <li><span class="matrix-marker" aria-hidden="true"></span>not significant (p ≥ 0.05)</li>
         </ul>
         <div class="figure__chart"></div>
-        <figcaption class="caption"></figcaption>
+        <figcaption class="caption-box">
+          <p class="caption-short">All results for the three events in one table: content, category views, covering channels' views and creator uploads.</p>
+          <button type="button" class="caption-toggle" aria-expanded="false" aria-controls="cap-matrix">ⓘ How to read this chart</button>
+          <div class="caption caption-full" id="cap-matrix" hidden></div>
+        </figcaption>
       </figure>
       <!-- TEXTE ÉQUIPE : comparison of the three events across the columns of the matrix, with association language only and the uncertainty shown -->
       <p class="story-text">The three events reveal that content production, category-level attention and creator-level performance do not necessarily follow the same patterns. Red Dead Redemption 2 provides a particularly striking example: despite having no detectable category-level footprint, it exhibits a lasting shift in views among covering channels under the profile classification rules. The level at which we measure attention therefore plays a central role in interpreting an event's online footprint.</p>
@@ -348,7 +400,11 @@ For each event, guess how many times its usual share of weekly uploads was reach
         <h3 class="figure__title">How often the selected videos were really about the event (manual validation)</h3>
         <ul class="legend"></ul>
         <div class="figure__chart"></div>
-        <figcaption class="caption"></figcaption>
+        <figcaption class="caption-box">
+          <p class="caption-short">Share of manually checked videos that were really about the event, by event and selection method.</p>
+          <button type="button" class="caption-toggle" aria-expanded="false" aria-controls="cap-validation">ⓘ How to read this chart</button>
+          <div class="caption caption-full" id="cap-validation" hidden></div>
+        </figcaption>
       </figure>
 
       <!-- The limits of the README "Key limits" section: titles from the README, text by the team -->

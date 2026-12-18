@@ -37,7 +37,7 @@ export async function initFunnel(figure) {
     return { ev, f, adds: step1 && step2 };
   });
 
-  figure.querySelector(".caption").textContent =
+  figure.querySelector(".caption-full").textContent =
     "Covering channels: channels with at least one seed (keyword-matched) video uploaded during the event "
     + "window D, in any channel category. Left out: channels found in the channel-week panel but not in the "
     + "event's main category over the analysed weeks (other channel category), channels absent from the panel, "

@@ -60,7 +60,7 @@ export async function initStats(figure) {
     return g;
   }));
 
-  figure.querySelector(".caption").textContent =
+  figure.querySelector(".caption-full").textContent =
     "Metadata lines read: lines of the YouNiverse video metadata read in the metadata pass "
     + "(data_quality_report.txt, weekly_total_lines). "
     + "Seed videos: videos matching the event's seed keywords in the selection window [t0−2, t_end+2] weeks "

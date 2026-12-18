@@ -27,7 +27,7 @@ export async function initHero(figure) {
 
   // legend and caption (numbers taken from the files)
   fillLegend(figure.querySelector(".legend"), events, { shapes: true });
-  figure.querySelector(".caption").textContent =
+  figure.querySelector(".caption-full").textContent =
     "Each line: weekly share of the uploads in the event's main YouTube category ("
     + events.map((ev) => ev.main_category).join(", ")
     + ") that are seed videos of the event (keyword matches: upper estimates), in %. "

@@ -78,7 +78,7 @@ export async function initMatrix(figure) {
     };
   });
 
-  figure.querySelector("figcaption").textContent =
+  figure.querySelector("figcaption .caption-full").textContent =
     "Content: peak weekly share of event videos in × the usual share, and weeks until it is back to usual "
     + "(or weeks observed while still above). Category views: change in the main category's share of views vs before "
     + "(placebo-calibrated, n placebo dates). Covering channels' views: covering channels vs control channels "

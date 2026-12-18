@@ -8,6 +8,7 @@
 import { initReveal } from "./ui.js";
 import { loadJSON } from "./data.js";
 import { initToc } from "./toc.js";
+import { initCaptions } from "./captions.js";
 import { initHero } from "./charts/hero.js";
 import { initStats } from "./charts/stats.js";
 import { initTimeline } from "./charts/timeline.js";
@@ -86,6 +87,9 @@ if ("ResizeObserver" in window) {
   window.addEventListener("resize", updateChapters);
   updateChapters();
 }
+
+// ---------- 2b. Collapsible chart captions ("How to read this chart") ----------
+initCaptions();
 
 // ---------- 3. Reveal on scroll (skipped if the reader prefers reduced motion) ----------
 initReveal();

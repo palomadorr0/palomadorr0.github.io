@@ -47,7 +47,7 @@ export async function initCreators(figure) {
   const domain = d3.extent(vals);
 
   const c0 = data[0].c;
-  figure.querySelector("figcaption").innerHTML =
+  figure.querySelector("figcaption .caption-full").innerHTML =
     "x = difference between covering channels and control channels in the change of log(1 + weekly views or "
     + "uploads), during (D) or after (A) the event vs the before window B, shown in % ((exp(x) − 1) × 100). "
     + "Main comparison (src/footprints.py, creator_footprint): controls re-weighted to the size quintiles of the "

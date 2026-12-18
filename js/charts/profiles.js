@@ -28,7 +28,7 @@ export async function initProfiles(figure) {
   ]);
   const { rules } = profiles;
 
-  figure.querySelector("figcaption").textContent =
+  figure.querySelector("figcaption .caption-full").textContent =
     `Profiles as in profiles.csv. Rule: the code of ${rules.source} that assigns the profile, quoted as written `
     + `("${rules.doc.replace(/^Phase \d+: /, "")}"), with alpha = ${rules.defaults.alpha} and at least `
     + `${rules.defaults.min_placebo} placebo dates; E_D / E_A = change in the category's view share during / after `

@@ -405,6 +405,48 @@ main {
   line-height: 1.5;
 }
 
+/* Collapsible caption: one plain line + "How to read this chart" button (js/captions.js) */
+.caption-box {
+  margin-top: var(--space-4);
+}
+
+.caption-short {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.caption-toggle {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-xs);
+  cursor: pointer;
+}
+
+.caption-toggle:hover,
+.caption-toggle[aria-expanded="true"] {
+  background: var(--surface-2);
+  border-color: var(--accent);
+}
+
+.caption-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.caption-full {
+  margin-top: var(--space-3);
+}
+
+.caption-full[hidden] {
+  display: none;
+}
+
 /* ---------- 8. Stat tile: big number + label ---------- */
 .stat-row {
   display: grid;

@@ -29,7 +29,7 @@ export async function initGauge(figure) {
     [r.att[w].mde.mde_pct_up, r.att[w].mde.mde_pct_down, r.att[w].mde.observed_pct]));
   const M = Math.ceil(d3.max(vals, Math.abs) / 5) * 5;
 
-  figure.querySelector(".caption").textContent =
+  figure.querySelector(".caption-full").textContent =
     "Minimum detectable effect (MDE): the smallest change of the category's view share that the placebo test "
     + "could call significant (p < 0.05): q95 = 95th percentile of the absolute placebo effects on the log scale, "
     + "shown in % as (exp(q95) − 1) × 100 upwards and (exp(−q95) − 1) × 100 downwards "

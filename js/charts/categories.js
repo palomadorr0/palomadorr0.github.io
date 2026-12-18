@@ -35,7 +35,7 @@ export async function initCategories(figure) {
     return { ev, total: c.total, segs };
   });
 
-  figure.querySelector(".caption").textContent =
+  figure.querySelector(".caption-full").textContent =
     "Keyword-matched (seed) videos of each event by YouTube category: top 6 categories + Other, "
     + "as a share of the event's total. Counts over the full seed window (from 26 weeks before the "
     + "event to the end of the collection window), not only the selection window of the headline counts. "

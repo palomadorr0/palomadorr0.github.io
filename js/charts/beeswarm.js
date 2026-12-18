@@ -41,7 +41,7 @@ export async function initBeeswarm(figure) {
     return { ev, placebos, att, n: pl.n_placebo };
   });
 
-  figure.querySelector(".caption").textContent =
+  figure.querySelector(".caption-full").textContent =
     "Each grey dot is a placebo date: a week with no selected event, at which the same metric is computed for "
     + "the same category with the same window lengths. Placebo dates are all Mondays whose before-to-after window "
     + "is usable (inside the analysis period, outside the known data artifact) and does not overlap the windows "
