@@ -1,34 +1,39 @@
 /* =========================================================
-   style.css — design system of the site ("broadcast control room")
-   Dark, calm, precise. Fonts are loaded in the HTML <head>
+   style.css — design system of the site ("paper & signal")
+   Warm paper, espresso ink, one video-red signal. The scroll bar under the
+   top bar is drawn as a video player's scrubber, with one tick per chapter. Fonts are loaded in the HTML <head>
    (@fontsource on cdn.jsdelivr.net, SIL Open Font License 1.1).
    ========================================================= */
 
 /* ---------- 1. Design tokens (the ONE place to change colors, fonts, sizes) ---------- */
 :root {
-  /* Surfaces */
-  --bg: #0f1115;            /* page background */
-  --surface: #171a21;       /* top bar, tiles, figures */
-  --surface-2: #1f232c;     /* tooltips, hovered / selected elements */
-  --border: #2a2f3a;        /* thin lines */
+  /* Surfaces: warm paper */
+  --bg: #f2e8d7;            /* page background (paper) */
+  --surface: #faf4ea;       /* top bar, tiles, figures (lighter card) */
+  --surface-2: #fffcf6;     /* tooltips, hovered / selected elements */
+  --border: #dccbb0;        /* thin lines */
 
-  /* Text (WCAG AA checked on --bg and --surface: see styleguide.html) */
-  --text: #e8e6e3;
-  --text-muted: #9aa0a6;
+  /* Text: espresso ink (contrast: --text 14.5:1, --text-muted 5.4:1 on --bg) */
+  --text: #1f1712;
+  --text-muted: #6a5b4d;
 
-  /* Accent: use sparingly (live marker, key highlights) */
-  --accent: #ff3b30;
+  /* Accent: video red. --accent is safe for text (5.1:1 on --bg);
+     --accent-bright is the pure signal red, for fills only (scrubber, play marks) */
+  --accent: #c4001f;
+  --accent-bright: #ff0033;
 
-  /* One fixed color per event (Okabe–Ito colorblind-safe palette) */
-  --c-politics: #56B4E9;    /* E02 Kavanaugh–Ford hearing */
-  --c-sport: #009E73;       /* E08 FIFA World Cup 2018 */
-  --c-gaming: #E69F00;      /* E12 Red Dead Redemption 2 */
+  /* One fixed color per event. Checked with the dataviz palette validator on --bg and
+     --surface: contrast >= 3:1, chroma, colour-blind separation (all pairs);
+     charts also use one marker shape per event (js/theme.js EVENT_SHAPE). */
+  --c-politics: #2e5ba6;    /* E02 Kavanaugh–Ford hearing (ink blue) */
+  --c-sport: #00806a;       /* E08 FIFA World Cup 2018 (pitch green) */
+  --c-gaming: #b77700;      /* E12 Red Dead Redemption 2 (desert ochre) */
 
-  /* Neutral grey for placebo / control data (graphics only, not for text) */
-  --placebo: #646b79;
+  /* Warm grey for placebo / control data (graphics only, not for text) */
+  --placebo: #8e8172;
 
   /* Fonts */
-  --font-title: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-title: "Archivo Variable", "Archivo", "Arial Narrow", system-ui, sans-serif;
   --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
@@ -58,6 +63,7 @@
   --chart-width: 1100px;    /* wide chart column */
   --topbar-height: 56px;
   --radius: 6px;
+  --radius-lg: 14px;        /* figures: the largest containers get the softest corners */
   --radius-pill: 999px;
 }
 
@@ -94,14 +100,21 @@ h1,
 h2,
 h3 {
   font-family: var(--font-title);
-  font-weight: 600;
-  line-height: 1.15;
+  font-weight: 650;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
   margin: 0 0 var(--space-4);
 }
 
-h1 { font-size: var(--fs-display); font-weight: 700; }
-h2 { font-size: var(--fs-2xl); }
+/* Condensed, heavy headlines, like a broadcast lower third */
+h1 { font-size: var(--fs-display); font-weight: 850; font-stretch: 72%; line-height: 0.95; letter-spacing: -0.02em; }
+h2 { font-size: var(--fs-2xl); font-weight: 800; font-stretch: 80%; line-height: 1; }
 h3 { font-size: var(--fs-lg); }
+
+::selection {
+  background: var(--accent);
+  color: var(--surface-2);
+}
 
 a {
   color: var(--text);
@@ -136,8 +149,9 @@ a:hover {
   justify-content: space-between;
   gap: var(--space-4);
   padding: 0 var(--gutter);
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  backdrop-filter: blur(10px) saturate(1.2);
   font-size: var(--fs-sm);
 }
 
@@ -193,21 +207,67 @@ a:hover {
   .live-dot { animation: none; }
 }
 
-/* Scroll-progress bar, just under the top bar */
+/* Scroll progress drawn as a video scrubber, at the bottom edge of the top bar:
+   grey track, red played part, round red knob, one gap per chapter (= story section).
+   Like a video player, it thickens when the pointer is over the top bar. */
 .progress {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -2px;
-  height: 2px;
+  bottom: 0;
+  height: 3px;
+  background: color-mix(in srgb, var(--text) 14%, transparent);
+  transition: height 0.15s ease;
+}
+
+.topbar:hover .progress {
+  height: 5px;
 }
 
 .progress__bar {
-  height: 100%;
-  width: 100%;
-  background: var(--accent);
+  position: absolute;
+  inset: 0;
+  background: var(--accent-bright);
   transform: scaleX(0);          /* js/main.js sets the scale from 0 to 1 */
   transform-origin: left center;
+}
+
+.progress__chapters {
+  position: absolute;
+  inset: 0;
+}
+
+.progress__chapter {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  margin-left: -1.5px;
+  background: var(--bg);
+}
+
+.progress__knob {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 13px;
+  height: 13px;
+  margin: -6.5px 0 0 -6.5px;
+  border-radius: 50%;
+  background: var(--accent-bright);
+  transform: scale(0.75);
+  transition: transform 0.15s ease;
+}
+
+.topbar:hover .progress__knob {
+  transform: scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress,
+  .progress__knob {
+    transition: none;
+  }
 }
 
 /* ---------- 4. Story sections ---------- */
@@ -251,27 +311,30 @@ main {
   font-weight: 700;
 }
 
-/* Eyebrow above each h2: "04 — CONTENT" */
+/* Chapter marker above each h2 ("04 — Game"): an ink pill with a small red play
+   triangle, like a chapter label on a video timeline. The sections are a real sequence. */
 .section-eyebrow {
-  display: block;
-  margin-bottom: var(--space-3);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  margin-bottom: var(--space-4);
+  padding: 0.3em 0.85em 0.3em 0.7em;
+  border-radius: var(--radius-pill);
+  background: var(--text);
+  color: var(--surface);
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-size: var(--fs-xs);
   font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--text-muted);
+  letter-spacing: 0.02em;
 }
 
 .section-eyebrow::before {
   content: "";
-  display: inline-block;
-  width: 1.5em;
-  height: 1px;
-  margin-right: 0.6em;
-  vertical-align: middle;
-  background: var(--accent);
+  width: 0.6em;
+  height: 0.7em;
+  background: var(--accent-bright);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
 
 /* ---------- 5. Placeholders that must stay visible (CLAUDE.md §1.7 and §2) ---------- */
@@ -309,10 +372,10 @@ main {
 .figure {
   max-width: var(--chart-width);
   margin: var(--space-7) auto;
-  padding: var(--space-5);
+  padding: var(--space-5) var(--space-6);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
 }
 
 .figure__title {
@@ -428,6 +491,7 @@ main {
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--radius);
+  box-shadow: 0 6px 18px rgb(70 40 15 / 0.14);
   font-size: var(--fs-sm);
   line-height: 1.45;
   pointer-events: none;
@@ -1012,7 +1076,7 @@ main {
   width: 14px;
   height: 14px;
   background: var(--text-muted);
-  border: 2px solid #fff;
+  border: 2px solid var(--surface);
   box-shadow: 10px 0 0 -5px var(--text-muted), -10px 0 0 -5px var(--text-muted);
   margin: 0 6px;
 }
@@ -1847,7 +1911,7 @@ main {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.45);
+  box-shadow: 0 10px 28px rgb(70 40 15 / 0.16);
 }
 
 .toc--open {

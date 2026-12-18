@@ -4,7 +4,7 @@
 
 const rootStyle = () => getComputedStyle(document.documentElement);
 
-/** Value of a CSS variable, e.g. cssVar("--bg") -> "#0f1115". */
+/** Value of a CSS variable, e.g. cssVar("--bg") -> "#f2e8d7". */
 export function cssVar(name) {
   return rootStyle().getPropertyValue(name).trim();
 }
@@ -12,7 +12,7 @@ export function cssVar(name) {
 // Names of the CSS color variables (used by the style guide too)
 export const COLOR_VARS = [
   "--bg", "--surface", "--surface-2", "--border",
-  "--text", "--text-muted", "--accent",
+  "--text", "--text-muted", "--accent", "--accent-bright",
   "--c-politics", "--c-sport", "--c-gaming", "--placebo",
 ];
 
@@ -26,6 +26,7 @@ export function getColors() {
     text: cssVar("--text"),
     textMuted: cssVar("--text-muted"),
     accent: cssVar("--accent"),
+    accentBright: cssVar("--accent-bright"),
     politics: cssVar("--c-politics"),
     sport: cssVar("--c-sport"),
     gaming: cssVar("--c-gaming"),
@@ -62,12 +63,16 @@ export function eventColor(id) {
 }
 
 /**
- * n shades of an event color, from light to dark (the darkest is the event color).
- * Light end = event color mixed 60% with white (linear RGB mix, d3.interpolateRgb).
- * All shades have a contrast of at least 5:1 on --surface (see the step-6 report).
+ * n shades of an event color, from light to dark, through the event color itself.
+ * Light end = event color mixed 50% with the card colour --surface; dark end = event
+ * color mixed 35% with the ink --text (d3.interpolateRgbBasis), so the layers stay
+ * distinct on the paper background. Shades are fills only: text is never drawn in them.
  */
 export function eventShades(id, n = 6) {
+  const d3 = window.d3;
   const base = eventColor(id);
-  const light = window.d3.interpolateRgb(base, "#ffffff")(0.6);
-  return Array.from({ length: n }, (_, i) => window.d3.interpolateRgb(light, base)(n === 1 ? 1 : i / (n - 1)));
+  if (n === 1) return [base];
+  const light = d3.interpolateRgb(base, cssVar("--surface"))(0.5);
+  const dark = d3.interpolateRgb(base, cssVar("--text"))(0.35);
+  return d3.quantize(d3.interpolateRgbBasis([light, base, dark]), n);
 }

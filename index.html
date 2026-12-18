@@ -7,7 +7,7 @@
   <meta name="description"
         content="A data story about how real-world events show up on YouTube, told through three 2018 events: the Kavanaugh–Ford hearing, the FIFA World Cup and the release of Red Dead Redemption 2.">
 
-  <meta name="theme-color" content="#0f1115">
+  <meta name="theme-color" content="#f2e8d7">
 
   <!-- Favicon: original SVG (three weekly bars in the three event colours), no logo. -->
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
@@ -25,9 +25,8 @@
   <meta name="twitter:card" content="summary_large_image">
 
   <!-- Fonts: @fontsource on jsDelivr, pinned versions, only the weights used.
-       Fraunces, IBM Plex Sans and IBM Plex Mono are under the SIL Open Font License 1.1. -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fraunces@5.3.2/600.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fraunces@5.3.2/700.css">
+       Archivo (variable, width axis), IBM Plex Sans and IBM Plex Mono are under the SIL Open Font License 1.1. -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/archivo@5.3.1/wdth.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5.3.1/400.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5.3.1/500.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5.3.1/600.css">
@@ -61,9 +60,12 @@
       <a href="#" class="todo-link" title="TODO: GitHub repository link">GitHub <span class="todo">TODO</span></a>
     </nav>
 
-    <!-- Thin bar that fills up as the reader scrolls (driven by js/main.js) -->
+    <!-- Scroll progress drawn as a video scrubber: played part, one gap per chapter
+         (story section) and a knob (driven by js/main.js) -->
     <div class="progress" aria-hidden="true">
       <div class="progress__bar" id="progress-bar"></div>
+      <div class="progress__chapters" id="progress-chapters"></div>
+      <div class="progress__knob" id="progress-knob"></div>
     </div>
   </header>
 
@@ -108,7 +110,8 @@
         <h2>Events</h2>
       </header>
       <!-- TEXTE ÉQUIPE : presentation of the three events, their dates and how they were selected (facts from data/events.json) -->
-      <p class="story-text"></p>
+      <p class="story-text">From our 17 initial candidates, we retained three events from 2018 with contrasting characteristics: the Kavanaugh–Ford hearing on September 27 (short-notice event), the FIFA World Cup from June 14 to July 15 (scheduled long-duration) and the release of Red Dead Redemption 2 on October 26 (scheduled one-off event). This diversity of characteristics gives us a  
+      starting point for exploring different patterns of online activity.</p>
       <!-- C. Timeline + typology grid (js/charts/timeline.js) -->
       <figure class="figure" id="chart-events">
         <h3 class="figure__title">The three events in 2018: dates, collection windows and typology</h3>
@@ -127,7 +130,8 @@
         <h2>Game</h2>
       </header>
       <!-- TEXTE ÉQUIPE : instructions for the game: guess, for each event, how many times its usual share of uploads it reached at its peak -->
-      <p class="story-text"></p>
+      <p class="story-text">Before exploring our findings, let's test your intuition ! 
+For each event, guess how many times its usual share of weekly uploads was reached at its peak ? You may adjust the sliders to reveal how your predictions compare with the data.</p>
       <!-- Guess the spike (js/charts/game.js) -->
       <figure class="figure" id="chart-game">
         <h3 class="figure__title">Guess the spike</h3>
@@ -135,7 +139,7 @@
         <figcaption class="caption"></figcaption>
       </figure>
       <!-- TEXTE ÉQUIPE : optional commentary on the guesses vs the real values -->
-      <p class="story-text"></p>
+      <p class="story-text">The World Cup recorded the highest absolute share of event-related uploads (10.9%), but the smallest relative increase (6.9×). Red Dead Redemption 2, by contrast, reached 19.6 times its usual share. The distinction shows why the baseline matters when comparing events.</p>
     </section>
 
     <section id="content" class="section">
@@ -144,29 +148,29 @@
         <h2>Content</h2>
       </header>
       <!-- TEXTE ÉQUIPE : how the weekly share of event videos among uploads changes around each event (data/content_weekly.json) -->
-      <p class="story-text"></p>
+      <p class="story-text">We first investigate how YouTube's content landscape changes around each event by tracking the weekly share of event-related uploads within its main category. It show intensity and persistence of publishing activity associated with each event, independently of audience engagement.</p>
       <!-- Scrollytelling (js/charts/content.js): steps on the left, sticky chart on the right -->
       <div class="scrolly" id="chart-content">
         <div class="scrolly__steps">
           <div class="step" data-step="0">
             <!-- TEXTE ÉQUIPE : step 0: how to read the chart: weeks relative to the event on the x axis, share of the main category's weekly uploads that are seed videos of the event on the y axis -->
-            <p class="story-text"></p>
+            <p class="story-text">The horizontal axis represents weeks relative to the start of each event (week 0, when it began).The vertical axis shows the proportion of newly published videos in the corresponding category identified as event-related.</p>
           </div>
           <div class="step" data-step="1">
             <!-- TEXTE ÉQUIPE : step 1: Kavanaugh–Ford hearing: its usual level before the window, its peak (share and × usual share) and the number of weeks after the peak until it is back, using the values shown in the chart -->
-            <p class="story-text"></p>
+            <p class="story-text">The hearing coincided with a sharp increase in related uploads, reaching 5.8% of weekly « News & Politics » videos (*17.4 its usual share). This peak occurred during the week of the hearing, and the share returned to its baseline three weeks later.</p>
           </div>
           <div class="step" data-step="2">
             <!-- TEXTE ÉQUIPE : step 2: FIFA World Cup 2018: the same three facts; the shaded band is the tournament period -->
-            <p class="story-text"></p>
+            <p class="story-text">The World Cup reached its peak two weeks after the tournament began, accounting for 10.9% of weekly « Sports » uploads (*6.9 its usual share), and returned to its usual level three weeks after the peak. The shaded area represents the tournament period.</p>
           </div>
           <div class="step" data-step="3">
             <!-- TEXTE ÉQUIPE : step 3: Red Dead Redemption 2: the same facts, except that the share had not returned to its usual level by the end of the data window (censored) -->
-            <p class="story-text"></p>
+            <p class="story-text">Red Dead Redemption 2 reached its peak one week after release, accounting for 8.3% of « Gaming » uploads (*19.6 its usual share). Unlike the other two events, its share had not returned to baseline by the end of the observation period, but nine weeks after the peak.</p>
           </div>
           <div class="step" data-step="4">
             <!-- TEXTE ÉQUIPE : step 4: comparison of the three events in multiples of their usual share (× usual share), as shown in the chart -->
-            <p class="story-text"></p>
+            <p class="story-text">The comparison changes considerably when we account for each event's baseline. While the World Cup recorded the highest absolute share of uploads, Red Dead Redemption 2 experienced the largest relative increase, followed by the Kavanaugh–Ford hearing. Different measures therefore reveal different dimensions of an event's footprint.</p>
           </div>
         </div>
         <figure class="figure scrolly__graphic" aria-describedby="content-caption">
@@ -411,7 +415,7 @@
             <li><a href="https://d3js.org">D3</a> 7.9.2 — ISC licence</li>
             <li><a href="https://github.com/russellgoldenberg/scrollama">Scrollama</a> 3.2.0 — MIT licence</li>
             <li><a href="https://gsap.com">GSAP</a> 3.15.1 — Standard "no charge" licence (<a href="https://gsap.com/standard-license">gsap.com/standard-license</a>)</li>
-            <li><a href="https://fontsource.org/fonts/fraunces">Fraunces</a>, <a href="https://fontsource.org/fonts/ibm-plex-sans">IBM Plex Sans</a>, <a href="https://fontsource.org/fonts/ibm-plex-mono">IBM Plex Mono</a> (Fontsource packages 5.3.2 / 5.3.1 / 5.3.2) — SIL Open Font License 1.1</li>
+            <li><a href="https://fontsource.org/fonts/archivo">Archivo</a>, <a href="https://fontsource.org/fonts/ibm-plex-sans">IBM Plex Sans</a>, <a href="https://fontsource.org/fonts/ibm-plex-mono">IBM Plex Mono</a> (Fontsource packages 5.3.1 / 5.3.1 / 5.3.2) — SIL Open Font License 1.1</li>
           </ul>
           <p class="caption">Licences as declared in each package's package.json on jsDelivr. All libraries are loaded from cdn.jsdelivr.net with pinned versions.</p>
         </div>

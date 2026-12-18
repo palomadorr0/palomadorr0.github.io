@@ -36,8 +36,10 @@ for (const [name, lib] of Object.entries(libraries)) {
   console.log(`${name}: ${lib ? "loaded" : "MISSING"}`);
 }
 
-// ---------- 2. Scroll-progress bar ----------
+// ---------- 2. Scroll-progress bar, drawn as a video scrubber ----------
 const progressBar = document.getElementById("progress-bar");
+const progressKnob = document.getElementById("progress-knob");
+const progressChapters = document.getElementById("progress-chapters");
 
 function updateProgress() {
   // How far down we can scroll in total, in pixels
@@ -48,6 +50,29 @@ function updateProgress() {
 
   // Stretch the bar horizontally: 0 = empty, 1 = full width
   progressBar.style.transform = `scaleX(${fraction})`;
+  if (progressKnob) progressKnob.style.left = `${fraction * 100}%`;
+}
+
+// One gap in the scrubber where each story section starts (its scroll position / total),
+// like chapter marks on a video timeline. Recomputed when the page height changes
+// (charts are drawn lazily, so the sections move).
+function updateChapters() {
+  if (!progressChapters) return;
+  const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+  const topbar = document.querySelector(".topbar")?.offsetHeight ?? 0;
+  const marks = [];
+  if (scrollable > 0) {
+    for (const s of document.querySelectorAll("main > .section")) {
+      const at = (s.getBoundingClientRect().top + window.scrollY - topbar) / scrollable;
+      if (at > 0.005 && at < 0.995) marks.push(at);
+    }
+  }
+  progressChapters.replaceChildren(...marks.map((at) => {
+    const m = document.createElement("span");
+    m.className = "progress__chapter";
+    m.style.left = `${at * 100}%`;
+    return m;
+  }));
 }
 
 // Update on scroll and on resize (the page height can change),
@@ -55,6 +80,12 @@ function updateProgress() {
 window.addEventListener("scroll", updateProgress, { passive: true });
 window.addEventListener("resize", updateProgress);
 updateProgress();
+if ("ResizeObserver" in window) {
+  new ResizeObserver(() => { updateChapters(); updateProgress(); }).observe(document.body);
+} else {
+  window.addEventListener("resize", updateChapters);
+  updateChapters();
+}
 
 // ---------- 3. Reveal on scroll (skipped if the reader prefers reduced motion) ----------
 initReveal();
