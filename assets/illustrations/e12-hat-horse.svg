@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 16 240 148" fill="none" stroke="#c2410c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 16 240 148" fill="none" stroke="#d7248a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
   <!-- Original line drawing made for this site: horse silhouette + cowboy hat (E12). No text, no logo. -->
-  <path fill="#c2410c" fill-opacity="0.12" d="M40 70 Q70 62 100 66 Q112 50 122 34 L124 24 L128 33 Q140 40 150 56 Q152 62 146 63 Q134 58 126 56 Q118 70 116 84 L114 100 L116 156 L110 156 L106 106 L104 156 L98 156 L96 106 Q76 112 60 104 L62 156 L56 156 L52 112 L48 156 L42 156 L42 110 Q34 96 38 80 Q38 74 40 70 Z"/>
+  <path fill="#d7248a" fill-opacity="0.12" d="M40 70 Q70 62 100 66 Q112 50 122 34 L124 24 L128 33 Q140 40 150 56 Q152 62 146 63 Q134 58 126 56 Q118 70 116 84 L114 100 L116 156 L110 156 L106 106 L104 156 L98 156 L96 106 Q76 112 60 104 L62 156 L56 156 L52 112 L48 156 L42 156 L42 110 Q34 96 38 80 Q38 74 40 70 Z"/>
   <path d="M40 72 Q24 84 26 112 Q30 100 36 88"/>
-  <path d="M170 146 L168 120 Q170 110 180 112 Q190 118 200 112 Q210 110 212 120 L210 146" fill="#c2410c" fill-opacity="0.12"/>
+  <path d="M170 146 L168 120 Q170 110 180 112 Q190 118 200 112 Q210 110 212 120 L210 146" fill="#d7248a" fill-opacity="0.12"/>
   <path d="M169 136 H211" stroke-width="3"/>
   <path d="M150 138 Q156 150 190 150 Q224 150 230 138 M150 138 Q158 146 170 146 M210 146 Q222 146 230 138"/>
   <path d="M8 158 H232" stroke-width="3"/>
